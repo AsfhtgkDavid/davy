@@ -50,8 +50,8 @@ class AndroidScriptProvider @Inject constructor(
         val request = Request.Builder().url(url).build()
         runCatching {
             client.newCall(request).execute().use { response ->
-                if (response.isSuccessful) response.body?.string()
-                    ?.takeIf { it.isNotBlank() } else null
+                if (response.isSuccessful) response.body.string()
+                    .takeIf { it.isNotBlank() } else null
             }
         }.getOrNull()
     }
