@@ -2,7 +2,6 @@ package dev.daika.davy.feature.player.network
 
 import android.util.Log
 import dev.daika.davyparsers.PlayerData
-import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
@@ -16,10 +15,10 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
     @Volatile
     private var playerData: PlayerData? = null
 
-    @Volatile
-    private var headers = Headers.EMPTY
-
     private val activeIndex = AtomicInteger(0)
+
+    @Volatile
+    private var lastRefreshAtMs: Long = 0
 
     private fun getActiveMirror(mirrors: List<HttpUrl>): HttpUrl {
         val idx = (activeIndex.get() and Int.MAX_VALUE) % mirrors.size
@@ -39,7 +38,7 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
         val origRequest = chain.request()
         if (origRequest.url.host != "davy") {
             Log.w("PlayerInterceptor", "Request to ${origRequest.url.host}")
-            return chain.proceed(origRequest.newBuilder().headers(headers).build())
+            return chain.proceed(origRequest.newBuilder().build())
         }
 
         val pathSegments = origRequest.url.pathSegments
@@ -58,7 +57,12 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
                 return firstAttempt.response
             }
 
+            val statusCode = firstAttempt.response?.code
             firstAttempt.response?.close()
+
+            if (statusCode == 403 && System.currentTimeMillis() - lastRefreshAtMs < REFRESH_COOLDOWN_MS) {
+                throw IOException("HTTP 403: access denied, refresh cooldown active")
+            }
         }
 
         val updatedData = refreshPlayerData(currentData)
@@ -134,8 +138,15 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
             if (current != null && current !== staleData) {
                 return current
             }
+
+            val now = System.currentTimeMillis()
+            if (now - lastRefreshAtMs < REFRESH_COOLDOWN_MS) {
+                throw IOException("Refresh cooldown active after error")
+            }
+            lastRefreshAtMs = now
+
             val newData = updateData()
-            setPlayerData(newData)
+            this.playerData = newData
             activeIndex.set(0)
             return newData
         }
@@ -146,28 +157,12 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
             url.newBuilder().removePathSegment(url.pathSegments.size - 1)
                 .apply { segments.forEach { addPathSegment(it) } }
                 .build()
-        ).headers(headers)
+        )
             .get().build()
-
-    fun updateHeaders(headers: Map<String, String>) {
-        synchronized(this) {
-            val builder = this.headers.newBuilder()
-            headers.forEach { (name, value) ->
-                builder[name] = value
-            }
-            this.headers = builder.build()
-        }
-    }
 
     fun setPlayerData(playerData: PlayerData) {
         synchronized(this) {
             this.playerData = playerData
-            val builder = headers.newBuilder()
-            playerData.headers.forEach { (name, value) ->
-                if (builder[name] == null)
-                    builder[name] = value
-            }
-            headers = builder.build()
         }
     }
 
@@ -175,4 +170,8 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
         val response: Response?,
         val lastException: IOException?
     )
+
+    companion object {
+        private const val REFRESH_COOLDOWN_MS = 30_000L
+    }
 }

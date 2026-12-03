@@ -25,16 +25,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.util.UnstableApi
-import dev.daika.davy.core.ui.util.findActivity
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.ErrorView
+import dev.daika.davy.core.ui.component.LoadingIndicator
 import dev.daika.davy.core.ui.util.HideBars
 import dev.daika.davy.core.ui.util.KeepScreenOn
-import dev.daika.davy.core.ui.component.LoadingIndicator
+import dev.daika.davy.core.ui.util.findActivity
 import dev.daika.davy.feature.player.PlayerScreenUiState
 import dev.daika.davy.feature.player.PlayerScreenViewModel
-import dev.daika.davy.feature.player.ui.component.VideoPlayerSurface
 import dev.daika.davy.feature.player.state.rememberVideoPlayerState
+import dev.daika.davy.feature.player.ui.component.VideoPlayerSurface
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -65,14 +65,13 @@ fun MobilePlayerScreen(
                 availableResolutions = currentState.availableResolutions,
                 availableSubtitles = currentState.availableSubtitles,
                 episode = currentState.episodeNumber,
-                onResumed = { playerScreenViewModel.onResumed(it) },
-                onPaused = { playerScreenViewModel.onPaused(it) },
-                onSeeked = { playerScreenViewModel.onSeeked(it) },
-                onTrackChanged = { time, res, subId ->
-                    playerScreenViewModel.onTrackChanged(time, res, subId)
-                },
-                playNextEpisode = { playerScreenViewModel.playNextEpisode() },
-                playPreviousEpisode = { playerScreenViewModel.playPreviousEpisode() }
+                onResumed = playerScreenViewModel::onResumed,
+                onPaused = playerScreenViewModel::onPaused,
+                onSeeked = playerScreenViewModel::onSeeked,
+                onDurationUpdated = playerScreenViewModel::onDurationUpdated,
+                onTrackChanged = playerScreenViewModel::onTrackChanged,
+                playNextEpisode = playerScreenViewModel::playNextEpisode,
+                playPreviousEpisode = playerScreenViewModel::playPreviousEpisode
             )
 
             var isControlsVisible by remember { mutableStateOf(true) }

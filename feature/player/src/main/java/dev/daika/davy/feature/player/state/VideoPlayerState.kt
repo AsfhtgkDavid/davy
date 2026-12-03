@@ -47,6 +47,7 @@ class VideoPlayerState(
     val onResumed: (Long) -> Unit,
     val onPaused: (Long) -> Unit,
     val onSeeked: (Long) -> Unit,
+    val onDurationUpdated: (Long, Long) -> Unit,
     val onTrackChanged: (currentTime: Long, resolution: String, subtitleId: Int) -> Unit,
     val playNextEpisode: () -> Unit,
     val playPreviousEpisode: () -> Unit
@@ -71,6 +72,7 @@ class VideoPlayerState(
     var sliderProgress by mutableFloatStateOf(0f)
 
     private var preservePositionOnNextSourceChange = false
+    private var lastReportedDurationSec = -1L
 
     fun play() {
         playWhenReadyState = true
@@ -132,6 +134,15 @@ class VideoPlayerState(
         loadMediaItem(targetResolution, newSubtitles, preservePosition = false)
     }
 
+    fun reportDurationIfValid(durationMs: Long, positionMs: Long) {
+        if (durationMs == C.TIME_UNSET || durationMs <= 0L) return
+        val durationSec = durationMs / 1000
+        if (durationSec > 0L && durationSec != lastReportedDurationSec) {
+            lastReportedDurationSec = durationSec
+            onDurationUpdated(positionMs.coerceAtLeast(0L) / 1000, durationSec)
+        }
+    }
+
     @OptIn(UnstableApi::class)
     fun loadMediaItem(
         resolution: Resolution,
@@ -191,6 +202,7 @@ fun rememberVideoPlayerState(
     onResumed: (Long) -> Unit,
     onPaused: (Long) -> Unit,
     onSeeked: (Long) -> Unit,
+    onDurationUpdated: (Long, Long) -> Unit,
     onTrackChanged: (Long, String, Int) -> Unit,
     playNextEpisode: () -> Unit,
     playPreviousEpisode: () -> Unit
@@ -222,6 +234,7 @@ fun rememberVideoPlayerState(
             onResumed = onResumed,
             onPaused = onPaused,
             onSeeked = onSeeked,
+            onDurationUpdated = onDurationUpdated,
             onTrackChanged = onTrackChanged,
             playNextEpisode = playNextEpisode,
             playPreviousEpisode = playPreviousEpisode
@@ -270,8 +283,10 @@ fun rememberVideoPlayerState(
             override fun onPlaybackStateChanged(playbackState: Int) {
                 Log.d("VideoPlayerState", "Playback state changed: $playbackState")
                 if (playbackState == Player.STATE_READY) {
-                    state.videoDuration = exoPlayer.contentDuration.coerceAtLeast(1L)
+                    val rawDuration = exoPlayer.contentDuration
+                    state.videoDuration = rawDuration.coerceAtLeast(1L)
                     state.hasStartedPlayback = true
+                    state.reportDurationIfValid(rawDuration, exoPlayer.currentPosition)
                 } else if (playbackState == Player.STATE_ENDED) {
                     state.playNextEpisode()
                 }

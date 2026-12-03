@@ -43,10 +43,13 @@ class PlayerScreenViewModel @Inject constructor(
     private val animeId: Int = checkNotNull(savedStateHandle["animeId"])
     private var episodeId: Int = checkNotNull(savedStateHandle["episodeId"])
 
+    @Volatile
+    private var playerData: PlayerData? = null
+
     private val interceptor = PlayerInterceptor {
         runBlocking {
             try {
-                parseCurrentEpisode().first
+                refreshAndParseEpisode().first
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -56,7 +59,12 @@ class PlayerScreenViewModel @Inject constructor(
     }
 
     val dataSourceFactory = OkHttpDataSource.Factory(
-        okHttpClient.newBuilder().addInterceptor(interceptor).build()
+        okHttpClient.newBuilder().addInterceptor(interceptor)
+            .addInterceptor { playerData?.interceptor?.invoke(it) ?: it.proceed(it.request()) }
+            .addNetworkInterceptor {
+                playerData?.networkInterceptor?.invoke(it) ?: it.proceed(it.request())
+            }
+            .build()
     )
 
     private var anime: Anime? = null
@@ -75,12 +83,12 @@ class PlayerScreenViewModel @Inject constructor(
         }
 
         fetchEpisodeJob = viewModelScope.launch {
-            fetchAnimeData()
             fetchEpisodeData()
         }
     }
 
     private fun closeCurrentParser() {
+        playerData = null
         currentParser?.closeSession()
         currentParser = null
     }
@@ -108,6 +116,15 @@ class PlayerScreenViewModel @Inject constructor(
                 resolution = resolution,
                 audioId = audioId,
                 subtitleId = subtitleId
+            )
+        )
+    }
+
+    fun onDurationUpdated(currentTime: Long, duration: Long) {
+        sendParserEvent(
+            ParserEvent.DURATION_UPDATE(
+                currentTime = currentTime,
+                duration = duration
             )
         )
     }
@@ -144,20 +161,16 @@ class PlayerScreenViewModel @Inject constructor(
     }
 
     private suspend fun fetchAnimeData() {
-        try {
-            anime = yummyGetAnimeUseCase(animeId, true)
-            player = anime?.translations?.getPlayerByEpisodeId(episodeId)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e("PlayerScreenViewModel", "Error fetching anime data: ${e.message}", e)
-        }
+        anime = yummyGetAnimeUseCase(animeId, true)
+        player = anime?.translations?.getPlayerByEpisodeId(episodeId)
     }
 
-    private suspend fun parseCurrentEpisode(): Pair<PlayerData, String> {
+    private suspend fun refreshAndParseEpisode(): Pair<PlayerData, String> {
         closeCurrentParser()
 
-        val anime = anime ?: throw IllegalArgumentException("Anime not found")
+        fetchAnimeData()
+
+        val currentAnime = anime ?: throw IllegalArgumentException("Anime not found")
         val currentEpisode = player?.episodes?.firstOrNull { it.videoId == episodeId }
             ?: throw IllegalArgumentException("Episode not found")
 
@@ -165,19 +178,29 @@ class PlayerScreenViewModel @Inject constructor(
             currentEpisode.iframeUrl
         else
             "https:${currentEpisode.iframeUrl}"
-        val referer = "https://old.yummyani.me/catalog/item/${anime.url}"
+        val referer = "https://old.yummyani.me/catalog/item/${currentAnime.url}"
 
         val parser = Parser.getParserForUrl(iframeUrl, parsers)
             ?: throw IllegalArgumentException("No parser found for $iframeUrl")
 
         currentParser = parser
 
-        val playerData = parser.parse(
-            iframeUrl,
-            referer
-        ) { interceptor.updateHeaders(it) }
+        Log.d(
+            "PlayerScreenViewModel",
+            "Parsing episode with parser: ${parser.javaClass.simpleName}"
+        )
+        val newPlayerData = parser.parse(iframeUrl, referer)
 
-        return playerData to currentEpisode.title
+        this.playerData = newPlayerData
+        interceptor.setPlayerData(newPlayerData)
+
+        val defaultTranslation = newPlayerData.translations.firstOrNull { it.isDefault }
+            ?: newPlayerData.translations.firstOrNull()
+        if (defaultTranslation != null) {
+            audioId = defaultTranslation.id
+        }
+
+        return newPlayerData to currentEpisode.title
     }
 
     private suspend fun fetchEpisodeData() {
@@ -189,14 +212,12 @@ class PlayerScreenViewModel @Inject constructor(
         }
 
         try {
-            val anime = anime ?: throw IllegalArgumentException("Anime not found")
-            val (playerData, episodeTitle) = parseCurrentEpisode()
+            val (playerData, episodeTitle) = refreshAndParseEpisode()
+            val currentAnime = anime ?: throw IllegalArgumentException("Anime not found")
 
-            interceptor.setPlayerData(playerData)
             val translation = playerData.translations.firstOrNull { it.isDefault }
                 ?: playerData.translations.firstOrNull()
                 ?: throw IllegalStateException("No video translations available")
-            audioId = translation.id
 
             val sortedResolutions = translation.streams
                 .sortedBy { stream ->
@@ -227,7 +248,7 @@ class PlayerScreenViewModel @Inject constructor(
                         default = track.isDefault
                     )
                 },
-                animeTitle = anime.title,
+                animeTitle = currentAnime.title,
                 episodeNumber = episodeTitle,
                 isEpisodeLoading = false
             )

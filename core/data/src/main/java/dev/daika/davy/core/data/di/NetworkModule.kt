@@ -7,7 +7,6 @@ import dagger.hilt.components.SingletonComponent
 import dev.daika.davy.core.data.api.YummyApi
 import dev.daika.davy.core.data.repository.YummyRepository
 import dev.daika.davy.core.domain.repository.AnimeRepository
-import dev.daika.davyparsers.Parser
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -39,11 +38,6 @@ object NetworkModule {
                 ignoreUnknownKeys = true
             }.asConverterFactory("application/json; charset=utf-8".toMediaType()))
             .build().create(YummyApi::class.java)
-
-    @Provides
-    @Singleton
-    fun provideParsers(okHttpClient: OkHttpClient): List<Parser> =
-        Parser.getAllParsers(okHttpClient)
 
     @Provides
     @Singleton
