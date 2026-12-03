@@ -86,10 +86,8 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
     ): List<HttpUrl> {
         return if (type == "video") {
             val translation = data.translations.firstOrNull { it.isDefault }
-                ?: data.translations.firstOrNull()
                 ?: return emptyList()
             val stream = translation.streams.firstOrNull { it.quality == qualityOrLabel }
-                ?: translation.streams.firstOrNull()
                 ?: return emptyList()
             stream.urls.map { it.toHttpUrl() }
         } else {

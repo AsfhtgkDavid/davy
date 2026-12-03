@@ -138,7 +138,7 @@ class PlayerInterceptorTest {
     }
 
     @Test
-    fun `falls back to first available stream when requested quality is missing`() {
+    fun `falls when requested quality is missing`() {
         val interceptor = PlayerInterceptor { createSamplePlayerData() }.apply {
             setPlayerData(createSamplePlayerData())
         }
@@ -154,10 +154,9 @@ class PlayerInterceptorTest {
             successfulResponse(requestSlot.captured)
         }
 
-        val response = interceptor.intercept(chain)
-
-        assertEquals(200, response.code)
-        assertEquals("https://mirror1.com/stream/index.m3u8", requestSlot.captured.url.toString())
+        assertThrows(IOException::class.java) {
+            interceptor.intercept(chain)
+        }
     }
 
     @Test
@@ -289,12 +288,10 @@ class PlayerInterceptorTest {
             errorResponse(firstArg(), 403)
         }
 
-        // 1-й запрос: получает 403, вызывает updateData(), получает 403 на fresh1.com и возвращает 403
         val firstResponse = interceptor.intercept(chain)
         assertEquals(403, firstResponse.code)
         verify(exactly = 1) { updateData.invoke() }
 
-        // 2-й запрос сразу после: получает 403 и сразу бросает IOException из-за cooldown без вызова updateData()
         assertThrows(IOException::class.java) {
             interceptor.intercept(chain)
         }

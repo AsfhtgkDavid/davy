@@ -131,6 +131,7 @@ class VideoPlayerState(
 
         preservePositionOnNextSourceChange = false
         selectedSource = targetResolution
+        lastReportedDurationSec = -1L
         loadMediaItem(targetResolution, newSubtitles, preservePosition = false)
     }
 

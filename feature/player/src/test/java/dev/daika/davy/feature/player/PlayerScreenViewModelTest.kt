@@ -524,7 +524,7 @@ class PlayerScreenViewModelTest {
             every { mockBuilder.build() } answers {
                 OkHttpClient.Builder().apply {
                     addedInterceptors.forEach { addInterceptor(it) }
-                    addedNetworkInterceptors.forEach { addNetworkInterceptor(it) }
+                    addedNetworkInterceptors.forEach { addInterceptor(it) }
                     addInterceptor { chain ->
                         val req = chain.request()
                         val host = req.url.host
