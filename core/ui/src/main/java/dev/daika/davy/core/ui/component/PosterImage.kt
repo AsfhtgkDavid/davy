@@ -3,10 +3,9 @@ package dev.daika.davy.core.ui.component
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import dev.daika.davy.core.domain.model.Anime
-
-import androidx.compose.ui.res.stringResource
 import dev.daika.davy.core.ui.R
 
 @Composable

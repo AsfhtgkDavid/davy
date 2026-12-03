@@ -24,15 +24,17 @@ import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol.HTTP_1_1
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
-import java.net.InetAddress
+import java.io.IOException
 
 class PlayerScreenViewModelTest {
     @get:Rule
@@ -79,7 +81,6 @@ class PlayerScreenViewModelTest {
     )
 
     private val dummyPlayerData = PlayerData(
-        headers = mapOf("User-Agent" to "DavyApp"),
         translations = listOf(
             Translation(
                 id = "Default",
@@ -167,7 +168,7 @@ class PlayerScreenViewModelTest {
         val mockParser = mockk<Parser>(relaxed = true)
         mockkObject(Parser)
         every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
-        coEvery { mockParser.parse(eq("https://player/10"), any(), any()) } returns dummyPlayerData
+        coEvery { mockParser.parse(eq("https://player/10"), any()) } returns dummyPlayerData
 
         val savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10))
 
@@ -205,8 +206,8 @@ class PlayerScreenViewModelTest {
             mockkObject(Parser)
             every { Parser.getParserForUrl("https://player/10", any()) } returns parser1
             every { Parser.getParserForUrl("https://player/20", any()) } returns parser2
-            coEvery { parser1.parse(any(), any(), any()) } returns dummyPlayerData
-            coEvery { parser2.parse(any(), any(), any()) } returns dummyPlayerData
+            coEvery { parser1.parse(any(), any()) } returns dummyPlayerData
+            coEvery { parser2.parse(any(), any()) } returns dummyPlayerData
 
             val savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10))
 
@@ -240,8 +241,8 @@ class PlayerScreenViewModelTest {
         mockkObject(Parser)
         every { Parser.getParserForUrl("https://player/20", any()) } returns parser2
         every { Parser.getParserForUrl("https://player/10", any()) } returns parser1
-        coEvery { parser1.parse(any(), any(), any()) } returns dummyPlayerData
-        coEvery { parser2.parse(any(), any(), any()) } returns dummyPlayerData
+        coEvery { parser1.parse(any(), any()) } returns dummyPlayerData
+        coEvery { parser2.parse(any(), any()) } returns dummyPlayerData
 
         val savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 20))
 
@@ -273,7 +274,7 @@ class PlayerScreenViewModelTest {
             val mockParser = mockk<Parser>(relaxed = true)
             mockkObject(Parser)
             every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
-            coEvery { mockParser.parse(any(), any(), any()) } returns dummyPlayerData
+            coEvery { mockParser.parse(any(), any()) } returns dummyPlayerData
 
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
@@ -285,11 +286,17 @@ class PlayerScreenViewModelTest {
             viewModel.onResumed(1500L)
             viewModel.onPaused(3000L)
             viewModel.onSeeked(5000L)
+            viewModel.onDurationUpdated(currentTime = 120L, duration = 1440L)
             viewModel.onTrackChanged(currentTime = 5500L, resolution = "1080", subtitleId = 0)
 
             verify(exactly = 1) { mockParser.sendEvent(ParserEvent.RESUMED(1500L)) }
             verify(exactly = 1) { mockParser.sendEvent(ParserEvent.PAUSED(3000L)) }
             verify(exactly = 1) { mockParser.sendEvent(ParserEvent.SEEKED(5000L)) }
+            verify(exactly = 1) {
+                mockParser.sendEvent(
+                    ParserEvent.DURATION_UPDATE(currentTime = 120L, duration = 1440L)
+                )
+            }
             verify(exactly = 1) {
                 mockParser.sendEvent(
                     ParserEvent.TRACK_CHANGED(
@@ -308,7 +315,6 @@ class PlayerScreenViewModelTest {
             coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
 
             val multiQualityData = PlayerData(
-                headers = emptyMap(),
                 translations = listOf(
                     Translation(
                         id = "101",
@@ -343,7 +349,7 @@ class PlayerScreenViewModelTest {
             val mockParser = mockk<Parser>(relaxed = true)
             mockkObject(Parser)
             every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
-            coEvery { mockParser.parse(any(), any(), any()) } returns multiQualityData
+            coEvery { mockParser.parse(any(), any()) } returns multiQualityData
 
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
@@ -381,7 +387,7 @@ class PlayerScreenViewModelTest {
         val mockParser = mockk<Parser>(relaxed = true)
         mockkObject(Parser)
         every { Parser.getParserForUrl(any(), any()) } returns mockParser
-        coEvery { mockParser.parse(any(), any(), any()) } returns dummyPlayerData
+        coEvery { mockParser.parse(any(), any()) } returns dummyPlayerData
 
         val firstEpViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
@@ -409,7 +415,7 @@ class PlayerScreenViewModelTest {
         val failingParser = mockk<Parser>(relaxed = true)
         mockkObject(Parser)
         every { Parser.getParserForUrl("https://player/10", any()) } returns failingParser
-        coEvery { failingParser.parse(any(), any(), any()) } throws RuntimeException("Parse failed")
+        coEvery { failingParser.parse(any(), any()) } throws RuntimeException("Parse failed")
 
         val failedViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
@@ -423,7 +429,7 @@ class PlayerScreenViewModelTest {
 
         val workingParser = mockk<Parser>(relaxed = true)
         every { Parser.getParserForUrl("https://player/20", any()) } returns workingParser
-        coEvery { workingParser.parse(any(), any(), any()) } returns dummyPlayerData
+        coEvery { workingParser.parse(any(), any()) } returns dummyPlayerData
 
         val activeViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 20)),
@@ -440,116 +446,234 @@ class PlayerScreenViewModelTest {
     }
 
     @Test
-    fun `dataSourceFactory refreshes playerData via parser when initial mirror fails`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+    fun `dataSourceFactory refreshes playerData and applies custom PlayerData interceptors`() =
+        runTest {
+            coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
 
-        val staleData = PlayerData(
-            headers = mapOf("X-Token" to "stale"),
-            translations = listOf(
-                Translation(
-                    id = "Default",
-                    name = "Default",
-                    isDefault = true,
-                    streams = listOf(
-                        MediaStream(
-                            quality = "1080p",
-                            urls = listOf("https://stale.example.com/video/1080/index.m3u8")
+            val staleData = PlayerData(
+                translations = listOf(
+                    Translation(
+                        id = "Default",
+                        name = "Default",
+                        isDefault = true,
+                        streams = listOf(
+                            MediaStream(
+                                quality = "1080p",
+                                urls = listOf("https://stale.example.com/video/1080/index.m3u8")
+                            )
                         )
                     )
-                )
-            ),
-            subtitles = emptyList()
-        )
+                ),
+                subtitles = emptyList(),
+                interceptor = { chain ->
+                    chain.proceed(
+                        chain.request().newBuilder().header("X-Token", "stale").build()
+                    )
+                }
+            )
 
-        val freshData = PlayerData(
-            headers = mapOf("X-Token" to "fresh"),
-            translations = listOf(
-                Translation(
-                    id = "Default",
-                    name = "Default",
-                    isDefault = true,
-                    streams = listOf(
-                        MediaStream(
-                            quality = "1080p",
-                            urls = listOf("https://fresh.example.com/video/1080/index.m3u8")
+            val freshData = PlayerData(
+                translations = listOf(
+                    Translation(
+                        id = "Default",
+                        name = "Default",
+                        isDefault = true,
+                        streams = listOf(
+                            MediaStream(
+                                quality = "1080p",
+                                urls = listOf("https://fresh.example.com/video/1080/index.m3u8")
+                            )
                         )
                     )
-                )
-            ),
-            subtitles = emptyList()
-        )
+                ),
+                subtitles = emptyList(),
+                interceptor = { chain ->
+                    chain.proceed(
+                        chain.request().newBuilder().header("X-Token", "fresh").build()
+                    )
+                },
+                networkInterceptor = { chain ->
+                    chain.proceed(
+                        chain.request().newBuilder().header("X-Net-Hook", "active").build()
+                    )
+                }
+            )
 
-        val mockParser = mockk<Parser>(relaxed = true)
-        mockkObject(Parser)
-        every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
-        coEvery { mockParser.parse(eq("https://player/10"), any(), any()) } returnsMany listOf(
-            staleData,
-            freshData
-        )
+            val mockParser = mockk<Parser>(relaxed = true)
+            mockkObject(Parser)
+            every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
+            coEvery { mockParser.parse(eq("https://player/10"), any()) } returnsMany listOf(
+                staleData,
+                freshData
+            )
 
-        val requestedHosts = mutableListOf<String>()
-        val addedInterceptors = mutableListOf<okhttp3.Interceptor>()
-        val mockBuilder = mockk<OkHttpClient.Builder>()
-        every { mockBuilder.addInterceptor(any<okhttp3.Interceptor>()) } answers {
-            addedInterceptors.add(firstArg())
-            mockBuilder
+            val requestedHosts = mutableListOf<String>()
+            val capturedHeaders = mutableMapOf<String, Pair<String?, String?>>()
+            val addedInterceptors = mutableListOf<Interceptor>()
+            val addedNetworkInterceptors = mutableListOf<Interceptor>()
+
+            val mockBuilder = mockk<OkHttpClient.Builder>()
+            every { mockBuilder.addInterceptor(any<Interceptor>()) } answers {
+                addedInterceptors.add(firstArg())
+                mockBuilder
+            }
+            every { mockBuilder.addNetworkInterceptor(any<Interceptor>()) } answers {
+                addedNetworkInterceptors.add(firstArg())
+                mockBuilder
+            }
+            every { mockBuilder.build() } answers {
+                OkHttpClient.Builder().apply {
+                    addedInterceptors.forEach { addInterceptor(it) }
+                    addedNetworkInterceptors.forEach { addInterceptor(it) }
+                    addInterceptor { chain ->
+                        val req = chain.request()
+                        val host = req.url.host
+                        requestedHosts.add(host)
+                        capturedHeaders[host] =
+                            req.header("X-Token") to req.header("X-Net-Hook")
+
+                        if (host == "stale.example.com") {
+                            okhttp3.Response.Builder()
+                                .request(req)
+                                .protocol(HTTP_1_1)
+                                .code(403)
+                                .message("Forbidden")
+                                .body(ByteArray(0).toResponseBody())
+                                .build()
+                        } else {
+                            val payload = "playlist".toByteArray()
+                            okhttp3.Response.Builder()
+                                .request(req)
+                                .protocol(HTTP_1_1)
+                                .code(200)
+                                .message("OK")
+                                .header("Content-Length", payload.size.toString())
+                                .header(
+                                    "Content-Range",
+                                    "bytes 0-${payload.size - 1}/${payload.size}"
+                                )
+                                .body(payload.toResponseBody(null))
+                                .build()
+                        }
+                    }
+                }.build()
+            }
+
+            val clientWithMockNetwork = mockk<OkHttpClient>()
+            every { clientWithMockNetwork.newBuilder() } returns mockBuilder
+
+            val viewModel = PlayerScreenViewModel(
+                savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
+                yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+                parsers = listOf(mockParser),
+                okHttpClient = clientWithMockNetwork
+            )
+
+            val dataSource = viewModel.dataSourceFactory.createDataSource()
+            val mockUri = mockk<Uri>(relaxed = true)
+            every { mockUri.toString() } returns "https://davy/video/1080p/index.m3u8"
+            every { mockUri.path } returns "/video/1080p/index.m3u8"
+            every { mockUri.host } returns "davy"
+            every { mockUri.scheme } returns "https"
+
+            val dataSpec = DataSpec(mockUri)
+
+            val length = dataSource.open(dataSpec)
+            val buffer = ByteArray(length.toInt())
+            dataSource.read(buffer, 0, buffer.size)
+            dataSource.close()
+
+            assertEquals("playlist", String(buffer))
+            assertEquals(listOf("stale.example.com", "fresh.example.com"), requestedHosts)
+            assertEquals("stale" to null, capturedHeaders["stale.example.com"])
+            assertEquals("fresh" to "active", capturedHeaders["fresh.example.com"])
+            verify(exactly = 1) { mockParser.closeSession() }
         }
-        every { mockBuilder.build() } answers {
-            OkHttpClient.Builder().apply {
-                addedInterceptors.forEach { addInterceptor(it) }
-                addInterceptor { chain ->
-                    val req = chain.request()
-                    requestedHosts.add(req.url.host)
-                    if (req.url.host == "stale.example.com") {
+
+    @Test
+    fun `dataSourceFactory throws IOException immediately when 403 repeats within refresh cooldown`() =
+        runTest {
+            coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+
+            val alwaysForbiddenData = PlayerData(
+                translations = listOf(
+                    Translation(
+                        id = "Default",
+                        name = "Default",
+                        isDefault = true,
+                        streams = listOf(
+                            MediaStream(
+                                quality = "1080p",
+                                urls = listOf("https://cdn.example.com/video/1080/index.m3u8")
+                            )
+                        )
+                    )
+                ),
+                subtitles = emptyList()
+            )
+
+            val mockParser = mockk<Parser>(relaxed = true)
+            mockkObject(Parser)
+            every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
+            coEvery { mockParser.parse(any(), any()) } returns alwaysForbiddenData
+
+            val addedInterceptors = mutableListOf<Interceptor>()
+            val addedNetworkInterceptors = mutableListOf<Interceptor>()
+            val mockBuilder = mockk<OkHttpClient.Builder>()
+            every { mockBuilder.addInterceptor(any<Interceptor>()) } answers {
+                addedInterceptors.add(firstArg())
+                mockBuilder
+            }
+            every { mockBuilder.addNetworkInterceptor(any<Interceptor>()) } answers {
+                addedNetworkInterceptors.add(firstArg())
+                mockBuilder
+            }
+            every { mockBuilder.build() } answers {
+                OkHttpClient.Builder().apply {
+                    addedInterceptors.forEach { addInterceptor(it) }
+                    addedNetworkInterceptors.forEach { addNetworkInterceptor(it) }
+                    addInterceptor { chain ->
                         okhttp3.Response.Builder()
-                            .request(req)
+                            .request(chain.request())
                             .protocol(HTTP_1_1)
                             .code(403)
                             .message("Forbidden")
                             .body(ByteArray(0).toResponseBody())
                             .build()
-                    } else {
-                        val payload = "playlist".toByteArray()
-                        okhttp3.Response.Builder()
-                            .request(req)
-                            .protocol(HTTP_1_1)
-                            .code(200)
-                            .message("OK")
-                            .header("Content-Length", payload.size.toString())
-                            .header("Content-Range", "bytes 0-${payload.size - 1}/${payload.size}")
-                            .body(payload.toResponseBody(null))
-                            .build()
                     }
-                }
-            }.build()
+                }.build()
+            }
+
+            val clientWithMockNetwork = mockk<OkHttpClient>()
+            every { clientWithMockNetwork.newBuilder() } returns mockBuilder
+
+            val viewModel = PlayerScreenViewModel(
+                savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
+                yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+                parsers = listOf(mockParser),
+                okHttpClient = clientWithMockNetwork
+            )
+
+            val mockUri = mockk<Uri>(relaxed = true)
+            every { mockUri.toString() } returns "https://davy/video/1080p/index.m3u8"
+            every { mockUri.path } returns "/video/1080p/index.m3u8"
+            every { mockUri.host } returns "davy"
+            every { mockUri.scheme } returns "https"
+
+            val ds1 = viewModel.dataSourceFactory.createDataSource()
+            try {
+                ds1.open(DataSpec(mockUri))
+                fail("Expected IOException on 403")
+            } catch (_: IOException) {
+            }
+
+            val ds2 = viewModel.dataSourceFactory.createDataSource()
+            try {
+                ds2.open(DataSpec(mockUri))
+                fail("Expected IOException during refresh cooldown")
+            } catch (_: IOException) {
+            }
+
+            io.mockk.coVerify(exactly = 2) { mockParser.parse(any(), any()) }
         }
-
-        val clientWithMockNetwork = mockk<OkHttpClient>()
-        every { clientWithMockNetwork.newBuilder() } returns mockBuilder
-
-        val viewModel = PlayerScreenViewModel(
-            savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
-            parsers = listOf(mockParser),
-            okHttpClient = clientWithMockNetwork
-        )
-
-        val dataSource = viewModel.dataSourceFactory.createDataSource()
-        val mockUri = mockk<Uri>(relaxed = true)
-        every { mockUri.toString() } returns "https://davy/video/1080p/index.m3u8"
-        every { mockUri.path } returns "/video/1080p/index.m3u8"
-        every { mockUri.host } returns "davy"
-        every { mockUri.scheme } returns "https"
-
-        val dataSpec = DataSpec(mockUri)
-
-        val length = dataSource.open(dataSpec)
-        val buffer = ByteArray(length.toInt())
-        dataSource.read(buffer, 0, buffer.size)
-        dataSource.close()
-
-        assertEquals("playlist", String(buffer))
-        assertEquals(listOf("stale.example.com", "fresh.example.com"), requestedHosts)
-        verify(exactly = 1) { mockParser.closeSession() }
-    }
 }

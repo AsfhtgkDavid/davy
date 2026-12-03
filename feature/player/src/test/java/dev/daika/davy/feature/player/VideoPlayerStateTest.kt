@@ -1,5 +1,6 @@
 package dev.daika.davy.feature.player
 
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import dev.daika.davy.feature.player.state.VideoPlayerState
@@ -34,6 +35,7 @@ class VideoPlayerStateTest {
     private var resumedAt: Long? = null
     private var pausedAt: Long? = null
     private var seekedTo: Long? = null
+    private val durationUpdates = mutableListOf<Pair<Long, Long>>()
     private var trackChangedArgs: Triple<Long, String, Int>? = null
     private var nextEpisodeCalled = false
     private var prevEpisodeCalled = false
@@ -48,6 +50,7 @@ class VideoPlayerStateTest {
         resumedAt = null
         pausedAt = null
         seekedTo = null
+        durationUpdates.clear()
         trackChangedArgs = null
         nextEpisodeCalled = false
         prevEpisodeCalled = false
@@ -63,6 +66,7 @@ class VideoPlayerStateTest {
         onResumed = { resumedAt = it },
         onPaused = { pausedAt = it },
         onSeeked = { seekedTo = it },
+        onDurationUpdated = { pos, dur -> durationUpdates.add(pos to dur) },
         onTrackChanged = { time, res, subId -> trackChangedArgs = Triple(time, res, subId) },
         playNextEpisode = { nextEpisodeCalled = true },
         playPreviousEpisode = { prevEpisodeCalled = true }
@@ -121,6 +125,24 @@ class VideoPlayerStateTest {
         assertEquals(0L, state.currentPosition)
         assertEquals(0L, seekedTo)
         verify { exoPlayer.seekTo(0L) }
+    }
+
+    @Test
+    fun `reportDurationIfValid converts ms to seconds, ignores invalid values and deduplicates`() {
+        val state = createState()
+
+        state.reportDurationIfValid(C.TIME_UNSET, 10_000L)
+        state.reportDurationIfValid(0L, 10_000L)
+        state.reportDurationIfValid(-5_000L, 10_000L)
+        state.reportDurationIfValid(999L, 0L) // < 1 секунды
+        assertTrue(durationUpdates.isEmpty())
+
+        state.reportDurationIfValid(1_440_500L, -100L)
+        state.reportDurationIfValid(1_440_900L, 50_000L)
+        assertEquals(listOf(0L to 1440L), durationUpdates)
+
+        state.reportDurationIfValid(1_500_000L, 60_000L)
+        assertEquals(listOf(0L to 1440L, 60L to 1500L), durationUpdates)
     }
 
     @Test

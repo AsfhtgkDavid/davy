@@ -15,6 +15,7 @@ import dev.daika.davyparsers.Parser
 import dev.daika.davyparsers.ParserEvent
 import dev.daika.davyparsers.PlayerData
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -42,10 +43,13 @@ class PlayerScreenViewModel @Inject constructor(
     private val animeId: Int = checkNotNull(savedStateHandle["animeId"])
     private var episodeId: Int = checkNotNull(savedStateHandle["episodeId"])
 
+    @Volatile
+    private var playerData: PlayerData? = null
+
     private val interceptor = PlayerInterceptor {
         runBlocking {
             try {
-                parseCurrentEpisode().first
+                refreshAndParseEpisode().first
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -55,14 +59,19 @@ class PlayerScreenViewModel @Inject constructor(
     }
 
     val dataSourceFactory = OkHttpDataSource.Factory(
-        okHttpClient.newBuilder().addInterceptor(interceptor).build()
+        okHttpClient.newBuilder().addInterceptor(interceptor)
+            .addInterceptor { playerData?.interceptor?.invoke(it) ?: it.proceed(it.request()) }
+            .addNetworkInterceptor {
+                playerData?.networkInterceptor?.invoke(it) ?: it.proceed(it.request())
+            }
+            .build()
     )
 
     private var anime: Anime? = null
     private var player: AnimePlayer? = null
 
     private var currentParser: Parser? = null
-    private var fetchEpisodeJob: kotlinx.coroutines.Job? = null
+    private var fetchEpisodeJob: Job? = null
     private var audioId: String = "0"
 
     private var _uiState = MutableStateFlow<PlayerScreenUiState>(PlayerScreenUiState.Loading)
@@ -74,12 +83,12 @@ class PlayerScreenViewModel @Inject constructor(
         }
 
         fetchEpisodeJob = viewModelScope.launch {
-            fetchAnimeData()
             fetchEpisodeData()
         }
     }
 
     private fun closeCurrentParser() {
+        playerData = null
         currentParser?.closeSession()
         currentParser = null
     }
@@ -111,8 +120,19 @@ class PlayerScreenViewModel @Inject constructor(
         )
     }
 
+    fun onDurationUpdated(currentTime: Long, duration: Long) {
+        sendParserEvent(
+            ParserEvent.DURATION_UPDATE(
+                currentTime = currentTime,
+                duration = duration
+            )
+        )
+    }
+
     fun playNextEpisode() {
-        val nextEpisode = player?.episodes?.firstOrNull { it.videoId > episodeId }
+        val episodes = player?.episodes ?: return
+        val currentIndex = episodes.indexOfFirst { it.videoId == episodeId }
+        val nextEpisode = if (currentIndex != -1) episodes.getOrNull(currentIndex + 1) else null
         if (nextEpisode != null) {
             episodeId = nextEpisode.videoId
             reloadEpisode()
@@ -122,7 +142,9 @@ class PlayerScreenViewModel @Inject constructor(
     }
 
     fun playPreviousEpisode() {
-        val previousEpisode = player?.episodes?.lastOrNull { it.videoId < episodeId }
+        val episodes = player?.episodes ?: return
+        val currentIndex = episodes.indexOfFirst { it.videoId == episodeId }
+        val previousEpisode = if (currentIndex > 0) episodes.getOrNull(currentIndex - 1) else null
         if (previousEpisode != null) {
             episodeId = previousEpisode.videoId
             reloadEpisode()
@@ -139,18 +161,16 @@ class PlayerScreenViewModel @Inject constructor(
     }
 
     private suspend fun fetchAnimeData() {
-        try {
-            anime = yummyGetAnimeUseCase(animeId, true)
-            player = anime?.translations?.getPlayerByEpisodeId(episodeId)
-        } catch (e: Exception) {
-            Log.e("PlayerScreenViewModel", "Error fetching anime data: ${e.message}", e)
-        }
+        anime = yummyGetAnimeUseCase(animeId, true)
+        player = anime?.translations?.getPlayerByEpisodeId(episodeId)
     }
 
-    private suspend fun parseCurrentEpisode(): Pair<PlayerData, String> {
+    private suspend fun refreshAndParseEpisode(): Pair<PlayerData, String> {
         closeCurrentParser()
 
-        val anime = anime ?: throw IllegalArgumentException("Anime not found")
+        fetchAnimeData()
+
+        val currentAnime = anime ?: throw IllegalArgumentException("Anime not found")
         val currentEpisode = player?.episodes?.firstOrNull { it.videoId == episodeId }
             ?: throw IllegalArgumentException("Episode not found")
 
@@ -158,19 +178,29 @@ class PlayerScreenViewModel @Inject constructor(
             currentEpisode.iframeUrl
         else
             "https:${currentEpisode.iframeUrl}"
-        val referer = "https://old.yummyani.me/catalog/item/${anime.url}"
+        val referer = "https://old.yummyani.me/catalog/item/${currentAnime.url}"
 
         val parser = Parser.getParserForUrl(iframeUrl, parsers)
             ?: throw IllegalArgumentException("No parser found for $iframeUrl")
 
         currentParser = parser
 
-        val playerData = parser.parse(
-            iframeUrl,
-            referer
-        ) { interceptor.updateHeaders(it) }
+        Log.d(
+            "PlayerScreenViewModel",
+            "Parsing episode with parser: ${parser.javaClass.simpleName}"
+        )
+        val newPlayerData = parser.parse(iframeUrl, referer)
 
-        return playerData to currentEpisode.title
+        this.playerData = newPlayerData
+        interceptor.setPlayerData(newPlayerData)
+
+        val defaultTranslation = newPlayerData.translations.firstOrNull { it.isDefault }
+            ?: newPlayerData.translations.firstOrNull()
+        if (defaultTranslation != null) {
+            audioId = defaultTranslation.id
+        }
+
+        return newPlayerData to currentEpisode.title
     }
 
     private suspend fun fetchEpisodeData() {
@@ -182,36 +212,43 @@ class PlayerScreenViewModel @Inject constructor(
         }
 
         try {
-            val anime = anime ?: throw IllegalArgumentException("Anime not found")
-            val (playerData, episodeTitle) = parseCurrentEpisode()
+            val (playerData, episodeTitle) = refreshAndParseEpisode()
+            val currentAnime = anime ?: throw IllegalArgumentException("Anime not found")
 
-            interceptor.setPlayerData(playerData)
-            
-            val translation = (playerData.translations.firstOrNull { it.isDefault }
-                ?: playerData.translations.first())
-            audioId = translation.id
+            val translation = playerData.translations.firstOrNull { it.isDefault }
+                ?: playerData.translations.firstOrNull()
+                ?: throw IllegalStateException("No video translations available")
+
+            val sortedResolutions = translation.streams
+                .sortedBy { stream ->
+                    stream.quality.filter(Char::isDigit).toIntOrNull() ?: 0
+                }
+                .map {
+                    Resolution(
+                        src = "https://davy/video/${it.quality}/${
+                            it.urls.first().toHttpUrl().pathSegments.last()
+                        }",
+                        quality = it.quality
+                    )
+                }
+
+            if (sortedResolutions.isEmpty()) {
+                throw IllegalStateException("No video streams available")
+            }
 
             _uiState.value = PlayerScreenUiState.Success(
-                availableResolutions = translation.streams.sortedBy { it.quality.toInt() }
-                    .map {
-                        Resolution(
-                            "https://davy/video/${it.quality}/${
-                                it.urls.first().toHttpUrl().pathSegments.last()
-                            }",
-                            it.quality
-                        )
-                    },
+                availableResolutions = sortedResolutions,
                 availableSubtitles = playerData.subtitles.mapIndexed { index, track ->
                     Subtitle(
-                        index,
-                        track.label,
-                        "https://davy/sub/${
+                        id = index,
+                        label = track.label,
+                        src = "https://davy/sub/${
                             URLEncoder.encode(track.label, "UTF-8").replace("+", "%20")
                         }/${track.src.toHttpUrl().pathSegments.last()}",
-                        track.isDefault
+                        default = track.isDefault
                     )
                 },
-                animeTitle = anime.title,
+                animeTitle = currentAnime.title,
                 episodeNumber = episodeTitle,
                 isEpisodeLoading = false
             )

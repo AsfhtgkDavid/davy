@@ -15,12 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-import androidx.compose.ui.res.stringResource
 import dev.daika.davy.core.ui.R
 
 @Composable
@@ -50,7 +49,9 @@ fun MobileAnimeDescription(
         )
         if (description.length > 200) {
             Text(
-                text = if (isDescriptionExpanded) stringResource(R.string.action_show_less) else stringResource(R.string.action_read_more),
+                text = if (isDescriptionExpanded) stringResource(R.string.action_show_less) else stringResource(
+                    R.string.action_read_more
+                ),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier

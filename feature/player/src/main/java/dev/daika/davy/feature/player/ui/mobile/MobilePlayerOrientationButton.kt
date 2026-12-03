@@ -13,8 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import dev.daika.davy.core.ui.util.findActivity
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.findActivity
 
 @Composable
 fun PlayerOrientationButton(

@@ -49,11 +49,11 @@ import androidx.tv.material3.IconButton
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
-import dev.daika.davy.core.ui.util.handleDPadKeyEvents
-import dev.daika.davy.core.ui.util.ifElse
 import dev.daika.davy.core.domain.model.FilterOption
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.util.getDisplayTitle
+import dev.daika.davy.core.ui.util.handleDPadKeyEvents
+import dev.daika.davy.core.ui.util.ifElse
 
 enum class ActiveFilterPopup {
     INCLUDE_GENRES,
