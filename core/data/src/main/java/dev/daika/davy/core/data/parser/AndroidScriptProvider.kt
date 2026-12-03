@@ -31,7 +31,7 @@ class AndroidScriptProvider @Inject constructor(
             }
 
             val url =
-                "https://cdn.jsdelivr.net/gh/AsfhtgkDavid/davy-parsers@main/dist/$parserId.min.js"
+                "https://cdn.jsdelivr.net/gh/AsfhtgkDavid/davy-parsers@main/scripts/$parserId.min.js"
             val downloaded = fetchFromCdn(url)
 
             if (downloaded != null) {

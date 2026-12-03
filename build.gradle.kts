@@ -28,14 +28,14 @@ kover {
             excludes {
                 annotatedBy(
                     "*Composable",
-                    "*Preview"
+                    "*Preview",
+                    "*Module"
                 )
 
                 classes(
                     "hilt_aggregated_deps.*",
                     "*.*_Factory*",
                     "*.*_MembersInjector*",
-                    "*.*NetworkModule*",
                     "*HiltModule*",
 
                     "*.data.api.*",
