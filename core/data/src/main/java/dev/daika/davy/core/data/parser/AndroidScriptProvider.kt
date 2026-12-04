@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,10 +21,10 @@ class AndroidScriptProvider @Inject constructor(
 ) : ScriptProvider {
 
     private val scriptsDir = File(context.cacheDir, "davy_parsers").apply { mkdirs() }
-    private val mutex = Mutex()
+    private val mutexes = ConcurrentHashMap<String, Mutex>()
 
     override suspend fun getScript(parserId: String, forceRefresh: Boolean): String =
-        mutex.withLock {
+        mutexes.computeIfAbsent(parserId) { Mutex() }.withLock {
             val cachedFile = File(scriptsDir, "$parserId.min.js")
 
             if (!forceRefresh && cachedFile.exists() && cachedFile.length() > 0L) {
