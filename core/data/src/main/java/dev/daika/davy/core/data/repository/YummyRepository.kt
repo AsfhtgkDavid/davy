@@ -40,7 +40,7 @@ class YummyRepository @Inject constructor(
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun getFeed(): Feed {
-        return yummyApi.getFeed().toEntity()
+        return yummyApi.getFeed().response.toEntity()
     }
 
     override suspend fun getAnimeDetails(id: Int, needVideos: Boolean): Anime {
@@ -49,13 +49,13 @@ class YummyRepository @Inject constructor(
             if (!needVideos || cachedAnime.translations.isNotEmpty()) {
                 cachedAnime
             } else {
-                val translations = yummyApi.getAnimeVideos(id).toEntity()
+                val translations = yummyApi.getAnimeVideos(id).response.toEntity()
                 val animeDetails = cachedAnime.copy(translations = translations)
                 animeCache.put(id, animeDetails)
                 animeDetails
             }
         } else {
-            val animeDetails = yummyApi.getAnimeDetails(id, needVideos).toEntity()
+            val animeDetails = yummyApi.getAnimeDetails(id, needVideos).response.toEntity()
             animeCache.put(id, animeDetails)
             animeDetails
         }
@@ -74,7 +74,7 @@ class YummyRepository @Inject constructor(
     override suspend fun getAnimeGenres(): List<AnimeGenreFilter> {
         readGenresFromDisk()?.let { return it }
 
-        val genres = yummyApi.getAnimeGenres().genres.map { it.toEntity() }
+        val genres = yummyApi.getAnimeGenres().response.genres.map { it.toEntity() }
         writeGenresToDisk(genres)
         return genres
     }

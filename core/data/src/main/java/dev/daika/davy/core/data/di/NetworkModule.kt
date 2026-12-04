@@ -4,7 +4,6 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dev.daika.davy.core.data.api.UnwrappingInterceptor
 import dev.daika.davy.core.data.api.YummyApi
 import dev.daika.davy.core.data.repository.YummyRepository
 import dev.daika.davy.core.domain.repository.AnimeRepository
@@ -23,6 +22,7 @@ object NetworkModule {
     fun provideJson(): Json = Json {
         ignoreUnknownKeys = true
     }
+
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient =
@@ -31,11 +31,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideYummyApi(okHttpClient: OkHttpClient, json: Json): YummyApi =
-        Retrofit.Builder().baseUrl("https://api.yani.tv/").client(
-            okHttpClient.newBuilder().addInterceptor(
-                UnwrappingInterceptor(json)
-            ).build()
-        )
+        Retrofit.Builder().baseUrl("https://api.yani.tv/").client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json; charset=utf-8".toMediaType()))
             .build().create(YummyApi::class.java)
 

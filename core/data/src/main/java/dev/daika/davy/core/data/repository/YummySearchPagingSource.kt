@@ -32,7 +32,7 @@ class YummySearchPagingSource(
                 selectedSort = filter.selectedSort?.takeIf { it != "none" },
                 offset = (page - 1) * params.loadSize,
                 limit = params.loadSize
-            ).map { it.toEntity() }
+            ).response.map { it.toEntity() }
             LoadResult.Page(
                 data = response,
                 prevKey = if (page == 1) null else page - 1,
