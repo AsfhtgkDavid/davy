@@ -27,8 +27,7 @@ class MainActivity : ComponentActivity() {
                     .background(Color(0xFF111318))
             ) {
                 AppNavigation(
-                    modePreferences = modePreferences,
-                    onBackPressed = onBackPressedDispatcher::onBackPressed
+                    modePreferences = modePreferences
                 )
             }
         }
