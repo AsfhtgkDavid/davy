@@ -12,7 +12,8 @@ class YummySearchPagingSource(
     private val filter: AnimeFilterState
 ) : PagingSource<Int, Anime>() {
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Anime> {
-        if (query.isBlank() && !filter.hasActiveFilters())
+        val trimmedQuery = query.trim()
+        if (trimmedQuery.length < 2 && !filter.hasActiveFilters())
             return LoadResult.Page(
                 data = emptyList(),
                 prevKey = null,
