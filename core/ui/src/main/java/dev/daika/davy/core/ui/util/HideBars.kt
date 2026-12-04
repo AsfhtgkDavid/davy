@@ -1,6 +1,5 @@
 package dev.daika.davy.core.ui.util
 
-import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
@@ -11,8 +10,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 @Composable
 fun HideBars() {
     val context = LocalContext.current
-    DisposableEffect(Unit) {
-        val window = (context as Activity).window;
+    DisposableEffect(context) {
+        val window = context.findActivity()?.window ?: return@DisposableEffect onDispose {}
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
 
         val originalBehavior = insetsController.systemBarsBehavior
