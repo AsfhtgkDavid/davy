@@ -1,28 +1,18 @@
 package dev.daika.davy.core.domain.model
 
-import dev.daika.davyparsers.Parser
+import dev.daika.davy.core.domain.repository.PlayerSupportChecker
 
 data class AnimeTranslation(
     val title: String,
     val availablePlayers: List<AnimePlayer>
 )
 
-fun AnimePlayer.isSupported(parsers: List<Parser>): Boolean {
-    return episodes.isNotEmpty() && episodes.all { episode ->
-        Parser.getParserForUrl("https:${episode.iframeUrl}", parsers) != null
-    }
-}
+fun AnimePlayer.isSupported(checker: PlayerSupportChecker): Boolean =
+    episodes.isNotEmpty() && episodes.all { checker.isUrlSupported(it.iframeUrl) }
 
-fun AnimeTranslation.withSupportedPlayers(parsers: List<Parser>): AnimeTranslation {
-    return copy(
-        availablePlayers = availablePlayers.filter { it.isSupported(parsers) }
-    )
-}
-
-fun List<AnimeTranslation>.filterSupportedPlayers(parsers: List<Parser>): List<AnimeTranslation> {
-    return map { it.withSupportedPlayers(parsers) }
+fun List<AnimeTranslation>.filterSupportedPlayers(checker: PlayerSupportChecker): List<AnimeTranslation> =
+    map { it.copy(availablePlayers = it.availablePlayers.filter { p -> p.isSupported(checker) }) }
         .filter { it.availablePlayers.isNotEmpty() }
-}
 
 fun List<AnimeTranslation>.getPlayerByEpisodeId(episodeId: Int): AnimePlayer? {
     return this.firstNotNullOfOrNull { translation ->

@@ -31,7 +31,6 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
-    implementation(libs.davy.parsers)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)

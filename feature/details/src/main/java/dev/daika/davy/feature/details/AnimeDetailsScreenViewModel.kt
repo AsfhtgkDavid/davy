@@ -5,9 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.daika.davy.core.domain.model.Anime
-import dev.daika.davy.core.domain.model.filterSupportedPlayers
-import dev.daika.davy.core.domain.usecase.YummyGetAnimeUseCase
-import dev.daika.davyparsers.Parser
+import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -22,8 +20,7 @@ data class AnimeDetailsScreenDestination(
 @HiltViewModel
 class AnimeDetailsScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val getAnimeUseCase: YummyGetAnimeUseCase,
-    private val parsers: List<@JvmSuppressWildcards Parser>
+    private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
 ) : ViewModel() {
     private val animeId: Int = checkNotNull(savedStateHandle["animeId"])
 
@@ -39,11 +36,8 @@ class AnimeDetailsScreenViewModel @Inject constructor(
         _uiState.value = AnimeDetailsScreenUiState.Loading
         viewModelScope.launch {
             try {
-                val animeDetails = getAnimeUseCase(animeId, true)
-                val filteredAnime = animeDetails.copy(
-                    translations = animeDetails.translations.filterSupportedPlayers(parsers)
-                )
-                _uiState.value = AnimeDetailsScreenUiState.Success(filteredAnime)
+                val animeDetails = getAnimeDetailsUseCase(animeId, true)
+                _uiState.value = AnimeDetailsScreenUiState.Success(animeDetails)
             } catch (e: Exception) {
                 _uiState.value = AnimeDetailsScreenUiState.Error(e.message ?: "Unknown error")
             }

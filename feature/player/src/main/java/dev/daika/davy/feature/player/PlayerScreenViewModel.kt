@@ -9,7 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimePlayer
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
-import dev.daika.davy.core.domain.usecase.YummyGetAnimeUseCase
+import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.feature.player.network.PlayerInterceptor
 import dev.daika.davyparsers.Parser
 import dev.daika.davyparsers.ParserEvent
@@ -39,7 +39,7 @@ data class PlayerScreenDestination(
 @HiltViewModel
 class PlayerScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val yummyGetAnimeUseCase: YummyGetAnimeUseCase,
+    private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
     private val parsers: List<@JvmSuppressWildcards Parser>,
     okHttpClient: OkHttpClient
 ) : ViewModel() {
@@ -163,7 +163,10 @@ class PlayerScreenViewModel @Inject constructor(
 
             closeCurrentSession()
 
-            val currentAnime = yummyGetAnimeUseCase(animeId, true)
+            val currentAnime = getAnimeDetailsUseCase(
+                animeId,
+                needVideos = true, onlySupportedPlayers = false
+            )
             val currentPlayer = currentAnime.translations.getPlayerByEpisodeId(targetEpisodeId)
                 ?: throw IllegalArgumentException("Episode not found")
             val currentEpisode = currentPlayer.episodes.first { it.videoId == targetEpisodeId }

@@ -10,7 +10,7 @@ import dev.daika.davy.core.domain.model.AnimePlayer
 import dev.daika.davy.core.domain.model.AnimeRating
 import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.AnimeTranslation
-import dev.daika.davy.core.domain.usecase.YummyGetAnimeUseCase
+import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davyparsers.MediaStream
 import dev.daika.davyparsers.Parser
 import dev.daika.davyparsers.ParserEvent
@@ -40,7 +40,7 @@ class PlayerScreenViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val yummyGetAnimeUseCase: YummyGetAnimeUseCase = mockk()
+    private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase = mockk()
     private val okHttpClient: OkHttpClient = OkHttpClient()
 
     private val testAnime = Anime(
@@ -112,12 +112,18 @@ class PlayerScreenViewModelTest {
 
     @Test
     fun `init sets Error state when anime is not found`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } throws RuntimeException("Anime not found")
+        coEvery {
+            getAnimeDetailsUseCase(
+                1,
+                true,
+                false
+            )
+        } throws RuntimeException("Anime not found")
         val savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10))
 
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = emptyList(),
             okHttpClient = okHttpClient
         )
@@ -129,12 +135,12 @@ class PlayerScreenViewModelTest {
 
     @Test
     fun `init sets Error state when episode is not found in anime translations`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
         val savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 999))
 
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = emptyList(),
             okHttpClient = okHttpClient
         )
@@ -146,12 +152,12 @@ class PlayerScreenViewModelTest {
 
     @Test
     fun `init sets Error state when no parser is found for iframeUrl`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
         val savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10))
 
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = emptyList(),
             okHttpClient = okHttpClient
         )
@@ -163,7 +169,7 @@ class PlayerScreenViewModelTest {
 
     @Test
     fun `init successfully loads episode and sets Success state`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
         val mockParser = mockk<Parser>(relaxed = true)
         mockkObject(Parser)
@@ -174,7 +180,7 @@ class PlayerScreenViewModelTest {
 
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = listOf(mockParser),
             okHttpClient = okHttpClient
         )
@@ -198,7 +204,7 @@ class PlayerScreenViewModelTest {
     @Test
     fun `playNextEpisode advances to next available episode and closes previous parser`() =
         runTest {
-            coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+            coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
             val parser1 = mockk<Parser>(relaxed = true)
             val parser2 = mockk<Parser>(relaxed = true)
@@ -213,7 +219,7 @@ class PlayerScreenViewModelTest {
 
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = savedStateHandle,
-                yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+                getAnimeDetailsUseCase = getAnimeDetailsUseCase,
                 parsers = listOf(parser1, parser2),
                 okHttpClient = okHttpClient
             )
@@ -233,7 +239,7 @@ class PlayerScreenViewModelTest {
 
     @Test
     fun `playPreviousEpisode switches back to previous episode`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
         val parser1 = mockk<Parser>(relaxed = true)
         val parser2 = mockk<Parser>(relaxed = true)
@@ -248,7 +254,7 @@ class PlayerScreenViewModelTest {
 
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = listOf(parser1, parser2),
             okHttpClient = okHttpClient
         )
@@ -269,7 +275,7 @@ class PlayerScreenViewModelTest {
     @Test
     fun `playback lifecycle events dispatch corresponding ParserEvents to current parser`() =
         runTest {
-            coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+            coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
             val mockParser = mockk<Parser>(relaxed = true)
             mockkObject(Parser)
@@ -278,7 +284,7 @@ class PlayerScreenViewModelTest {
 
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
-                yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+                getAnimeDetailsUseCase = getAnimeDetailsUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = okHttpClient
             )
@@ -312,7 +318,7 @@ class PlayerScreenViewModelTest {
     @Test
     fun `sorts available resolutions ascending and selects default translation audioId`() =
         runTest {
-            coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+            coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
             val multiQualityData = PlayerData(
                 translations = listOf(
@@ -353,7 +359,7 @@ class PlayerScreenViewModelTest {
 
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
-                yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+                getAnimeDetailsUseCase = getAnimeDetailsUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = okHttpClient
             )
@@ -382,7 +388,7 @@ class PlayerScreenViewModelTest {
 
     @Test
     fun `playNextEpisode and playPreviousEpisode do nothing on boundary episodes`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
         val mockParser = mockk<Parser>(relaxed = true)
         mockkObject(Parser)
@@ -391,7 +397,7 @@ class PlayerScreenViewModelTest {
 
         val firstEpViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = listOf(mockParser),
             okHttpClient = okHttpClient
         )
@@ -400,7 +406,7 @@ class PlayerScreenViewModelTest {
 
         val lastEpViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 30)),
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = listOf(mockParser),
             okHttpClient = okHttpClient
         )
@@ -410,7 +416,7 @@ class PlayerScreenViewModelTest {
 
     @Test
     fun `closes current parser session when parse fails or ViewModel is cleared`() = runTest {
-        coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
         val failingParser = mockk<Parser>(relaxed = true)
         mockkObject(Parser)
@@ -419,7 +425,7 @@ class PlayerScreenViewModelTest {
 
         val failedViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = listOf(failingParser),
             okHttpClient = okHttpClient
         )
@@ -433,7 +439,7 @@ class PlayerScreenViewModelTest {
 
         val activeViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 20)),
-            yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
             parsers = listOf(workingParser),
             okHttpClient = okHttpClient
         )
@@ -448,7 +454,7 @@ class PlayerScreenViewModelTest {
     @Test
     fun `dataSourceFactory refreshes playerData and applies custom PlayerData interceptors`() =
         runTest {
-            coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+            coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
             val staleData = PlayerData(
                 translations = listOf(
@@ -564,7 +570,7 @@ class PlayerScreenViewModelTest {
 
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
-                yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+                getAnimeDetailsUseCase = getAnimeDetailsUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = clientWithMockNetwork
             )
@@ -593,7 +599,7 @@ class PlayerScreenViewModelTest {
     @Test
     fun `dataSourceFactory throws IOException immediately when 403 repeats within refresh cooldown`() =
         runTest {
-            coEvery { yummyGetAnimeUseCase(1, true) } returns testAnime
+            coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
 
             val alwaysForbiddenData = PlayerData(
                 translations = listOf(
@@ -649,7 +655,7 @@ class PlayerScreenViewModelTest {
 
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
-                yummyGetAnimeUseCase = yummyGetAnimeUseCase,
+                getAnimeDetailsUseCase = getAnimeDetailsUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = clientWithMockNetwork
             )
