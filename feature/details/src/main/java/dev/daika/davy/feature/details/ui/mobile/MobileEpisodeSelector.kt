@@ -43,14 +43,10 @@ fun MobileEpisodeSelector(
 ) {
     if (translations.isEmpty()) return
 
-    var selectedTranslation by remember { mutableStateOf(translations.firstOrNull()) }
-    var selectedPlayer by remember { mutableStateOf(selectedTranslation?.availablePlayers?.firstOrNull()) }
+    var selectedTranslation by remember(translations) { mutableStateOf(translations.firstOrNull()) }
+    var selectedPlayer by remember(selectedTranslation) { mutableStateOf(selectedTranslation?.availablePlayers?.firstOrNull()) }
     var isTranslationDropdownOpen by remember { mutableStateOf(false) }
     var isPlayerDropdownOpen by remember { mutableStateOf(false) }
-
-    LaunchedEffect(selectedTranslation) {
-        selectedPlayer = selectedTranslation?.availablePlayers?.firstOrNull()
-    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -73,7 +69,8 @@ fun MobileEpisodeSelector(
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = selectedTranslation?.title ?: stringResource(R.string.details_select_voiceover),
+                        text = selectedTranslation?.title
+                            ?: stringResource(R.string.details_select_voiceover),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -91,7 +88,8 @@ fun MobileEpisodeSelector(
                                     stringResource(
                                         R.string.details_translation_episodes_format,
                                         translation.title,
-                                        translation.availablePlayers.maxOfOrNull { it.episodes.size } ?: 0
+                                        translation.availablePlayers.maxOfOrNull { it.episodes.size }
+                                            ?: 0
                                     )
                                 )
                             },
@@ -113,7 +111,8 @@ fun MobileEpisodeSelector(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = selectedPlayer?.player ?: stringResource(R.string.details_player),
+                            text = selectedPlayer?.player
+                                ?: stringResource(R.string.details_player),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
