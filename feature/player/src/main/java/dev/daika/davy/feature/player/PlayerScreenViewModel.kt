@@ -165,10 +165,8 @@ class PlayerScreenViewModel @Inject constructor(
 
             val currentAnime = yummyGetAnimeUseCase(animeId, true)
             val currentPlayer = currentAnime.translations.getPlayerByEpisodeId(targetEpisodeId)
-                ?: throw IllegalArgumentException("Player not found for episode $targetEpisodeId")
-            val currentEpisode =
-                currentPlayer.episodes.firstOrNull { it.videoId == targetEpisodeId }
-                    ?: throw IllegalArgumentException("Episode not found")
+                ?: throw IllegalArgumentException("Episode not found")
+            val currentEpisode = currentPlayer.episodes.first { it.videoId == targetEpisodeId }
 
             val iframeUrl = if (currentEpisode.iframeUrl.startsWith("http")) {
                 currentEpisode.iframeUrl
@@ -180,7 +178,12 @@ class PlayerScreenViewModel @Inject constructor(
             val parser = Parser.getParserForUrl(iframeUrl, parsers)
                 ?: throw IllegalArgumentException("No parser found for $iframeUrl")
 
-            val newPlayerData = parser.parse(iframeUrl, referer)
+            val newPlayerData = try {
+                parser.parse(iframeUrl, referer)
+            } catch (e: Throwable) {
+                parser.closeSession()
+                throw e
+            }
             val defaultTranslation = newPlayerData.translations.firstOrNull { it.isDefault }
                 ?: newPlayerData.translations.firstOrNull()
 
