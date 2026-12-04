@@ -7,6 +7,7 @@ import dev.daika.davy.core.data.model.PlayerDataDto
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -27,7 +28,7 @@ class YummyRepositoryTest {
         mockContext = mockk(relaxed = true)
         every { mockContext.cacheDir } returns tempFolder.root
         fakeApi = FakeYummyApi()
-        repository = YummyRepository(mockContext, fakeApi)
+        repository = YummyRepository(mockContext, fakeApi, Json { ignoreUnknownKeys = true })
     }
 
     @Test

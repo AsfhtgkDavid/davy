@@ -31,17 +31,15 @@ private const val GENRES_CACHE_TTL_MILLIS = 7L * 24 * 60 * 60 * 1000
 @Singleton
 class YummyRepository @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val yummyApi: YummyApi
+    private val yummyApi: YummyApi,
+    private val json: Json
 ) : AnimeRepository {
     private val animeCache = ExpiringCache<Int, Anime>(5, 3_600_000)
     private val cache by lazy {
         context.cacheDir
     }
-    private val json = Json { ignoreUnknownKeys = true }
 
-    override suspend fun getFeed(): Feed {
-        return yummyApi.getFeed().response.toEntity()
-    }
+    override suspend fun getFeed(): Feed = yummyApi.getFeed().response.toEntity()
 
     override suspend fun getAnimeDetails(id: Int, needVideos: Boolean): Anime {
         val cachedAnime = animeCache.get(id)
