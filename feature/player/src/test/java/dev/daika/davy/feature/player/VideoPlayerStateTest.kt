@@ -58,11 +58,13 @@ class VideoPlayerStateTest {
 
     private fun createState(
         resolutions: List<Resolution> = listOf(res360, res720, res1080),
-        subtitles: List<Subtitle> = listOf(subEn, subUa)
+        subtitles: List<Subtitle> = listOf(subEn, subUa),
+        skipSegments: List<SkipSegment> = emptyList()
     ): VideoPlayerState = VideoPlayerState(
         exoPlayer = exoPlayer,
         initialResolutions = resolutions,
         initialSubtitles = subtitles,
+        initialSkipSegments = skipSegments,
         onResumed = { resumedAt = it },
         onPaused = { pausedAt = it },
         onSeeked = { seekedTo = it },
@@ -236,7 +238,8 @@ class VideoPlayerStateTest {
 
         state.onEpisodeDataUpdated(
             newResolutions = listOf(ep2Res360, ep2Res720, ep2Res1080),
-            newSubtitles = listOf(ep2Sub)
+            newSubtitles = listOf(ep2Sub),
+            newSkipSegments = emptyList()
         )
 
         assertEquals(ep2Res720, state.selectedSource)
@@ -259,10 +262,78 @@ class VideoPlayerStateTest {
 
         state.onEpisodeDataUpdated(
             newResolutions = listOf(ep2Res480, ep2Res1080),
-            newSubtitles = emptyList()
+            newSubtitles = emptyList(),
+            newSkipSegments = emptyList()
         )
 
         assertEquals(ep2Res1080, state.selectedSource)
         assertNull(state.selectedSubtitles)
+    }
+
+    @Test
+    fun `activeSkipSegment returns matching segment for currentPosition within bounds`() {
+        val opening = SkipSegment(startMs = 10_000L, endMs = 95_000L)
+        val ending = SkipSegment(startMs = 1_320_000L, endMs = 1_410_000L)
+        val state = createState(skipSegments = listOf(opening, ending))
+
+        state.currentPosition = 9_999L
+        assertNull(state.activeSkipSegment)
+
+        state.currentPosition = 10_000L
+        assertEquals(opening, state.activeSkipSegment)
+
+        state.currentPosition = 94_999L
+        assertEquals(opening, state.activeSkipSegment)
+
+        state.currentPosition = 95_000L
+        assertNull(state.activeSkipSegment)
+
+        state.currentPosition = 1_350_000L
+        assertEquals(ending, state.activeSkipSegment)
+    }
+
+    @Test
+    fun `skipActiveSegment seeks to segment endMs when inside segment`() {
+        val opening = SkipSegment(startMs = 10_000L, endMs = 95_000L)
+        val state = createState(skipSegments = listOf(opening)).apply {
+            videoDuration = 1_440_000L
+            currentPosition = 20_000L
+        }
+
+        state.skipActiveSegment()
+
+        assertEquals(95_000L, state.currentPosition)
+        assertEquals(95L, seekedTo)
+        verify(exactly = 1) { exoPlayer.seekTo(95_000L) }
+    }
+
+    @Test
+    fun `skipActiveSegment does nothing when no segment is active`() {
+        val opening = SkipSegment(startMs = 10_000L, endMs = 95_000L)
+        val state = createState(skipSegments = listOf(opening)).apply {
+            videoDuration = 1_440_000L
+            currentPosition = 5_000L
+        }
+
+        state.skipActiveSegment()
+
+        assertEquals(5_000L, state.currentPosition)
+        assertNull(seekedTo)
+        verify(exactly = 0) { exoPlayer.seekTo(any<Long>()) }
+    }
+
+    @Test
+    fun `onEpisodeDataUpdated replaces availableSkipSegments`() {
+        val oldSegments = listOf(SkipSegment(startMs = 10_000L, endMs = 90_000L))
+        val newSegments = listOf(SkipSegment(startMs = 30_000L, endMs = 120_000L))
+        val state = createState(skipSegments = oldSegments)
+
+        state.onEpisodeDataUpdated(
+            newResolutions = listOf(res1080),
+            newSubtitles = emptyList(),
+            newSkipSegments = newSegments
+        )
+
+        assertEquals(newSegments, state.availableSkipSegments)
     }
 }

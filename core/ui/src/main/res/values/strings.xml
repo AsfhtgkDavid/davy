@@ -82,6 +82,7 @@
     <string name="player_select_quality">Select Quality</string>
     <string name="player_select_subtitles">Select Subtitles</string>
     <string name="player_turn_off_subtitles">Turn Off</string>
+    <string name="player_skip">Skip</string>
 
     <!-- Search & Filters -->
     <string name="search_placeholder">Search anime…</string>

@@ -81,6 +81,7 @@ fun TvPlayerControls(
                     isPlaying = playerState.isPlaying,
                     currentProgress = playerState.currentPosition,
                     totalDuration = playerState.videoDuration,
+                    skipSegments = playerState.availableSkipSegments,
                     onSeek = { position ->
                         playerState.seekTo(position)
                         positionPreview = null

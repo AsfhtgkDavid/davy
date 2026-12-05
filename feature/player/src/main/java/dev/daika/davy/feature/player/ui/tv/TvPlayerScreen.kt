@@ -6,6 +6,7 @@ import androidx.annotation.OptIn
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -14,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
@@ -52,6 +54,7 @@ fun TvPlayerScreen(
                 dataSourceFactory = playerScreenViewModel.dataSourceFactory,
                 availableResolutions = currentState.availableResolutions,
                 availableSubtitles = currentState.availableSubtitles,
+                availableSkipSegments = currentState.skipSegments,
                 episode = currentState.episodeNumber,
                 onResumed = playerScreenViewModel::onResumed,
                 onPaused = playerScreenViewModel::onPaused,
@@ -97,6 +100,22 @@ fun TvPlayerScreen(
                     playerState = playerState,
                     subtitleBottomPadding = if (isControlsVisible) 100.dp else 24.dp,
                     subtitleFontSize = 20.sp
+                )
+
+                TvSkipButton(
+                    activeSegment = playerState.activeSkipSegment,
+                    visible = !currentState.isEpisodeLoading,
+                    requestFocusWhenVisible = !isControlsVisible,
+                    onSkip = {
+                        playerState.skipActiveSegment()
+                        resetControlsTimer++
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(
+                            end = 32.dp,
+                            bottom = if (isControlsVisible) 136.dp else 32.dp
+                        )
                 )
 
                 if (currentState.isEpisodeLoading) {

@@ -81,6 +81,7 @@
     <string name="player_select_quality">Выбор качества</string>
     <string name="player_select_subtitles">Выбор субтитров</string>
     <string name="player_turn_off_subtitles">Выключить</string>
+    <string name="player_skip">Пропустить</string>
 
     <!-- Search & Filters -->
     <string name="search_placeholder">Поиск аниме…</string>
