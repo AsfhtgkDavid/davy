@@ -22,14 +22,14 @@ class YummySearchPagingSource(
         val page = params.key ?: 1
         return try {
             val response = yummyApi.searchAnime(
-                query = query,
+                query = trimmedQuery,
                 selectedGenres = filter.selectedGenres,
                 excludedGenres = filter.excludedGenres,
-                selectedTypes = filter.selectedTypes,
-                selectedStatuses = filter.selectedStatuses,
+                selectedTypes = filter.selectedTypes.mapTo(mutableSetOf()) { it.apiValue },
+                selectedStatuses = filter.selectedStatuses.mapTo(mutableSetOf()) { it.apiValue },
                 yearFrom = filter.yearFrom,
                 yearTo = filter.yearTo,
-                selectedSort = filter.selectedSort?.takeIf { it != "none" },
+                selectedSort = filter.selectedSort.apiValue,
                 offset = (page - 1) * params.loadSize,
                 limit = params.loadSize
             ).response.map { it.toEntity() }

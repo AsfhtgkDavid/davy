@@ -33,22 +33,12 @@ fun MobileSearchScreen(
 
     var showFilterSheet by remember { mutableStateOf(false) }
 
-    val activeFiltersCount = remember(filterState) {
-        var count = 0
-        count += filterState.selectedGenres.size
-        count += filterState.selectedStatuses.size
-        count += filterState.selectedTypes.size
-        if (filterState.yearFrom != null || filterState.yearTo != null) count++
-        if (filterState.selectedSort != null && filterState.selectedSort != "none") count++
-        count
-    }
-
     Scaffold(
         topBar = {
             MobileSearchTopBar(
                 searchQuery = searchQuery,
-                activeFiltersCount = activeFiltersCount,
-                onQueryChange = { searchScreenViewModel.updateSearchQuery(it) },
+                activeFiltersCount = filterState.activeFiltersCount(),
+                onQueryChange = searchScreenViewModel::updateSearchQuery,
                 onBackPressed = onBackPressed,
                 onFilterClick = { showFilterSheet = true }
             )
