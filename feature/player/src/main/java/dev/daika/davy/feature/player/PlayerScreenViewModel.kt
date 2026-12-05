@@ -197,6 +197,9 @@ class PlayerScreenViewModel @Inject constructor(
                 playerData = newPlayerData,
                 audioId = defaultTranslation?.id ?: "0"
             )
+            if (targetEpisodeId != episodeId) {
+                throw CancellationException("Episode changed during refresh")
+            }
             sessionRef.set(session)
             interceptor.setPlayerData(newPlayerData)
 
