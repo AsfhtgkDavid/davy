@@ -2,9 +2,7 @@ package dev.daika.davy.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -29,20 +27,14 @@ import dev.daika.davy.feature.search.ui.tv.TvSearchScreen
 @Composable
 fun AppNavigation(
     modePreferences: ModePreferences,
-    onBackPressed: () -> Unit
 ) {
-    var activeMode by remember {
-        mutableStateOf(
-            modePreferences.getSavedMode()
-        )
-    }
+    val activeMode by modePreferences.currentMode.collectAsStateWithLifecycle()
 
     when (activeMode) {
         AppMode.TV -> {
             DavyTvTheme {
                 TvNavGraph(
                     onSwitchMode = {
-                        activeMode = AppMode.MOBILE
                         modePreferences.setAppMode(AppMode.MOBILE)
                     }
                 )
@@ -53,7 +45,6 @@ fun AppNavigation(
             DavyMobileTheme {
                 MobileNavGraph(
                     onSwitchMode = {
-                        activeMode = AppMode.TV
                         modePreferences.setAppMode(AppMode.TV)
                     }
                 )
@@ -64,7 +55,6 @@ fun AppNavigation(
             DavyMobileTheme {
                 ModeSelectionScreen(
                     onModeConfirmed = { selectedMode ->
-                        activeMode = selectedMode
                         modePreferences.setAppMode(selectedMode)
                     }
                 )

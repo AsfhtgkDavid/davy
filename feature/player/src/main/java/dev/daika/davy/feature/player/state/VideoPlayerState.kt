@@ -242,14 +242,6 @@ fun rememberVideoPlayerState(
         )
     }
 
-    LaunchedEffect(Unit) {
-        state.loadMediaItem(
-            state.selectedSource,
-            state.availableSubtitles,
-            preservePosition = false
-        )
-    }
-
     LaunchedEffect(availableResolutions, availableSubtitles, episode) {
         state.onEpisodeDataUpdated(availableResolutions, availableSubtitles)
     }

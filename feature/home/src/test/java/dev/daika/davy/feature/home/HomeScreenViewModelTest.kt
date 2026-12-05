@@ -1,7 +1,7 @@
 package dev.daika.davy.feature.home
 
 import dev.daika.davy.core.domain.model.Feed
-import dev.daika.davy.core.domain.usecase.YummyGetFeedUseCase
+import dev.daika.davy.core.domain.usecase.GetFeedUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,7 +17,7 @@ class HomeScreenViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val getFeedUseCase: YummyGetFeedUseCase = mockk()
+    private val getFeedUseCase: GetFeedUseCase = mockk()
 
     @Test
     fun `init loads feed and sets Success state on successful fetch`() = runTest {

@@ -86,31 +86,32 @@ class YummySearchPagingSourceTest {
     }
 
     @Test
-    fun `load on page 2 sets prevKey and null nextKey when results are fewer than loadSize`() = runTest {
-        val pagingSource = YummySearchPagingSource(
-            yummyApi = fakeApi,
-            query = "Bleach",
-            filter = AnimeFilterState()
-        )
-
-        val items = (1..5).map { createSearchDto(it, "Bleach $it") }
-        fakeApi.searchResultsToReturn = items
-
-        val result = pagingSource.load(
-            PagingSource.LoadParams.Append(
-                key = 2,
-                loadSize = 20,
-                placeholdersEnabled = false
+    fun `load on page 2 sets prevKey and null nextKey when results are fewer than loadSize`() =
+        runTest {
+            val pagingSource = YummySearchPagingSource(
+                yummyApi = fakeApi,
+                query = "Bleach",
+                filter = AnimeFilterState()
             )
-        )
 
-        assertTrue(result is PagingSource.LoadResult.Page)
-        val page = result as PagingSource.LoadResult.Page
-        assertEquals(5, page.data.size)
-        assertEquals(1, page.prevKey)
-        assertNull(page.nextKey)
-        assertEquals(20, fakeApi.lastSearchOffset)
-    }
+            val items = (1..5).map { createSearchDto(it, "Bleach $it") }
+            fakeApi.searchResultsToReturn = items
+
+            val result = pagingSource.load(
+                PagingSource.LoadParams.Append(
+                    key = 2,
+                    loadSize = 20,
+                    placeholdersEnabled = false
+                )
+            )
+
+            assertTrue(result is PagingSource.LoadResult.Page)
+            val page = result as PagingSource.LoadResult.Page
+            assertEquals(5, page.data.size)
+            assertEquals(1, page.prevKey)
+            assertNull(page.nextKey)
+            assertEquals(20, fakeApi.lastSearchOffset)
+        }
 
     @Test
     fun `load returns Error when api throws exception`() = runTest {

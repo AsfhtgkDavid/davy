@@ -2,23 +2,31 @@ package dev.daika.davy.feature.search.ui.mobile
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -31,10 +39,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.daika.davy.core.domain.model.ALL_SORT_OPTIONS
-import dev.daika.davy.core.domain.model.ALL_STATUSES
-import dev.daika.davy.core.domain.model.ALL_TYPES
+import dev.daika.davy.core.domain.model.ALL_YEARS
 import dev.daika.davy.core.domain.model.AnimeFilterState
+import dev.daika.davy.core.domain.model.AnimeSort
+import dev.daika.davy.core.domain.model.AnimeStatus
+import dev.daika.davy.core.domain.model.AnimeType
 import dev.daika.davy.core.domain.model.FilterOption
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.util.getDisplayTitle
@@ -49,6 +58,10 @@ fun MobileFilterBottomSheet(
 ) {
     var tempState by remember { mutableStateOf(filterState) }
 
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+    )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -91,20 +104,12 @@ fun MobileFilterBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ALL_SORT_OPTIONS.forEach { sort ->
-                    val isSelected = (tempState.selectedSort ?: "none") == sort.id
+                AnimeSort.entries.forEach { sort ->
                     FilterChip(
-                        selected = isSelected,
-                        onClick = {
-                            tempState = tempState.copy(
-                                selectedSort = if (sort.id == "none") null else sort.id
-                            )
-                        },
+                        selected = tempState.selectedSort == sort,
+                        onClick = { tempState = tempState.copy(selectedSort = sort) },
                         label = { Text(sort.getDisplayTitle()) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        colors = chipColors
                     )
                 }
             }
@@ -120,23 +125,17 @@ fun MobileFilterBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ALL_STATUSES.forEach { status ->
-                    val isSelected = tempState.selectedStatuses.contains(status.id)
+                AnimeStatus.entries.forEach { status ->
+                    val isSelected = status in tempState.selectedStatuses
                     FilterChip(
                         selected = isSelected,
                         onClick = {
-                            val newSet = if (isSelected) {
-                                tempState.selectedStatuses - status.id
-                            } else {
-                                tempState.selectedStatuses + status.id
-                            }
-                            tempState = tempState.copy(selectedStatuses = newSet)
+                            val updated = if (isSelected) tempState.selectedStatuses - status
+                            else tempState.selectedStatuses + status
+                            tempState = tempState.copy(selectedStatuses = updated)
                         },
                         label = { Text(status.getDisplayTitle()) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        colors = chipColors
                     )
                 }
             }
@@ -152,32 +151,72 @@ fun MobileFilterBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ALL_TYPES.forEach { type ->
-                    val isSelected = tempState.selectedTypes.contains(type.id)
+                AnimeType.entries.forEach { type ->
+                    val isSelected = type in tempState.selectedTypes
                     FilterChip(
                         selected = isSelected,
                         onClick = {
-                            val newSet = if (isSelected) {
-                                tempState.selectedTypes - type.id
-                            } else {
-                                tempState.selectedTypes + type.id
-                            }
-                            tempState = tempState.copy(selectedTypes = newSet)
+                            val updated = if (isSelected) tempState.selectedTypes - type
+                            else tempState.selectedTypes + type
+                            tempState = tempState.copy(selectedTypes = updated)
                         },
                         label = { Text(type.getDisplayTitle()) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        colors = chipColors
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            Text(
+                text = stringResource(R.string.filter_year),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                YearDropdownField(
+                    label = tempState.yearFrom?.let {
+                        stringResource(
+                            R.string.filter_year_from_value,
+                            it
+                        )
+                    }
+                        ?: stringResource(R.string.filter_year_from),
+                    onYearSelected = { year ->
+                        tempState = tempState.copy(
+                            yearFrom = year,
+                            yearTo = tempState.yearTo?.takeIf { year == null || it >= year }
+                        )
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+                YearDropdownField(
+                    label = tempState.yearTo?.let {
+                        stringResource(
+                            R.string.filter_year_to_value,
+                            it
+                        )
+                    }
+                        ?: stringResource(R.string.filter_year_to),
+                    onYearSelected = { year ->
+                        tempState = tempState.copy(
+                            yearTo = year,
+                            yearFrom = tempState.yearFrom?.takeIf { year == null || it <= year }
+                        )
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
             if (genreOptions.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(20.dp))
                 Text(
-                    text = stringResource(R.string.filter_genres),
+                    text = stringResource(R.string.filter_include_genres),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -186,21 +225,53 @@ fun MobileFilterBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     genreOptions.forEach { genre ->
-                        val isSelected = tempState.selectedGenres.contains(genre.id)
+                        val isSelected = genre.id in tempState.selectedGenres
                         FilterChip(
                             selected = isSelected,
                             onClick = {
-                                val newSet = if (isSelected) {
-                                    tempState.selectedGenres - genre.id
+                                tempState = if (isSelected) {
+                                    tempState.copy(selectedGenres = tempState.selectedGenres - genre.id)
                                 } else {
-                                    tempState.selectedGenres + genre.id
+                                    tempState.copy(
+                                        selectedGenres = tempState.selectedGenres + genre.id,
+                                        excludedGenres = tempState.excludedGenres - genre.id
+                                    )
                                 }
-                                tempState = tempState.copy(selectedGenres = newSet)
                             },
-                            label = { Text(genre.getDisplayTitle()) },
+                            label = { Text(genre.title) },
+                            colors = chipColors
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = stringResource(R.string.filter_exclude_genres),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    genreOptions.forEach { genre ->
+                        val isExcluded = genre.id in tempState.excludedGenres
+                        FilterChip(
+                            selected = isExcluded,
+                            onClick = {
+                                tempState = if (isExcluded) {
+                                    tempState.copy(excludedGenres = tempState.excludedGenres - genre.id)
+                                } else {
+                                    tempState.copy(
+                                        excludedGenres = tempState.excludedGenres + genre.id,
+                                        selectedGenres = tempState.selectedGenres - genre.id
+                                    )
+                                }
+                            },
+                            label = { Text(genre.title) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
                             )
                         )
                     }
@@ -230,6 +301,48 @@ fun MobileFilterBottomSheet(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun YearDropdownField(
+    label: String,
+    onYearSelected: (Int?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        OutlinedButton(
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Text(text = label, maxLines = 1, modifier = Modifier.weight(1f))
+            Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = 280.dp)
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.filter_year_any)) },
+                onClick = {
+                    onYearSelected(null)
+                    expanded = false
+                }
+            )
+            ALL_YEARS.forEach { year ->
+                DropdownMenuItem(
+                    text = { Text(year.toString()) },
+                    onClick = {
+                        onYearSelected(year)
+                        expanded = false
+                    }
+                )
+            }
         }
     }
 }

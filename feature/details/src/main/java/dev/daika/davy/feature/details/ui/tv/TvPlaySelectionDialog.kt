@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,15 +48,11 @@ fun TvPlaySelectionDialog(
     val context = LocalContext.current
     val isSingleEpisodeTitle = anime.isSingleEpisodeTitle()
 
-    var selectedTranslation by remember { mutableStateOf(anime.translations.firstOrNull()) }
-    var selectedPlayer by remember { mutableStateOf(selectedTranslation?.availablePlayers?.firstOrNull()) }
+    var selectedTranslation by remember(anime.translations) { mutableStateOf(anime.translations.firstOrNull()) }
+    var selectedPlayer by remember(selectedTranslation) { mutableStateOf(selectedTranslation?.availablePlayers?.firstOrNull()) }
 
     var isTranslationExpanded by remember { mutableStateOf(false) }
     var isPlayerExpanded by remember { mutableStateOf(false) }
-
-    LaunchedEffect(selectedTranslation) {
-        selectedPlayer = selectedTranslation?.availablePlayers?.firstOrNull()
-    }
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
@@ -85,7 +80,11 @@ fun TvPlaySelectionDialog(
                             val maxEps = translation.availablePlayers.maxOfOrNull {
                                 it.episodes.size
                             } ?: 0
-                            context.getString(R.string.details_translation_episodes_format, translation.title, maxEps)
+                            context.getString(
+                                R.string.details_translation_episodes_format,
+                                translation.title,
+                                maxEps
+                            )
                         }
                     )
                 } else {
@@ -108,7 +107,11 @@ fun TvPlaySelectionDialog(
                                 val maxEps = translation.availablePlayers.maxOfOrNull {
                                     it.episodes.size
                                 } ?: 0
-                                context.getString(R.string.details_translation_episodes_format, translation.title, maxEps)
+                                context.getString(
+                                    R.string.details_translation_episodes_format,
+                                    translation.title,
+                                    maxEps
+                                )
                             }
                         )
 
@@ -123,14 +126,20 @@ fun TvPlaySelectionDialog(
                                 if (it) isTranslationExpanded = false
                             },
                             itemText = { player ->
-                                context.getString(R.string.details_translation_episodes_format, player.player, player.episodes.size)
+                                context.getString(
+                                    R.string.details_translation_episodes_format,
+                                    player.player,
+                                    player.episodes.size
+                                )
                             }
                         )
                     }
                 }
 
                 Text(
-                    text = if (isSingleEpisodeTitle) stringResource(R.string.details_players) else stringResource(R.string.details_episodes),
+                    text = if (isSingleEpisodeTitle) stringResource(R.string.details_players) else stringResource(
+                        R.string.details_episodes
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )

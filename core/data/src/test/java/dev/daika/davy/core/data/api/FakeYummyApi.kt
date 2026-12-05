@@ -11,6 +11,7 @@ import dev.daika.davy.core.data.model.DetailAnimeDto
 import dev.daika.davy.core.data.model.SearchAnimeDto
 import dev.daika.davy.core.data.model.TopCarousel
 import dev.daika.davy.core.data.model.YummyFeed
+import dev.daika.davy.core.data.model.YummyResponse
 
 class FakeYummyApi : YummyApi {
 
@@ -56,21 +57,24 @@ class FakeYummyApi : YummyApi {
     var getAnimeDetailsCallCount = 0
     var getAnimeVideosCallCount = 0
 
-    override suspend fun getFeed(): YummyFeed {
+    override suspend fun getFeed(): YummyResponse<YummyFeed> {
         if (shouldThrowError) throw errorToThrow
-        return feedToReturn
+        return YummyResponse(feedToReturn)
     }
 
-    override suspend fun getAnimeDetails(id: Int, needVideos: Boolean): DetailAnimeDto {
+    override suspend fun getAnimeDetails(
+        id: Int,
+        needVideos: Boolean
+    ): YummyResponse<DetailAnimeDto> {
         if (shouldThrowError) throw errorToThrow
         getAnimeDetailsCallCount++
-        return animeDetailsToReturn.copy(id = id)
+        return YummyResponse(animeDetailsToReturn.copy(id = id))
     }
 
-    override suspend fun getAnimeVideos(id: Int): List<AnimeVideoDto> {
+    override suspend fun getAnimeVideos(id: Int): YummyResponse<List<AnimeVideoDto>> {
         if (shouldThrowError) throw errorToThrow
         getAnimeVideosCallCount++
-        return videosToReturn
+        return YummyResponse(videosToReturn)
     }
 
     override suspend fun searchAnime(
@@ -84,16 +88,16 @@ class FakeYummyApi : YummyApi {
         selectedSort: String?,
         offset: Int,
         limit: Int
-    ): List<SearchAnimeDto> {
+    ): YummyResponse<List<SearchAnimeDto>> {
         if (shouldThrowError) throw errorToThrow
         lastSearchQuery = query
         lastSearchOffset = offset
         lastSearchLimit = limit
-        return searchResultsToReturn
+        return YummyResponse(searchResultsToReturn)
     }
 
-    override suspend fun getAnimeGenres(): AnimeGenresResponseDto {
+    override suspend fun getAnimeGenres(): YummyResponse<AnimeGenresResponseDto> {
         if (shouldThrowError) throw errorToThrow
-        return genresResponseToReturn
+        return YummyResponse(genresResponseToReturn)
     }
 }

@@ -7,15 +7,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-class YummyGetFeedUseCaseTest {
+class GetFeedUseCaseTest {
 
     private lateinit var repository: FakeAnimeRepository
-    private lateinit var useCase: YummyGetFeedUseCase
+    private lateinit var useCase: GetFeedUseCase
 
     @Before
     fun setup() {
         repository = FakeAnimeRepository()
-        useCase = YummyGetFeedUseCase(repository)
+        useCase = GetFeedUseCase(repository)
     }
 
     @Test

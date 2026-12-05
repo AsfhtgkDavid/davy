@@ -1,6 +1,6 @@
 package dev.daika.davy.core.data.model
 
-import dev.daika.davy.core.domain.model.AnimeGenreFilter
+import dev.daika.davy.core.domain.model.FilterOption
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -20,7 +20,7 @@ data class AnimeGenreFilterDto(
     @SerialName("group_id")
     val groupId: Int
 ) {
-    fun toEntity() = AnimeGenreFilter(
+    fun toEntity() = FilterOption(
         id = href,
         title = title
     )

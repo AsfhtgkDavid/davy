@@ -5,6 +5,7 @@ import androidx.paging.PagingState
 import dev.daika.davy.core.data.api.YummyApi
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
+import dev.daika.davy.core.domain.model.isValidSearchQuery
 
 class YummySearchPagingSource(
     private val yummyApi: YummyApi,
@@ -12,7 +13,7 @@ class YummySearchPagingSource(
     private val filter: AnimeFilterState
 ) : PagingSource<Int, Anime>() {
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Anime> {
-        if (query.isBlank() && !filter.hasActiveFilters())
+        if (!query.isValidSearchQuery() && !filter.hasActiveFilters())
             return LoadResult.Page(
                 data = emptyList(),
                 prevKey = null,
@@ -24,14 +25,14 @@ class YummySearchPagingSource(
                 query = query,
                 selectedGenres = filter.selectedGenres,
                 excludedGenres = filter.excludedGenres,
-                selectedTypes = filter.selectedTypes,
-                selectedStatuses = filter.selectedStatuses,
+                selectedTypes = filter.selectedTypes.mapTo(mutableSetOf()) { it.apiValue },
+                selectedStatuses = filter.selectedStatuses.mapTo(mutableSetOf()) { it.apiValue },
                 yearFrom = filter.yearFrom,
                 yearTo = filter.yearTo,
-                selectedSort = filter.selectedSort?.takeIf { it != "none" },
+                selectedSort = filter.selectedSort.apiValue,
                 offset = (page - 1) * params.loadSize,
                 limit = params.loadSize
-            ).map { it.toEntity() }
+            ).response.map { it.toEntity() }
             LoadResult.Page(
                 data = response,
                 prevKey = if (page == 1) null else page - 1,

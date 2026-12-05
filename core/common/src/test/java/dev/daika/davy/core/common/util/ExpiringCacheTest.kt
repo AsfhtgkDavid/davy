@@ -9,7 +9,8 @@ class ExpiringCacheTest {
     @Test
     fun `get on empty cache returns null`() {
         var currentTime = 1000L
-        val cache = ExpiringCache<String, String>(maxSize = 3, ttlMillis = 5000L, clock = { currentTime })
+        val cache =
+            ExpiringCache<String, String>(maxSize = 3, ttlMillis = 5000L, clock = { currentTime })
 
         assertNull(cache.get("nonexistent"))
     }
@@ -17,7 +18,8 @@ class ExpiringCacheTest {
     @Test
     fun `put and get returns value before ttl expires`() {
         var currentTime = 1000L
-        val cache = ExpiringCache<String, String>(maxSize = 3, ttlMillis = 5000L, clock = { currentTime })
+        val cache =
+            ExpiringCache<String, String>(maxSize = 3, ttlMillis = 5000L, clock = { currentTime })
 
         cache.put("key1", "value1")
         assertEquals("value1", cache.get("key1"))
@@ -29,7 +31,8 @@ class ExpiringCacheTest {
     @Test
     fun `get returns null after ttl expires and removes item`() {
         var currentTime = 1000L
-        val cache = ExpiringCache<String, String>(maxSize = 3, ttlMillis = 5000L, clock = { currentTime })
+        val cache =
+            ExpiringCache<String, String>(maxSize = 3, ttlMillis = 5000L, clock = { currentTime })
 
         cache.put("key1", "value1")
         currentTime += 5001L
@@ -44,7 +47,8 @@ class ExpiringCacheTest {
     @Test
     fun `evicts eldest entry when maxSize is exceeded`() {
         var currentTime = 1000L
-        val cache = ExpiringCache<String, String>(maxSize = 2, ttlMillis = 10000L, clock = { currentTime })
+        val cache =
+            ExpiringCache<String, String>(maxSize = 2, ttlMillis = 10000L, clock = { currentTime })
 
         cache.put("k1", "v1")
         cache.put("k2", "v2")
@@ -59,7 +63,8 @@ class ExpiringCacheTest {
     @Test
     fun `lru access order protects recently accessed items from eviction`() {
         var currentTime = 1000L
-        val cache = ExpiringCache<String, String>(maxSize = 2, ttlMillis = 10000L, clock = { currentTime })
+        val cache =
+            ExpiringCache<String, String>(maxSize = 2, ttlMillis = 10000L, clock = { currentTime })
 
         cache.put("k1", "v1")
         cache.put("k2", "v2")
@@ -78,7 +83,8 @@ class ExpiringCacheTest {
     @Test
     fun `overwriting key updates value and timestamp`() {
         var currentTime = 1000L
-        val cache = ExpiringCache<String, String>(maxSize = 2, ttlMillis = 5000L, clock = { currentTime })
+        val cache =
+            ExpiringCache<String, String>(maxSize = 2, ttlMillis = 5000L, clock = { currentTime })
 
         cache.put("k1", "v1")
         currentTime += 4000L // 5000L now

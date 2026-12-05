@@ -3,10 +3,9 @@ package dev.daika.davy.feature.search
 import androidx.paging.PagingData
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
-import dev.daika.davy.core.domain.model.AnimeGenreFilter
 import dev.daika.davy.core.domain.model.FilterOption
-import dev.daika.davy.core.domain.usecase.YummyGetAnimeGenres
-import dev.daika.davy.core.domain.usecase.YummySearchAnime
+import dev.daika.davy.core.domain.usecase.GetAnimeGenresUseCase
+import dev.daika.davy.core.domain.usecase.SearchAnimeUseCase
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -24,25 +23,25 @@ class SearchScreenViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val yummySearchAnime: YummySearchAnime = mockk()
-    private val yummyGetAnimeGenres: YummyGetAnimeGenres = mockk()
+    private val searchAnimeUseCase: SearchAnimeUseCase = mockk()
+    private val getAnimeGenresUseCase: GetAnimeGenresUseCase = mockk()
 
     @Before
     fun setup() {
-        every { yummySearchAnime(any(), any()) } returns flowOf(PagingData.empty<Anime>())
+        every { searchAnimeUseCase(any(), any()) } returns flowOf(PagingData.empty<Anime>())
     }
 
     @Test
     fun `init loads genres and populates genreOptions`() = runTest {
         val genres = listOf(
-            AnimeGenreFilter(id = "action", title = "Action"),
-            AnimeGenreFilter(id = "comedy", title = "Comedy")
+            FilterOption(id = "action", title = "Action"),
+            FilterOption(id = "comedy", title = "Comedy")
         )
-        coEvery { yummyGetAnimeGenres() } returns genres
+        coEvery { getAnimeGenresUseCase() } returns genres
 
         val viewModel = SearchScreenViewModel(
-            yummySearchAnime = yummySearchAnime,
-            yummyGetAnimeGenres = yummyGetAnimeGenres
+            searchAnimeUseCase = searchAnimeUseCase,
+            getAnimeGenresUseCase = getAnimeGenresUseCase
         )
 
         val expectedOptions = listOf(
@@ -54,11 +53,11 @@ class SearchScreenViewModelTest {
 
     @Test
     fun `updateSearchQuery updates searchQuery state`() = runTest {
-        coEvery { yummyGetAnimeGenres() } returns emptyList()
+        coEvery { getAnimeGenresUseCase() } returns emptyList()
 
         val viewModel = SearchScreenViewModel(
-            yummySearchAnime = yummySearchAnime,
-            yummyGetAnimeGenres = yummyGetAnimeGenres
+            searchAnimeUseCase = searchAnimeUseCase,
+            getAnimeGenresUseCase = getAnimeGenresUseCase
         )
 
         assertEquals("", viewModel.searchQuery.value)
@@ -69,11 +68,11 @@ class SearchScreenViewModelTest {
 
     @Test
     fun `updateFilterState updates filterState`() = runTest {
-        coEvery { yummyGetAnimeGenres() } returns emptyList()
+        coEvery { getAnimeGenresUseCase() } returns emptyList()
 
         val viewModel = SearchScreenViewModel(
-            yummySearchAnime = yummySearchAnime,
-            yummyGetAnimeGenres = yummyGetAnimeGenres
+            searchAnimeUseCase = searchAnimeUseCase,
+            getAnimeGenresUseCase = getAnimeGenresUseCase
         )
 
         val newFilter = AnimeFilterState(

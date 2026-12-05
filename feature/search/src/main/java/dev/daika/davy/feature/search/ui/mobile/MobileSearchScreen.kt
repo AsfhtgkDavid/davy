@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.isValidSearchQuery
 import dev.daika.davy.core.ui.component.LoadingIndicator
 import dev.daika.davy.feature.search.SearchScreenViewModel
 
@@ -33,22 +34,12 @@ fun MobileSearchScreen(
 
     var showFilterSheet by remember { mutableStateOf(false) }
 
-    val activeFiltersCount = remember(filterState) {
-        var count = 0
-        count += filterState.selectedGenres.size
-        count += filterState.selectedStatuses.size
-        count += filterState.selectedTypes.size
-        if (filterState.yearFrom != null || filterState.yearTo != null) count++
-        if (filterState.selectedSort != null && filterState.selectedSort != "none") count++
-        count
-    }
-
     Scaffold(
         topBar = {
             MobileSearchTopBar(
                 searchQuery = searchQuery,
-                activeFiltersCount = activeFiltersCount,
-                onQueryChange = { searchScreenViewModel.updateSearchQuery(it) },
+                activeFiltersCount = filterState.activeFiltersCount(),
+                onQueryChange = searchScreenViewModel::updateSearchQuery,
                 onBackPressed = onBackPressed,
                 onFilterClick = { showFilterSheet = true }
             )
@@ -60,7 +51,7 @@ fun MobileSearchScreen(
                 .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            val isInitial = searchQuery.length < 2 && !filterState.hasActiveFilters()
+            val isInitial = !searchQuery.isValidSearchQuery() && !filterState.hasActiveFilters()
 
             if (isInitial) {
                 MobileSearchInitialView(onOpenFilters = { showFilterSheet = true })

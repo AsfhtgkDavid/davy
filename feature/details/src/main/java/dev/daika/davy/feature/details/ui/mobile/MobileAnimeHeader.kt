@@ -69,7 +69,7 @@ fun MobileAnimeHeader(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RatingStars(rating = anime.rating.average, maxStars = 5)
+                RatingStars(rating = anime.rating.average / 2.0, maxStars = 5)
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = String.format("%.1f", anime.rating.average),

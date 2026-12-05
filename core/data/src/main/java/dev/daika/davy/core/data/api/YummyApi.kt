@@ -5,24 +5,25 @@ import dev.daika.davy.core.data.model.AnimeVideoDto
 import dev.daika.davy.core.data.model.DetailAnimeDto
 import dev.daika.davy.core.data.model.SearchAnimeDto
 import dev.daika.davy.core.data.model.YummyFeed
+import dev.daika.davy.core.data.model.YummyResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface YummyApi {
     @GET("/feed")
-    suspend fun getFeed(): YummyFeed
+    suspend fun getFeed(): YummyResponse<YummyFeed>
 
     @GET("/anime/{id}")
     suspend fun getAnimeDetails(
         @Path("id") id: Int,
         @Query("need_videos") needVideos: Boolean = false
-    ): DetailAnimeDto
+    ): YummyResponse<DetailAnimeDto>
 
     @GET("/anime/{id}/videos")
     suspend fun getAnimeVideos(
         @Path("id") id: Int
-    ): List<AnimeVideoDto>
+    ): YummyResponse<List<AnimeVideoDto>>
 
     @GET("/anime")
     suspend fun searchAnime(
@@ -36,8 +37,8 @@ interface YummyApi {
         @Query("sort") selectedSort: String? = null,
         @Query("offset") offset: Int = 0,
         @Query("limit") limit: Int = 20
-    ): List<SearchAnimeDto>
+    ): YummyResponse<List<SearchAnimeDto>>
 
     @GET("/anime/genres")
-    suspend fun getAnimeGenres(): AnimeGenresResponseDto
+    suspend fun getAnimeGenres(): YummyResponse<AnimeGenresResponseDto>
 }

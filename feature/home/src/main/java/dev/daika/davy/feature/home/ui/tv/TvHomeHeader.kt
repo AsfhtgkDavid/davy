@@ -54,7 +54,7 @@ fun TvHomeHeader(
 
         Button(
             onClick = onSwitchModeClicked,
-            modifier = Modifier.clickable(onClick = onSwitchModeClicked),
+            modifier = Modifier.clickable(onClick = onSwitchModeClicked), // for ability to ch
             shape = ButtonDefaults.shape(RoundedCornerShape(8.dp)),
             colors = ButtonDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,

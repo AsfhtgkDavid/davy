@@ -12,6 +12,9 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class PlayerInterceptor(private val updateData: () -> PlayerData) :
     Interceptor {
+    private val refreshLock = Any()
+    private val stateLock = Any()
+
     @Volatile
     private var playerData: PlayerData? = null
 
@@ -132,21 +135,30 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
     }
 
     private fun refreshPlayerData(staleData: PlayerData?): PlayerData {
-        synchronized(this) {
-            val current = playerData
-            if (current != null && current !== staleData) {
-                return current
-            }
+        synchronized(refreshLock) {
+            synchronized(stateLock) {
+                val current = playerData
+                if (current != null && current !== staleData) {
+                    return current
+                }
 
-            val now = System.currentTimeMillis()
-            if (now - lastRefreshAtMs < REFRESH_COOLDOWN_MS) {
-                throw IOException("Refresh cooldown active after error")
+                val now = System.currentTimeMillis()
+                if (now - lastRefreshAtMs < REFRESH_COOLDOWN_MS) {
+                    throw IOException("Refresh cooldown active after error")
+                }
+                lastRefreshAtMs = now
             }
-            lastRefreshAtMs = now
 
             val newData = updateData()
-            this.playerData = newData
-            activeIndex.set(0)
+
+            synchronized(stateLock) {
+                val current = playerData
+                if (current != null && current !== staleData && current !== newData) {
+                    return current
+                }
+                this.playerData = newData
+                activeIndex.set(0)
+            }
             return newData
         }
     }
@@ -160,7 +172,7 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
             .get().build()
 
     fun setPlayerData(playerData: PlayerData) {
-        synchronized(this) {
+        synchronized(stateLock) {
             this.playerData = playerData
         }
     }

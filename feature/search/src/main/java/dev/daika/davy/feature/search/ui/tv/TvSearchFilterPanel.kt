@@ -44,11 +44,11 @@ import androidx.tv.material3.IconButton
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
-import dev.daika.davy.core.domain.model.ALL_SORT_OPTIONS
-import dev.daika.davy.core.domain.model.ALL_STATUSES
-import dev.daika.davy.core.domain.model.ALL_TYPES
 import dev.daika.davy.core.domain.model.ALL_YEARS
 import dev.daika.davy.core.domain.model.AnimeFilterState
+import dev.daika.davy.core.domain.model.AnimeSort
+import dev.daika.davy.core.domain.model.AnimeStatus
+import dev.daika.davy.core.domain.model.AnimeType
 import dev.daika.davy.core.domain.model.FilterOption
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.util.formatSelectionHint
@@ -63,6 +63,13 @@ fun AnimeFilterPanel(
     var showFilter by remember { mutableStateOf(false) }
     var activePopup by remember { mutableStateOf<ActiveFilterPopup?>(null) }
     val focusRequester = remember { FocusRequester() }
+
+    val typeOptions = AnimeType.entries.map { FilterOption(it.apiValue, it.getDisplayTitle()) }
+    val statusOptions = AnimeStatus.entries.map { FilterOption(it.apiValue, it.getDisplayTitle()) }
+    val sortOptions =
+        AnimeSort.entries.map { FilterOption(it.apiValue ?: "none", it.getDisplayTitle()) }
+    val yearOptions = listOf(FilterOption("none", stringResource(R.string.filter_year_any))) +
+            ALL_YEARS.map { FilterOption(it.toString(), it.toString()) }
 
     Surface(
         onClick = { showFilter = true },
@@ -174,8 +181,10 @@ fun AnimeFilterPanel(
 
                     FilterSection(
                         title = stringResource(R.string.filter_include_genres),
-                        hint = genreOptions.formatSelectionHint(
-                            selectedIds = filterState.selectedGenres,
+                        hint = formatSelectionHint(
+                            selectedTitles = genreOptions
+                                .filter { it.id in filterState.selectedGenres }
+                                .map { it.title },
                             defaultHint = stringResource(R.string.filter_hint_include_genres)
                         ),
                         icon = { FilterIcon(Icons.Default.Add) },
@@ -183,8 +192,10 @@ fun AnimeFilterPanel(
                     )
                     FilterSection(
                         title = stringResource(R.string.filter_exclude_genres),
-                        hint = genreOptions.formatSelectionHint(
-                            selectedIds = filterState.excludedGenres,
+                        hint = formatSelectionHint(
+                            selectedTitles = genreOptions
+                                .filter { it.id in filterState.excludedGenres }
+                                .map { it.title },
                             defaultHint = stringResource(R.string.filter_hint_exclude_genres)
                         ),
                         icon = { FilterIcon(Icons.Default.Add) },
@@ -192,8 +203,8 @@ fun AnimeFilterPanel(
                     )
                     FilterSection(
                         title = stringResource(R.string.filter_anime_type),
-                        hint = ALL_TYPES.formatSelectionHint(
-                            selectedIds = filterState.selectedTypes,
+                        hint = formatSelectionHint(
+                            selectedTitles = filterState.selectedTypes.map { it.getDisplayTitle() },
                             defaultHint = stringResource(R.string.filter_hint_anime_type)
                         ),
                         icon = { FilterIcon(Icons.Default.Add) },
@@ -201,8 +212,8 @@ fun AnimeFilterPanel(
                     )
                     FilterSection(
                         title = stringResource(R.string.filter_anime_status),
-                        hint = ALL_STATUSES.formatSelectionHint(
-                            selectedIds = filterState.selectedStatuses,
+                        hint = formatSelectionHint(
+                            selectedTitles = filterState.selectedStatuses.map { it.getDisplayTitle() },
                             defaultHint = stringResource(R.string.filter_hint_anime_status)
                         ),
                         icon = { FilterIcon(Icons.Default.Add) },
@@ -218,20 +229,14 @@ fun AnimeFilterPanel(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterInputField(
                                 hint = filterState.yearFrom?.let {
-                                    stringResource(
-                                        R.string.filter_year_from_value,
-                                        it
-                                    )
+                                    stringResource(R.string.filter_year_from_value, it)
                                 } ?: stringResource(R.string.filter_year_from),
                                 modifier = Modifier.weight(1f),
                                 onClick = { activePopup = ActiveFilterPopup.YEAR_FROM }
                             )
                             FilterInputField(
                                 hint = filterState.yearTo?.let {
-                                    stringResource(
-                                        R.string.filter_year_to_value,
-                                        it
-                                    )
+                                    stringResource(R.string.filter_year_to_value, it)
                                 } ?: stringResource(R.string.filter_year_to),
                                 modifier = Modifier.weight(1f),
                                 onClick = { activePopup = ActiveFilterPopup.YEAR_TO }
@@ -241,9 +246,7 @@ fun AnimeFilterPanel(
 
                     FilterSection(
                         title = stringResource(R.string.filter_sort_by),
-                        hint = ALL_SORT_OPTIONS.find { it.id == filterState.selectedSort }
-                            ?.getDisplayTitle()
-                            ?: stringResource(R.string.sort_relevance),
+                        hint = filterState.selectedSort.getDisplayTitle(),
                         icon = { FilterIcon(painterResource(R.drawable.outline_sort_24)) },
                         onClick = { activePopup = ActiveFilterPopup.SORT }
                     )
@@ -259,7 +262,14 @@ fun AnimeFilterPanel(
                         items = genreOptions,
                         selectedIds = filterState.selectedGenres,
                         isMultipleChoice = true,
-                        onApply = { onFilterStateChange(filterState.copy(selectedGenres = it)) },
+                        onApply = { selected ->
+                            onFilterStateChange(
+                                filterState.copy(
+                                    selectedGenres = selected,
+                                    excludedGenres = filterState.excludedGenres - selected
+                                )
+                            )
+                        },
                         onDismiss = { activePopup = null }
                     )
                 }
@@ -270,7 +280,14 @@ fun AnimeFilterPanel(
                         items = genreOptions,
                         selectedIds = filterState.excludedGenres,
                         isMultipleChoice = true,
-                        onApply = { onFilterStateChange(filterState.copy(excludedGenres = it)) },
+                        onApply = { excluded ->
+                            onFilterStateChange(
+                                filterState.copy(
+                                    excludedGenres = excluded,
+                                    selectedGenres = filterState.selectedGenres - excluded
+                                )
+                            )
+                        },
                         onDismiss = { activePopup = null }
                     )
                 }
@@ -278,10 +295,14 @@ fun AnimeFilterPanel(
                 ActiveFilterPopup.TYPE -> {
                     FilterSelectionPopup(
                         title = stringResource(R.string.filter_anime_type),
-                        items = ALL_TYPES,
-                        selectedIds = filterState.selectedTypes,
+                        items = typeOptions,
+                        selectedIds = filterState.selectedTypes.mapTo(mutableSetOf()) { it.apiValue },
                         isMultipleChoice = true,
-                        onApply = { onFilterStateChange(filterState.copy(selectedTypes = it)) },
+                        onApply = { ids ->
+                            val types =
+                                ids.mapNotNullTo(mutableSetOf()) { AnimeType.byApiValue[it] }
+                            onFilterStateChange(filterState.copy(selectedTypes = types))
+                        },
                         onDismiss = { activePopup = null }
                     )
                 }
@@ -289,10 +310,14 @@ fun AnimeFilterPanel(
                 ActiveFilterPopup.STATUS -> {
                     FilterSelectionPopup(
                         title = stringResource(R.string.filter_anime_status),
-                        items = ALL_STATUSES,
-                        selectedIds = filterState.selectedStatuses,
+                        items = statusOptions,
+                        selectedIds = filterState.selectedStatuses.mapTo(mutableSetOf()) { it.apiValue },
                         isMultipleChoice = true,
-                        onApply = { onFilterStateChange(filterState.copy(selectedStatuses = it)) },
+                        onApply = { ids ->
+                            val statuses =
+                                ids.mapNotNullTo(mutableSetOf()) { AnimeStatus.byApiValue[it] }
+                            onFilterStateChange(filterState.copy(selectedStatuses = statuses))
+                        },
                         onDismiss = { activePopup = null }
                     )
                 }
@@ -300,14 +325,19 @@ fun AnimeFilterPanel(
                 ActiveFilterPopup.YEAR_FROM -> {
                     FilterSelectionPopup(
                         title = stringResource(R.string.filter_year_from_title),
-                        items = ALL_YEARS,
+                        items = yearOptions,
                         selectedIds = filterState.yearFrom?.let { setOf(it.toString()) }
-                            ?: emptySet(),
+                            ?: setOf("none"),
                         isMultipleChoice = false,
                         onApply = { selected ->
                             val year =
                                 selected.firstOrNull()?.takeIf { it != "none" }?.toIntOrNull()
-                            onFilterStateChange(filterState.copy(yearFrom = year))
+                            onFilterStateChange(
+                                filterState.copy(
+                                    yearFrom = year,
+                                    yearTo = filterState.yearTo?.takeIf { year == null || it >= year }
+                                )
+                            )
                         },
                         onDismiss = { activePopup = null }
                     )
@@ -316,14 +346,19 @@ fun AnimeFilterPanel(
                 ActiveFilterPopup.YEAR_TO -> {
                     FilterSelectionPopup(
                         title = stringResource(R.string.filter_year_to_title),
-                        items = ALL_YEARS,
+                        items = yearOptions,
                         selectedIds = filterState.yearTo?.let { setOf(it.toString()) }
-                            ?: emptySet(),
+                            ?: setOf("none"),
                         isMultipleChoice = false,
                         onApply = { selected ->
                             val year =
                                 selected.firstOrNull()?.takeIf { it != "none" }?.toIntOrNull()
-                            onFilterStateChange(filterState.copy(yearTo = year))
+                            onFilterStateChange(
+                                filterState.copy(
+                                    yearTo = year,
+                                    yearFrom = filterState.yearFrom?.takeIf { year == null || it <= year }
+                                )
+                            )
                         },
                         onDismiss = { activePopup = null }
                     )
@@ -332,11 +367,12 @@ fun AnimeFilterPanel(
                 ActiveFilterPopup.SORT -> {
                     FilterSelectionPopup(
                         title = stringResource(R.string.filter_sort_by),
-                        items = ALL_SORT_OPTIONS,
-                        selectedIds = setOf(filterState.selectedSort ?: "none"),
+                        items = sortOptions,
+                        selectedIds = setOf(filterState.selectedSort.apiValue ?: "none"),
                         isMultipleChoice = false,
                         onApply = { selected ->
-                            val sort = selected.firstOrNull()?.takeIf { it != "none" }
+                            val sort = AnimeSort.byApiValue[selected.firstOrNull() ?: "none"]
+                                ?: AnimeSort.RELEVANCE
                             onFilterStateChange(filterState.copy(selectedSort = sort))
                         },
                         onDismiss = { activePopup = null }
