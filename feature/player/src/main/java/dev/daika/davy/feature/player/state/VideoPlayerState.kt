@@ -35,8 +35,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.util.EventLogger
 import dev.daika.davy.feature.player.Resolution
+import dev.daika.davy.feature.player.SkipSegment
 import dev.daika.davy.feature.player.Subtitle
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 
 @Stable
@@ -44,6 +46,7 @@ class VideoPlayerState(
     val exoPlayer: ExoPlayer,
     initialResolutions: List<Resolution>,
     initialSubtitles: List<Subtitle>,
+    initialSkipSegments: List<SkipSegment>,
     val onResumed: (Long) -> Unit,
     val onPaused: (Long) -> Unit,
     val onSeeked: (Long) -> Unit,
@@ -54,6 +57,7 @@ class VideoPlayerState(
 ) {
     var availableResolutions by mutableStateOf(initialResolutions)
     var availableSubtitles by mutableStateOf(initialSubtitles)
+    var availableSkipSegments by mutableStateOf(initialSkipSegments)
 
     var selectedSource by mutableStateOf(initialResolutions.last())
     var selectedSubtitles by mutableStateOf(initialSubtitles.firstOrNull { it.default })
@@ -73,6 +77,11 @@ class VideoPlayerState(
 
     private var preservePositionOnNextSourceChange = false
     private var lastReportedDurationSec = -1L
+
+    val activeSkipSegment: SkipSegment?
+        get() = availableSkipSegments.firstOrNull { segment ->
+            currentPosition in segment.startMs until segment.endMs
+        }
 
     fun play() {
         playWhenReadyState = true
@@ -118,12 +127,19 @@ class VideoPlayerState(
         }
     }
 
+    fun skipActiveSegment() {
+        val segment = activeSkipSegment ?: return
+        seekTo(segment.endMs)
+    }
+
     fun onEpisodeDataUpdated(
         newResolutions: List<Resolution>,
-        newSubtitles: List<Subtitle>
+        newSubtitles: List<Subtitle>,
+        newSkipSegments: List<SkipSegment>
     ) {
         availableResolutions = newResolutions
         availableSubtitles = newSubtitles
+        availableSkipSegments = newSkipSegments
         selectedSubtitles = newSubtitles.firstOrNull { it.default }
 
         val targetResolution = newResolutions.firstOrNull { it.quality == selectedSource.quality }
@@ -199,6 +215,7 @@ fun rememberVideoPlayerState(
     dataSourceFactory: DataSource.Factory,
     availableResolutions: List<Resolution>,
     availableSubtitles: List<Subtitle>,
+    availableSkipSegments: List<SkipSegment>,
     episode: String,
     onResumed: (Long) -> Unit,
     onPaused: (Long) -> Unit,
@@ -232,6 +249,7 @@ fun rememberVideoPlayerState(
             exoPlayer = exoPlayer,
             initialResolutions = availableResolutions,
             initialSubtitles = availableSubtitles,
+            initialSkipSegments = availableSkipSegments,
             onResumed = onResumed,
             onPaused = onPaused,
             onSeeked = onSeeked,
@@ -242,8 +260,8 @@ fun rememberVideoPlayerState(
         )
     }
 
-    LaunchedEffect(availableResolutions, availableSubtitles, episode) {
-        state.onEpisodeDataUpdated(availableResolutions, availableSubtitles)
+    LaunchedEffect(availableResolutions, availableSubtitles, availableSkipSegments, episode) {
+        state.onEpisodeDataUpdated(availableResolutions, availableSubtitles, availableSkipSegments)
     }
 
     LaunchedEffect(state.selectedSource) {

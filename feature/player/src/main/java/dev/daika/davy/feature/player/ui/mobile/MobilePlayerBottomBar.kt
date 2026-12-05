@@ -1,13 +1,16 @@
 package dev.daika.davy.feature.player.ui.mobile
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,17 +20,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.daika.davy.core.common.util.formatTime
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.feature.player.SkipSegment
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MobilePlayerBottomBar(
     currentPosition: Long,
     videoDuration: Long,
+    skipSegments: List<SkipSegment>,
     isDraggingSlider: Boolean,
     sliderProgress: Float,
     hasSubtitles: Boolean,
@@ -50,15 +58,76 @@ fun MobilePlayerBottomBar(
             (currentPosition.toFloat() / safeTotal).coerceIn(0f, 1f)
         }
 
+        val activeTrackColor = MaterialTheme.colorScheme.primary
+        val inactiveTrackColor = Color.White.copy(alpha = 0.3f)
+        val watchedSkipColor = MaterialTheme.colorScheme.onPrimaryContainer
+        val unwatchedSkipColor = Color.White.copy(alpha = 0.55f)
+
         Slider(
             value = progressValue,
             onValueChange = onSliderValueChange,
             onValueChangeFinished = onSliderValueChangeFinished,
             colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = Color.White.copy(alpha = 0.3f)
+                thumbColor = activeTrackColor,
+                activeTrackColor = activeTrackColor,
+                inactiveTrackColor = inactiveTrackColor
             ),
+            track = { sliderState ->
+                val fraction = sliderState.value.coerceIn(0f, 1f)
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                ) {
+                    val y = size.height / 2f
+                    val progressX = size.width * fraction
+
+                    drawLine(
+                        color = inactiveTrackColor,
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = size.height,
+                        cap = StrokeCap.Round
+                    )
+
+                    // Просмотренный прогресс
+                    drawLine(
+                        color = activeTrackColor,
+                        start = Offset(0f, y),
+                        end = Offset(progressX, y),
+                        strokeWidth = size.height,
+                        cap = StrokeCap.Round
+                    )
+
+                    skipSegments.forEach { segment ->
+                        val startX = (segment.startMs / safeTotal).coerceIn(0f, 1f) * size.width
+                        val endX = (segment.endMs / safeTotal).coerceIn(0f, 1f) * size.width
+                        if (endX <= startX) return@forEach
+
+                        val watchedEnd = minOf(endX, progressX)
+                        if (watchedEnd > startX) {
+                            drawLine(
+                                color = watchedSkipColor,
+                                start = Offset(startX, y),
+                                end = Offset(watchedEnd, y),
+                                strokeWidth = size.height,
+                                cap = StrokeCap.Butt
+                            )
+                        }
+
+                        val unwatchedStart = maxOf(startX, progressX)
+                        if (endX > unwatchedStart) {
+                            drawLine(
+                                color = unwatchedSkipColor,
+                                start = Offset(unwatchedStart, y),
+                                end = Offset(endX, y),
+                                strokeWidth = size.height,
+                                cap = StrokeCap.Butt
+                            )
+                        }
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth()
         )
 

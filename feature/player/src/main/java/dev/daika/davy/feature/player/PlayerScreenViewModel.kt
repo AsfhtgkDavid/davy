@@ -241,6 +241,16 @@ class PlayerScreenViewModel @Inject constructor(
                 throw IllegalStateException("No video streams available")
             }
 
+            val skipSegments = playerData.skipTimes
+                .map { interval ->
+                    SkipSegment(
+                        startMs = interval.start * 1000L,
+                        endMs = interval.end * 1000L
+                    )
+                }
+                .filter { it.endMs > it.startMs }
+                .sortedBy { it.startMs }
+
             _uiState.value = PlayerScreenUiState.Success(
                 availableResolutions = sortedResolutions,
                 availableSubtitles = playerData.subtitles.mapIndexed { index, track ->
@@ -253,6 +263,7 @@ class PlayerScreenViewModel @Inject constructor(
                         default = track.isDefault
                     )
                 },
+                skipSegments = skipSegments,
                 animeTitle = session.anime.title,
                 episodeNumber = episodeTitle,
                 isEpisodeLoading = false
@@ -272,9 +283,10 @@ sealed interface PlayerScreenUiState {
     data class Success(
         val availableResolutions: List<Resolution>,
         val availableSubtitles: List<Subtitle>,
+        val skipSegments: List<SkipSegment>,
         val animeTitle: String,
         val episodeNumber: String,
-        val isEpisodeLoading: Boolean = false
+        val isEpisodeLoading: Boolean
     ) : PlayerScreenUiState
 
     data class Error(val message: String) : PlayerScreenUiState
@@ -298,4 +310,9 @@ private data class PlaybackSession(
     val parser: Parser,
     val playerData: PlayerData,
     val audioId: String
+)
+
+data class SkipSegment(
+    val startMs: Long,
+    val endMs: Long
 )

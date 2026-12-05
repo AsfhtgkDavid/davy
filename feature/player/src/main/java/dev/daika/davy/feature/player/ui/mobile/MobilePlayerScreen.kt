@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +65,7 @@ fun MobilePlayerScreen(
                 dataSourceFactory = playerScreenViewModel.dataSourceFactory,
                 availableResolutions = currentState.availableResolutions,
                 availableSubtitles = currentState.availableSubtitles,
+                availableSkipSegments = currentState.skipSegments,
                 episode = currentState.episodeNumber,
                 onResumed = playerScreenViewModel::onResumed,
                 onPaused = playerScreenViewModel::onPaused,
@@ -110,6 +112,22 @@ fun MobilePlayerScreen(
                     playerState = playerState,
                     subtitleBottomPadding = if (isControlsVisible) 110.dp else 36.dp
                 )
+
+                MobileSkipButton(
+                    activeSegment = playerState.activeSkipSegment,
+                    visible = !currentState.isEpisodeLoading,
+                    onSkip = {
+                        playerState.skipActiveSegment()
+                        userInteractionCount++
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(
+                            end = 16.dp,
+                            bottom = if (isControlsVisible) 104.dp else 24.dp
+                        )
+                )
+
                 if (currentState.isEpisodeLoading) {
                     LoadingIndicator()
                 } else {

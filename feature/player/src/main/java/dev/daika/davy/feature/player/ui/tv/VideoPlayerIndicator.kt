@@ -17,10 +17,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import dev.daika.davy.core.ui.util.handleDPadKeyEvents
+import dev.daika.davy.feature.player.SkipSegment
 import kotlin.math.pow
 
 @Composable
@@ -29,6 +31,7 @@ fun RowScope.VideoPlayerControllerIndicator(
     modifier: Modifier = Modifier,
     currentProgress: Long,
     totalDuration: Long,
+    skipSegments: List<SkipSegment>,
     onSeek: (seekProgress: Long) -> Unit,
     onSeekPreview: (seekProgress: Long) -> Unit,
     onUserInteraction: () -> Unit,
@@ -39,6 +42,13 @@ fun RowScope.VideoPlayerControllerIndicator(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val color = if (isSelected) MaterialTheme.colorScheme.primary
     else MaterialTheme.colorScheme.onSurface
+
+    val watchedSkipColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        Color.White
+    }
+    val unwatchedSkipColor = color.copy(alpha = 0.5f)
 
     val animatedIndicatorHeight by animateDpAsState(
         targetValue = 4.dp.times((if (isFocused) 2.5f else 1f))
@@ -122,7 +132,8 @@ fun RowScope.VideoPlayerControllerIndicator(
 
             val safeTotalDuration = totalDuration.coerceAtLeast(1L).toFloat()
             val currentPosition = if (isSelected) seekProgress else currentProgress
-            val progressFraction = currentPosition.toFloat() / safeTotalDuration
+            val progressX =
+                size.width * (currentPosition.toFloat() / safeTotalDuration).coerceIn(0f, 1f)
 
             drawLine(
                 color = color.copy(alpha = 0.24f),
@@ -131,16 +142,44 @@ fun RowScope.VideoPlayerControllerIndicator(
                 strokeWidth = size.height,
                 cap = StrokeCap.Round
             )
+
             drawLine(
                 color = color,
                 start = Offset(x = 0f, y = yOffset),
-                end = Offset(
-                    x = size.width * progressFraction,
-                    y = yOffset
-                ),
+                end = Offset(x = progressX, y = yOffset),
                 strokeWidth = size.height,
                 cap = StrokeCap.Round
             )
+
+            skipSegments.forEach { segment ->
+                val startX =
+                    size.width * (segment.startMs.toFloat() / safeTotalDuration).coerceIn(0f, 1f)
+                val endX =
+                    size.width * (segment.endMs.toFloat() / safeTotalDuration).coerceIn(0f, 1f)
+                if (endX <= startX) return@forEach
+
+                val watchedEnd = minOf(endX, progressX)
+                if (watchedEnd > startX) {
+                    drawLine(
+                        color = watchedSkipColor,
+                        start = Offset(x = startX, y = yOffset),
+                        end = Offset(x = watchedEnd, y = yOffset),
+                        strokeWidth = size.height,
+                        cap = StrokeCap.Butt
+                    )
+                }
+
+                val unwatchedStart = maxOf(startX, progressX)
+                if (endX > unwatchedStart) {
+                    drawLine(
+                        color = unwatchedSkipColor,
+                        start = Offset(x = unwatchedStart, y = yOffset),
+                        end = Offset(x = endX, y = yOffset),
+                        strokeWidth = size.height,
+                        cap = StrokeCap.Butt
+                    )
+                }
+            }
         }
     )
 }

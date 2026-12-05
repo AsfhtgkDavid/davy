@@ -16,6 +16,7 @@ import dev.daika.davyparsers.Parser
 import dev.daika.davyparsers.ParserEvent
 import dev.daika.davyparsers.PlayerData
 import dev.daika.davyparsers.SubtitleTrack
+import dev.daika.davyparsers.TimeInterval
 import dev.daika.davyparsers.Translation
 import io.mockk.coEvery
 import io.mockk.every
@@ -35,6 +36,7 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import kotlin.collections.mapOf
 
 class PlayerScreenViewModelTest {
     @get:Rule
@@ -681,5 +683,41 @@ class PlayerScreenViewModelTest {
             }
 
             io.mockk.coVerify(exactly = 2) { mockParser.parse(any(), any()) }
+        }
+
+    @Test
+    fun `maps valid skipTimes to skipSegments in milliseconds and filters invalid intervals`() =
+        runTest {
+            coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
+
+            val dataWithSkips = dummyPlayerData.copy(
+                skipTimes = listOf(
+                    TimeInterval(start = 10, end = 95),
+                    TimeInterval(start = 1320, end = 1410),
+                    TimeInterval(start = 50, end = 50),
+                    TimeInterval(start = 100, end = 80)
+                )
+            )
+
+            val mockParser = mockk<Parser>(relaxed = true)
+            mockkObject(Parser)
+            every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
+            coEvery { mockParser.parse(any(), any()) } returns dataWithSkips
+
+            val viewModel = PlayerScreenViewModel(
+                savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
+                getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                parsers = listOf(mockParser),
+                okHttpClient = okHttpClient
+            )
+
+            val state = viewModel.uiState.value as PlayerScreenUiState.Success
+            assertEquals(
+                listOf(
+                    SkipSegment(startMs = 10_000L, endMs = 95_000L),
+                    SkipSegment(startMs = 1_320_000L, endMs = 1_410_000L)
+                ),
+                state.skipSegments
+            )
         }
 }

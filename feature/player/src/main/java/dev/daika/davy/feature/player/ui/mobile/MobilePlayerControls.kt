@@ -80,6 +80,7 @@ fun MobilePlayerControls(
             MobilePlayerBottomBar(
                 currentPosition = playerState.currentPosition,
                 videoDuration = playerState.videoDuration,
+                skipSegments = playerState.availableSkipSegments,
                 isDraggingSlider = playerState.isDraggingSlider,
                 sliderProgress = playerState.sliderProgress,
                 hasSubtitles = playerState.availableSubtitles.isNotEmpty(),
