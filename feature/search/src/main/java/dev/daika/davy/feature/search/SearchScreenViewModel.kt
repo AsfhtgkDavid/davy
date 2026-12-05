@@ -10,6 +10,7 @@ import dev.daika.davy.core.domain.model.ALL_GENRES
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
 import dev.daika.davy.core.domain.model.FilterOption
+import dev.daika.davy.core.domain.model.isValidSearchQuery
 import dev.daika.davy.core.domain.usecase.YummyGetAnimeGenres
 import dev.daika.davy.core.domain.usecase.YummySearchAnime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,13 +49,12 @@ class SearchScreenViewModel @Inject constructor(
     val pagedItems: Flow<PagingData<Anime>> =
         combine(
             searchQuery
-                .map { it.trim() }
                 .debounce(300L.milliseconds)
                 .distinctUntilChanged(),
             filterState
         ) { query, filter -> query to filter }
             .flatMapLatest { (query, filter) ->
-                if (query.length < MIN_QUERY_LENGTH && !filter.hasActiveFilters()) {
+                if (!query.isValidSearchQuery() && !filter.hasActiveFilters()) {
                     flowOf(PagingData.empty())
                 } else {
                     yummySearchAnime(query, filter)

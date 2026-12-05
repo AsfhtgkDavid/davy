@@ -13,6 +13,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.isValidSearchQuery
 import dev.daika.davy.feature.search.SearchScreenViewModel
 
 @Composable
@@ -40,7 +41,7 @@ fun TvSearchScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        val isInitial = searchQuery.length < 2 && !filterState.hasActiveFilters()
+        val isInitial = !searchQuery.isValidSearchQuery() && !filterState.hasActiveFilters()
 
         if (isInitial) {
             TvSearchInitialView()

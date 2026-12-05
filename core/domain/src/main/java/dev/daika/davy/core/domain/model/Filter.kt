@@ -90,3 +90,5 @@ val ALL_SORT_OPTIONS = listOf(
     FilterOption("title", "Title"),
     FilterOption("top", "Top")
 )
+
+fun String.isValidSearchQuery(): Boolean = isNotBlank() && length >= 2

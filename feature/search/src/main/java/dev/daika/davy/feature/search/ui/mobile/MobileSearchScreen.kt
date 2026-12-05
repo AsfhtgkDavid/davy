@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.isValidSearchQuery
 import dev.daika.davy.core.ui.component.LoadingIndicator
 import dev.daika.davy.feature.search.SearchScreenViewModel
 
@@ -50,7 +51,7 @@ fun MobileSearchScreen(
                 .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            val isInitial = searchQuery.length < 2 && !filterState.hasActiveFilters()
+            val isInitial = !searchQuery.isValidSearchQuery() && !filterState.hasActiveFilters()
 
             if (isInitial) {
                 MobileSearchInitialView(onOpenFilters = { showFilterSheet = true })
