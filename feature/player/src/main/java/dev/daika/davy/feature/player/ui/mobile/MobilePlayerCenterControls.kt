@@ -72,7 +72,9 @@ fun MobilePlayerCenterControls(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) stringResource(R.string.cd_pause) else stringResource(R.string.cd_play),
+                    contentDescription = if (isPlaying) stringResource(R.string.cd_pause) else stringResource(
+                        R.string.cd_play
+                    ),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(36.dp)
                 )

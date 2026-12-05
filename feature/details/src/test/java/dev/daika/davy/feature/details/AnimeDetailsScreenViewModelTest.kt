@@ -7,7 +7,6 @@ import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

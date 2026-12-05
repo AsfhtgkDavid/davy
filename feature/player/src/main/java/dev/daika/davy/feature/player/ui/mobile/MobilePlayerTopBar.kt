@@ -41,9 +41,11 @@ fun MobilePlayerTopBar(
                 tint = Color.White
             )
         }
-        Column(modifier = Modifier
-            .weight(1f)
-            .padding(end = 8.dp)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp)
+        ) {
             Text(
                 text = animeTitle,
                 color = Color.White,

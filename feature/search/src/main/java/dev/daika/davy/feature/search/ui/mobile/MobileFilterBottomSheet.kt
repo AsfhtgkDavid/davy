@@ -39,9 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.daika.davy.core.domain.model.ALL_SORT_OPTIONS
-import dev.daika.davy.core.domain.model.ALL_STATUSES
-import dev.daika.davy.core.domain.model.ALL_TYPES
 import dev.daika.davy.core.domain.model.ALL_YEARS
 import dev.daika.davy.core.domain.model.AnimeFilterState
 import dev.daika.davy.core.domain.model.AnimeSort
