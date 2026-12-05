@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- Dynamic parser loading inside a strict sandbox, enabling remote player fixes without requiring an
+  app update.
+- Skip opening/ending button in the video player
+  ([#24](https://github.com/AsfhtgkDavid/davy/issues/24)).
+- Seamless automatic player reload when playback errors occur mid-title.
+- Ukrainian localization.
+
+### Changed
+
+- Improved overall application performance.
+- Hardened security and eliminated potential crash points.
+
+### Fixed
+
+- Fixed mobile rating display where ratings below 5/10 incorrectly showed all 5 stars highlighted.
+- Resolved data races.
+
 ## [1.5.0] - 2026-11-22
 
 ### Added

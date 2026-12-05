@@ -1,0 +1,13 @@
+Added:
+- Dynamic parser loading in a strict sandbox, allowing broken players to be fixed remotely without updating the app
+- Skip opening and ending button
+- Seamless automatic player reload on mid-playback errors
+- Ukrainian localization
+
+Changed:
+- Improved overall performance
+- Enhanced security and eliminated potential crash points
+
+Fixed:
+- Mobile rating display issue where ratings below 5/10 incorrectly highlighted all 5 stars
+- Data races and concurrency issues
