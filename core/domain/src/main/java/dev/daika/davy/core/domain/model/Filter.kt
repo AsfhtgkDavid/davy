@@ -56,6 +56,9 @@ data class AnimeFilterState(
         if (selectedSort != AnimeSort.RELEVANCE) count++
         return count
     }
+
+    fun isSearchAllowed(query: String): Boolean =
+        query.isValidSearchQuery() || hasActiveFilters()
 }
 
 val ALL_YEARS: List<Int> by lazy {

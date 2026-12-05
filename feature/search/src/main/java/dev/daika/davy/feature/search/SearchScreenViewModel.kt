@@ -10,9 +10,8 @@ import dev.daika.davy.core.domain.model.ALL_GENRES
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
 import dev.daika.davy.core.domain.model.FilterOption
-import dev.daika.davy.core.domain.model.isValidSearchQuery
-import dev.daika.davy.core.domain.usecase.YummyGetAnimeGenres
-import dev.daika.davy.core.domain.usecase.YummySearchAnime
+import dev.daika.davy.core.domain.usecase.GetAnimeGenresUseCase
+import dev.daika.davy.core.domain.usecase.SearchAnimeUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -22,7 +21,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
@@ -34,8 +32,8 @@ object SearchScreenDestination
 
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
-    private val yummySearchAnime: YummySearchAnime,
-    private val yummyGetAnimeGenres: YummyGetAnimeGenres
+    private val searchAnimeUseCase: SearchAnimeUseCase,
+    private val getAnimeGenresUseCase: GetAnimeGenresUseCase
 ) : ViewModel() {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()
@@ -53,11 +51,7 @@ class SearchScreenViewModel @Inject constructor(
             filterState
         ) { query, filter -> query to filter }
             .flatMapLatest { (query, filter) ->
-                if (!query.isValidSearchQuery() && !filter.hasActiveFilters()) {
-                    flowOf(PagingData.empty())
-                } else {
-                    yummySearchAnime(query, filter)
-                }
+                searchAnimeUseCase(query, filter)
             }
             .cachedIn(viewModelScope)
 
@@ -76,7 +70,7 @@ class SearchScreenViewModel @Inject constructor(
     private fun loadGenres() {
         viewModelScope.launch {
             try {
-                _genreOptions.value = yummyGetAnimeGenres().map { genre ->
+                _genreOptions.value = getAnimeGenresUseCase().map { genre ->
                     FilterOption(id = genre.id, title = genre.title)
                 }
             } catch (e: CancellationException) {
@@ -85,9 +79,5 @@ class SearchScreenViewModel @Inject constructor(
                 Log.e("SearchScreenViewModel", "Failed to load genres", e)
             }
         }
-    }
-
-    companion object {
-        private const val MIN_QUERY_LENGTH = 2
     }
 }

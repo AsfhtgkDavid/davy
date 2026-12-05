@@ -9,15 +9,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-class YummySearchAnimeTest {
+class SearchAnimeUseCaseTest {
 
     private lateinit var repository: FakeAnimeRepository
-    private lateinit var useCase: YummySearchAnime
+    private lateinit var useCase: SearchAnimeUseCase
 
     @Before
     fun setup() {
         repository = FakeAnimeRepository()
-        useCase = YummySearchAnime(repository)
+        useCase = SearchAnimeUseCase(repository)
     }
 
     @Test

@@ -3,10 +3,10 @@ package dev.daika.davy.core.domain.repository
 import androidx.paging.PagingData
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
-import dev.daika.davy.core.domain.model.AnimeGenreFilter
 import dev.daika.davy.core.domain.model.AnimeRating
 import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.Feed
+import dev.daika.davy.core.domain.model.FilterOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -22,7 +22,7 @@ class FakeAnimeRepository : AnimeRepository {
         rating = AnimeRating(8.5, 100),
         status = AnimeStatus.ONGOING
     )
-    var genresToReturn: List<AnimeGenreFilter> = emptyList()
+    var genresToReturn: List<FilterOption> = emptyList()
     var searchFlowToReturn: Flow<PagingData<Anime>> = emptyFlow()
 
     var shouldThrowError: Boolean = false
@@ -51,7 +51,7 @@ class FakeAnimeRepository : AnimeRepository {
         return searchFlowToReturn
     }
 
-    override suspend fun getAnimeGenres(): List<AnimeGenreFilter> {
+    override suspend fun getAnimeGenres(): List<FilterOption> {
         if (shouldThrowError) throw IllegalStateException(errorMessage)
         return genresToReturn
     }

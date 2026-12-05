@@ -12,8 +12,8 @@ import dev.daika.davy.core.data.model.AnimeGenreFilterDto
 import dev.daika.davy.core.data.model.toEntity
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
-import dev.daika.davy.core.domain.model.AnimeGenreFilter
 import dev.daika.davy.core.domain.model.Feed
+import dev.daika.davy.core.domain.model.FilterOption
 import dev.daika.davy.core.domain.repository.AnimeRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -69,7 +69,7 @@ class YummyRepository @Inject constructor(
             pagingSourceFactory = { YummySearchPagingSource(yummyApi, query, filter) }
         ).flow
 
-    override suspend fun getAnimeGenres(): List<AnimeGenreFilter> {
+    override suspend fun getAnimeGenres(): List<FilterOption> {
         readGenresFromDisk()?.let { return it }
 
         val genres = yummyApi.getAnimeGenres().response.genres.map { it.toEntity() }
@@ -78,7 +78,7 @@ class YummyRepository @Inject constructor(
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    private fun readGenresFromDisk(): List<AnimeGenreFilter>? {
+    private fun readGenresFromDisk(): List<FilterOption>? {
         val cacheFile = File(cache, "genres.json")
         if (!cacheFile.exists()) return null
         val raw = cacheFile.inputStream()
@@ -98,7 +98,7 @@ class YummyRepository @Inject constructor(
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    private fun writeGenresToDisk(genres: List<AnimeGenreFilter>) {
+    private fun writeGenresToDisk(genres: List<FilterOption>) {
         val payload = GenresDiskCache(
             savedAtMillis = System.currentTimeMillis(),
             genres = genres.map {
