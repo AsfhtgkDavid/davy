@@ -152,6 +152,10 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
             val newData = updateData()
 
             synchronized(stateLock) {
+                val current = playerData
+                if (current != null && current !== staleData && current !== newData) {
+                    return current
+                }
                 this.playerData = newData
                 activeIndex.set(0)
             }

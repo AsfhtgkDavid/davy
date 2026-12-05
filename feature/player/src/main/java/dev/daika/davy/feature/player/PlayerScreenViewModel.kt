@@ -45,16 +45,17 @@ class PlayerScreenViewModel @Inject constructor(
 ) : ViewModel() {
     private val animeId: Int = checkNotNull(savedStateHandle["animeId"])
 
-    @Volatile
+    private val stateLock = Any()
     private var episodeId: Int = checkNotNull(savedStateHandle["episodeId"])
 
     private val sessionMutex = Mutex()
     private val sessionRef = AtomicReference<PlaybackSession?>(null)
 
     private val interceptor = PlayerInterceptor {
+        val targetEpisodeId = synchronized(stateLock) { episodeId }
         runBlocking {
             try {
-                refreshAndParseEpisode(episodeId).first.playerData
+                refreshAndParseEpisode(targetEpisodeId).first.playerData
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -83,11 +84,14 @@ class PlayerScreenViewModel @Inject constructor(
 
     init {
         addCloseable { closeCurrentSession() }
-        reloadEpisode()
+        reloadEpisode(synchronized(stateLock) { episodeId })
     }
 
     private fun closeCurrentSession() {
-        sessionRef.getAndSet(null)?.parser?.closeSession()
+        val oldSession = synchronized(stateLock) {
+            sessionRef.getAndSet(null)
+        }
+        oldSession?.parser?.closeSession()
     }
 
     private fun sendParserEvent(event: ParserEvent) {
@@ -127,28 +131,23 @@ class PlayerScreenViewModel @Inject constructor(
         )
     }
 
-    fun playNextEpisode() {
-        val episodes = sessionRef.get()?.player?.episodes ?: return
-        val currentIndex = episodes.indexOfFirst { it.videoId == episodeId }
-        val nextEpisode = if (currentIndex != -1) episodes.getOrNull(currentIndex + 1) else null
-        if (nextEpisode != null) {
-            episodeId = nextEpisode.videoId
-            reloadEpisode()
+    fun playNextEpisode() = switchEpisode(delta = 1)
+
+    fun playPreviousEpisode() = switchEpisode(delta = -1)
+
+    private fun switchEpisode(delta: Int) {
+        val targetEpisodeId = synchronized(stateLock) {
+            val episodes = sessionRef.get()?.player?.episodes ?: return
+            val currentIndex = episodes.indexOfFirst { it.videoId == episodeId }
+            if (currentIndex == -1) return
+            val targetEpisode = episodes.getOrNull(currentIndex + delta) ?: return
+            episodeId = targetEpisode.videoId
+            targetEpisode.videoId
         }
+        reloadEpisode(targetEpisodeId)
     }
 
-    fun playPreviousEpisode() {
-        val episodes = sessionRef.get()?.player?.episodes ?: return
-        val currentIndex = episodes.indexOfFirst { it.videoId == episodeId }
-        val previousEpisode = if (currentIndex > 0) episodes.getOrNull(currentIndex - 1) else null
-        if (previousEpisode != null) {
-            episodeId = previousEpisode.videoId
-            reloadEpisode()
-        }
-    }
-
-    private fun reloadEpisode() {
-        val targetEpisodeId = episodeId
+    private fun reloadEpisode(targetEpisodeId: Int) {
         fetchEpisodeJob?.cancel()
         fetchEpisodeJob = viewModelScope.launch {
             fetchEpisodeData(targetEpisodeId)
@@ -157,7 +156,7 @@ class PlayerScreenViewModel @Inject constructor(
 
     private suspend fun refreshAndParseEpisode(targetEpisodeId: Int): Pair<PlaybackSession, String> =
         sessionMutex.withLock {
-            if (targetEpisodeId != episodeId) {
+            if (synchronized(stateLock) { targetEpisodeId != episodeId }) {
                 throw CancellationException("Episode changed during refresh")
             }
 
@@ -197,11 +196,20 @@ class PlayerScreenViewModel @Inject constructor(
                 playerData = newPlayerData,
                 audioId = defaultTranslation?.id ?: "0"
             )
-            if (targetEpisodeId != episodeId) {
+
+            val published = synchronized(stateLock) {
+                if (targetEpisodeId != episodeId) {
+                    false
+                } else {
+                    sessionRef.set(session)
+                    interceptor.setPlayerData(newPlayerData)
+                    true
+                }
+            }
+            if (!published) {
+                parser.closeSession()
                 throw CancellationException("Episode changed during refresh")
             }
-            sessionRef.set(session)
-            interceptor.setPlayerData(newPlayerData)
 
             session to currentEpisode.title
         }
