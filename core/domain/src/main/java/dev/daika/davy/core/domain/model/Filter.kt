@@ -65,30 +65,4 @@ val ALL_YEARS: List<Int> by lazy {
 
 val ALL_GENRES = emptyList<FilterOption>()
 
-val ALL_TYPES = listOf(
-    FilterOption("tv", "TV Series"),
-    FilterOption("movie", "Movie"),
-    FilterOption("ova", "OVA"),
-    FilterOption("ona", "ONA"),
-    FilterOption("special", "Special"),
-    FilterOption("shortfilm", "Short Film"),
-    FilterOption("shorttv", "Short TV")
-)
-
-val ALL_STATUSES = listOf(
-    FilterOption("released", "Released"),
-    FilterOption("ongoing", "Ongoing"),
-    FilterOption("announcement", "Announcement")
-)
-
-val ALL_SORT_OPTIONS = listOf(
-    FilterOption("none", "Relevance"),
-    FilterOption("rating", "Rating"),
-    FilterOption("rating_counters", "Rating Count"),
-    FilterOption("views", "Views"),
-    FilterOption("year", "Year"),
-    FilterOption("title", "Title"),
-    FilterOption("top", "Top")
-)
-
 fun String.isValidSearchQuery(): Boolean = isNotBlank() && length >= 2
