@@ -8,8 +8,12 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimePlayer
+import dev.daika.davy.core.domain.model.AnimeStatus
+import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
+import dev.daika.davy.core.domain.usecase.GetAnimeHistoryUseCase
+import dev.daika.davy.core.domain.usecase.SaveWatchProgressUseCase
 import dev.daika.davy.feature.player.network.PlayerInterceptor
 import dev.daika.davyparsers.Parser
 import dev.daika.davyparsers.ParserEvent
@@ -40,6 +44,8 @@ data class PlayerScreenDestination(
 class PlayerScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
+    private val getAnimeHistoryUseCase: GetAnimeHistoryUseCase,
+    private val saveWatchProgressUseCase: SaveWatchProgressUseCase,
     private val parsers: List<@JvmSuppressWildcards Parser>,
     okHttpClient: OkHttpClient
 ) : ViewModel() {
@@ -50,6 +56,7 @@ class PlayerScreenViewModel @Inject constructor(
 
     private val sessionMutex = Mutex()
     private val sessionRef = AtomicReference<PlaybackSession?>(null)
+    private var lastSaveAtMs = -1L
 
     private val interceptor = PlayerInterceptor {
         val targetEpisodeId = synchronized(stateLock) { episodeId }
@@ -131,6 +138,32 @@ class PlayerScreenViewModel @Inject constructor(
         )
     }
 
+    fun onProgressChanged(positionMs: Long, durationMs: Long, force: Boolean = false) {
+        if (durationMs <= 1_000L) return
+        val session = sessionRef.get() ?: return
+
+        val now = System.currentTimeMillis()
+        if (!force && now - lastSaveAtMs < 30_000L) return
+        lastSaveAtMs = now
+
+        saveWatchProgressUseCase(
+            WatchHistoryItem(
+                animeId = session.anime.id,
+                malId = session.anime.malId,
+                title = session.anime.title,
+                poster = session.anime.poster,
+                status = session.anime.status,
+                episodeId = session.episodeId,
+                episodeNumber = session.episodeNumber,
+                translationTitle = session.translationTitle,
+                positionMs = positionMs.coerceIn(0L, durationMs),
+                durationMs = durationMs,
+                watchedEpisodesCount = 0,
+                updatedAt = now,
+            )
+        )
+    }
+
     fun playNextEpisode() = switchEpisode(delta = 1)
 
     fun playPreviousEpisode() = switchEpisode(delta = -1)
@@ -188,13 +221,21 @@ class PlayerScreenViewModel @Inject constructor(
             }
             val defaultTranslation = newPlayerData.translations.firstOrNull { it.isDefault }
                 ?: newPlayerData.translations.firstOrNull()
+            val currentTranslation = currentAnime.translations.firstOrNull { translation ->
+                translation.availablePlayers.any { player ->
+                    player.episodes.any { it.videoId == targetEpisodeId }
+                }
+            }
 
             val session = PlaybackSession(
                 anime = currentAnime,
                 player = currentPlayer,
                 parser = parser,
                 playerData = newPlayerData,
-                audioId = defaultTranslation?.id ?: "0"
+                audioId = defaultTranslation?.id ?: "0",
+                episodeId = targetEpisodeId,
+                episodeNumber = currentEpisode.title,
+                translationTitle = currentTranslation?.title ?: ""
             )
 
             val published = synchronized(stateLock) {
@@ -220,6 +261,8 @@ class PlayerScreenViewModel @Inject constructor(
             previousSuccess?.copy(isEpisodeLoading = true) ?: PlayerScreenUiState.Loading
 
         try {
+            val historyItem = getAnimeHistoryUseCase(animeId)
+
             val (session, episodeTitle) = refreshAndParseEpisode(targetEpisodeId)
             val playerData = session.playerData
             val translation = playerData.translations.firstOrNull { it.isDefault }
@@ -266,7 +309,9 @@ class PlayerScreenViewModel @Inject constructor(
                 skipSegments = skipSegments,
                 animeTitle = session.anime.title,
                 episodeNumber = episodeTitle,
-                isEpisodeLoading = false
+                isEpisodeLoading = false,
+                initialPositionMs = historyItem?.takeIf { it.episodeId == targetEpisodeId && !it.isEpisodeCompleted }?.positionMs
+                    ?: 0L
             )
         } catch (e: CancellationException) {
             throw e
@@ -286,7 +331,8 @@ sealed interface PlayerScreenUiState {
         val skipSegments: List<SkipSegment>,
         val animeTitle: String,
         val episodeNumber: String,
-        val isEpisodeLoading: Boolean
+        val isEpisodeLoading: Boolean,
+        val initialPositionMs: Long,
     ) : PlayerScreenUiState
 
     data class Error(val message: String) : PlayerScreenUiState
@@ -309,7 +355,10 @@ private data class PlaybackSession(
     val player: AnimePlayer,
     val parser: Parser,
     val playerData: PlayerData,
-    val audioId: String
+    val audioId: String,
+    val episodeId: Int,
+    val episodeNumber: String,
+    val translationTitle: String,
 )
 
 data class SkipSegment(
