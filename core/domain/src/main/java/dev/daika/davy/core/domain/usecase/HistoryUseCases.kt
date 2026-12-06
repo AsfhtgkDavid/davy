@@ -1,0 +1,82 @@
+package dev.daika.davy.core.domain.usecase
+
+import dev.daika.davy.core.domain.model.SyncState
+import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.repository.HistoryRepository
+import dev.daika.davy.core.domain.tracker.TrackingProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Qualifier
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ApplicationScope
+
+class ObserveHistoryUseCase @Inject constructor(
+    private val repository: HistoryRepository
+) {
+    operator fun invoke(limit: Int = 50): Flow<List<WatchHistoryItem>> =
+        repository.observeHistory(limit)
+}
+
+class ObserveAnimeHistoryUseCase @Inject constructor(
+    private val repository: HistoryRepository
+) {
+    operator fun invoke(animeId: Int): Flow<WatchHistoryItem?> =
+        repository.observeByAnimeId(animeId)
+}
+
+class GetAnimeHistoryUseCase @Inject constructor(
+    private val repository: HistoryRepository
+) {
+    suspend operator fun invoke(animeId: Int): WatchHistoryItem? =
+        repository.getByAnimeId(animeId)
+}
+
+class RemoveHistoryItemUseCase @Inject constructor(
+    private val repository: HistoryRepository
+) {
+    suspend operator fun invoke(animeId: Int) = repository.remove(animeId)
+}
+
+class SaveWatchProgressUseCase @Inject constructor(
+    private val repository: HistoryRepository,
+    private val trackingProviders: Set<@JvmSuppressWildcards TrackingProvider>,
+    @ApplicationScope private val appScope: CoroutineScope
+) {
+    operator fun invoke(item: WatchHistoryItem) {
+        appScope.launch {
+            val existing = repository.getByAnimeId(item.animeId)
+            val parsedEp = item.episodeNumber.filter(Char::isDigit).toIntOrNull()
+            val newWatchedCount = maxOf(
+                existing?.watchedEpisodesCount ?: 0,
+                if (item.isEpisodeCompleted && parsedEp != null) parsedEp else 0
+            )
+            val toSave = item.copy(
+                malId = item.malId ?: existing?.malId,
+                watchedEpisodesCount = newWatchedCount,
+                syncState = if (trackingProviders.isNotEmpty()) {
+                    SyncState.PENDING_SYNC
+                } else {
+                    SyncState.LOCAL_ONLY
+                }
+            )
+            repository.upsert(toSave)
+
+            if (toSave.isEpisodeCompleted && trackingProviders.isNotEmpty()) {
+                var allSynced = true
+                for (provider in trackingProviders) {
+                    if (provider.isAuthorized()) {
+                        val res = provider.syncProgress(toSave)
+                        if (res.isFailure) allSynced = false
+                    }
+                }
+                if (allSynced) {
+                    repository.updateSyncState(toSave.animeId, SyncState.SYNCED)
+                }
+            }
+        }
+    }
+}
