@@ -56,11 +56,13 @@ fun TvPlayerScreen(
                 availableSubtitles = currentState.availableSubtitles,
                 availableSkipSegments = currentState.skipSegments,
                 episode = currentState.episodeNumber,
+                initialPositionMs = currentState.initialPositionMs,
                 onResumed = playerScreenViewModel::onResumed,
                 onPaused = playerScreenViewModel::onPaused,
                 onSeeked = playerScreenViewModel::onSeeked,
                 onDurationUpdated = playerScreenViewModel::onDurationUpdated,
                 onTrackChanged = playerScreenViewModel::onTrackChanged,
+                onProgressUpdated = playerScreenViewModel::onProgressChanged,
                 playNextEpisode = playerScreenViewModel::playNextEpisode,
                 playPreviousEpisode = playerScreenViewModel::playPreviousEpisode
             )

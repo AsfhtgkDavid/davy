@@ -32,18 +32,39 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.daika.davy.core.domain.model.AnimeTranslation
+import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
 import dev.daika.davy.core.ui.R
 
 @Composable
 fun MobileEpisodeSelector(
     translations: List<AnimeTranslation>,
+    history: WatchHistoryItem?,
     onEpisodeSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (translations.isEmpty()) return
 
-    var selectedTranslation by remember(translations) { mutableStateOf(translations.firstOrNull()) }
-    var selectedPlayer by remember(selectedTranslation) { mutableStateOf(selectedTranslation?.availablePlayers?.firstOrNull()) }
+    var selectedTranslation by remember(translations) {
+        mutableStateOf(translations.run {
+            if (history != null) {
+                firstOrNull { it.title == history.translationTitle }
+                    ?: firstOrNull()
+            } else {
+                firstOrNull()
+            }
+        })
+    }
+    var selectedPlayer by remember(selectedTranslation) {
+        mutableStateOf(selectedTranslation?.availablePlayers?.run {
+            if (history != null) {
+                firstOrNull { it.player == translations.getPlayerByEpisodeId(history.episodeId)?.player }
+                    ?: firstOrNull()
+            } else {
+                firstOrNull()
+            }
+        })
+    }
     var isTranslationDropdownOpen by remember { mutableStateOf(false) }
     var isPlayerDropdownOpen by remember { mutableStateOf(false) }
 
@@ -146,10 +167,17 @@ fun MobileEpisodeSelector(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 episodes.forEach { episode ->
+                    val isWatched = episode.title.toIntOrNull()?.let { epNum ->
+                        history?.let { hist ->
+                            hist.episodeNumber.toIntOrNull()?.let { watchedEpNum ->
+                                epNum <= watchedEpNum
+                            }
+                        }
+                    } ?: false
                     Surface(
                         onClick = { onEpisodeSelected(episode.videoId) },
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        color = if (isWatched) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.size(width = 64.dp, height = 40.dp)
                     ) {
                         Box(
@@ -161,7 +189,7 @@ fun MobileEpisodeSelector(
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.SemiBold
                                 ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (isWatched) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }

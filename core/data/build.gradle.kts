@@ -41,7 +41,6 @@ dependencies {
     implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
     ksp(libs.hilt.android.compiler)
     ksp(libs.androidx.room.compiler)
 

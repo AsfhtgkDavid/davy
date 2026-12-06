@@ -48,7 +48,6 @@ androidx-navigation-compose = { module = "androidx.navigation:navigation-compose
 androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "paging" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 androidx-room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
-androidx-room-ktx = { module = "androidx.room3:room3-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 androidx-tv-foundation = { group = "androidx.tv", name = "tv-foundation", version.ref = "tvFoundation" }
 androidx-tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }

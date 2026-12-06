@@ -55,6 +55,7 @@ fun TvAnimeDetailsScreen(
 
         is AnimeDetailsScreenUiState.Success -> {
             val anime = currentState.anime
+            val history = currentState.history
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -108,6 +109,7 @@ fun TvAnimeDetailsScreen(
             if (showPlayDialog) {
                 TvPlaySelectionDialog(
                     anime = anime,
+                    history = history,
                     onDismiss = { showPlayDialog = false },
                     onEpisodeSelected = { episodeId ->
                         showPlayDialog = false

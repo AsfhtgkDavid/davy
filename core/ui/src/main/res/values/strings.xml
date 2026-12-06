@@ -13,6 +13,7 @@
     <string name="action_watch_online">Watch online</string>
     <string name="action_read_more">Read more…</string>
     <string name="action_show_less">Show less</string>
+    <string name="action_continue_episode">Continue · Ep %1$s</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_back">Back</string>
