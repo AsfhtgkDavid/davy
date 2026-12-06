@@ -14,7 +14,9 @@ data class Anime(
 
     val translations: List<AnimeTranslation> = emptyList(),
 
-    val viewingOrder: List<Anime> = emptyList()
+    val viewingOrder: List<Anime> = emptyList(),
+
+    val malId: Int? = null
 ) {
     fun hasPlayableEpisodes(): Boolean {
         return translations.any { it.availablePlayers.isNotEmpty() }

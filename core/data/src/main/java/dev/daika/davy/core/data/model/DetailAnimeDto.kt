@@ -23,6 +23,8 @@ data class DetailAnimeDto(
     val viewingOrder: List<ViewingOrderAnimeDto> = emptyList(),
     @SerialName("anime_status")
     val status: AnimeStatusDto,
+    @SerialName("remote_ids")
+    val remoteIds: RemoteIds? = null
 ) {
     fun toEntity() = Anime(
         id = id,
@@ -39,6 +41,7 @@ data class DetailAnimeDto(
             if (entity.id == id) entity.copy(rating = rating.toEntity()) else entity
         },
         status = status.toEntity(),
+        malId = remoteIds?.malId,
     )
 }
 
