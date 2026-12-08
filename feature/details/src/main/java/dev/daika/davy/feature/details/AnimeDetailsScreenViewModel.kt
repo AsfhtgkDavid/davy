@@ -8,12 +8,9 @@ import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeHistoryUseCase
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable

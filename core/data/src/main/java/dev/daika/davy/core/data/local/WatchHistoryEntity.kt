@@ -19,7 +19,12 @@ data class WatchHistoryEntity(
     val positionMs: Long,
     val durationMs: Long,
     val watchedEpisodesCount: Int,
+    val availableEpisodes: Int,
+    val totalEpisodes: Int,
+    val airedEpisodes: Int,
+    val nextEpisodeAtSec: Long?,
     val updatedAt: Long,
+    val watchedAt: Long,
     val syncState: String
 ) {
     fun toDomain() = WatchHistoryItem(
@@ -34,7 +39,12 @@ data class WatchHistoryEntity(
         positionMs = positionMs,
         durationMs = durationMs,
         watchedEpisodesCount = watchedEpisodesCount,
+        availableEpisodes = availableEpisodes,
+        totalEpisodes = totalEpisodes,
+        airedEpisodes = airedEpisodes,
+        nextEpisodeAtSec = nextEpisodeAtSec,
         updatedAt = updatedAt,
+        watchedAt = watchedAt,
         syncState = runCatching { SyncState.valueOf(syncState) }.getOrDefault(SyncState.LOCAL_ONLY)
     )
 
@@ -51,7 +61,12 @@ data class WatchHistoryEntity(
             positionMs = item.positionMs,
             durationMs = item.durationMs,
             watchedEpisodesCount = item.watchedEpisodesCount,
+            availableEpisodes = item.availableEpisodes,
+            totalEpisodes = item.totalEpisodes,
+            airedEpisodes = item.airedEpisodes,
+            nextEpisodeAtSec = item.nextEpisodeAtSec,
             updatedAt = item.updatedAt,
+            watchedAt = item.watchedAt,
             syncState = item.syncState.name
         )
     }

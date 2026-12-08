@@ -62,6 +62,7 @@
     <string name="season_spring">Spring</string>
     <string name="season_summer">Summer</string>
     <string name="season_autumn">Autumn</string>
+    <string name="history_continue_watching">Continue Watching</string>
 
     <!-- Details -->
     <string name="details_description_title">Description</string>

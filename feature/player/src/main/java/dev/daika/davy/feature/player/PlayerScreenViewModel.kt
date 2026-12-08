@@ -158,8 +158,14 @@ class PlayerScreenViewModel @Inject constructor(
                 translationTitle = session.translationTitle,
                 positionMs = positionMs.coerceIn(0L, durationMs),
                 durationMs = durationMs,
-                watchedEpisodesCount = 0,
+                availableEpisodes = session.anime.translations.asSequence()
+                    .flatMap { it.availablePlayers }.flatMap { it.episodes }
+                    .mapNotNull { it.title.toIntOrNull() }.maxOrNull() ?: 0,
+                totalEpisodes = session.anime.totalEpisodes,
+                airedEpisodes = session.anime.airedEpisodes,
+                nextEpisodeAtSec = session.anime.nextEpisodeDate,
                 updatedAt = now,
+                watchedAt = now,
             )
         )
     }

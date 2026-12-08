@@ -18,7 +18,12 @@ data class WatchHistoryItem(
     val positionMs: Long,
     val durationMs: Long,
     val watchedEpisodesCount: Int = 0,
+    val availableEpisodes: Int,
+    val totalEpisodes: Int,
+    val airedEpisodes: Int,
+    val nextEpisodeAtSec: Long?,
     val updatedAt: Long,
+    val watchedAt: Long,
     val syncState: SyncState = SyncState.LOCAL_ONLY
 ) {
     val progressFraction: Float

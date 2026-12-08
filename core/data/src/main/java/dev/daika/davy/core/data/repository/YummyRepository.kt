@@ -12,6 +12,7 @@ import dev.daika.davy.core.data.model.AnimeGenreFilterDto
 import dev.daika.davy.core.data.model.toEntity
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
+import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.Feed
 import dev.daika.davy.core.domain.model.FilterOption
 import dev.daika.davy.core.domain.repository.AnimeRepository
@@ -75,6 +76,20 @@ class YummyRepository @Inject constructor(
         val genres = yummyApi.getAnimeGenres().response.genres.map { it.toEntity() }
         writeGenresToDisk(genres)
         return genres
+    }
+
+    override suspend fun getAnimeVideos(id: Int): List<AnimeTranslation> {
+        val cachedAnime = animeCache.get(id)
+        return if (cachedAnime != null && cachedAnime.translations.isNotEmpty()) {
+            cachedAnime.translations
+        } else {
+            val translations = yummyApi.getAnimeVideos(id).response.toEntity()
+            if (cachedAnime != null) {
+                val animeDetails = cachedAnime.copy(translations = translations)
+                animeCache.put(id, animeDetails)
+            }
+            translations
+        }
     }
 
     @OptIn(ExperimentalSerializationApi::class)

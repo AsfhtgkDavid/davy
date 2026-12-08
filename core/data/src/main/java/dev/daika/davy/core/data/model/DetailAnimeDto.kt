@@ -24,7 +24,8 @@ data class DetailAnimeDto(
     @SerialName("anime_status")
     val status: AnimeStatusDto,
     @SerialName("remote_ids")
-    val remoteIds: RemoteIds? = null
+    val remoteIds: RemoteIds? = null,
+    val episodes: AnimeEpisodesDto? = null,
 ) {
     fun toEntity() = Anime(
         id = id,
@@ -42,6 +43,9 @@ data class DetailAnimeDto(
         },
         status = status.toEntity(),
         malId = remoteIds?.malId,
+        totalEpisodes = episodes?.count ?: 0,
+        airedEpisodes = episodes?.aired ?: 0,
+        nextEpisodeDate = episodes?.nextDate,
     )
 }
 
@@ -68,3 +72,13 @@ data class ViewingOrderAnimeDto(
         status = status.toEntity(),
     )
 }
+
+@Serializable
+data class AnimeEpisodesDto(
+    val count: Int = 0,
+    val aired: Int = 0,
+    @SerialName("next_date")
+    val nextDate: Long? = null,
+    @SerialName("prev_date")
+    val prevDate: Long? = null,
+)

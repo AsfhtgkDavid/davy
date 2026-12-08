@@ -3,6 +3,7 @@ package dev.daika.davy.core.ui.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,7 +36,8 @@ fun TvAnimeItem(
     modifier: Modifier,
     index: Int,
     onAnimeSelected: (Anime) -> Unit,
-    onAnimeFocused: (Anime) -> Unit = {}
+    onAnimeFocused: (Anime) -> Unit = {},
+    overlay: @Composable BoxScope.() -> Unit = {}
 ) {
     var isFocused by remember { mutableStateOf(false) }
     TvAnimeCard(
@@ -66,6 +68,7 @@ fun TvAnimeItem(
     ) {
         AnimeItemImage(
             anime = anime,
+            overlay = overlay
         )
     }
 }
@@ -89,20 +92,16 @@ private fun AnimeItemTitle(anime: Anime, isFocused: Boolean) {
 }
 
 @Composable
-private fun AnimeItemImage(anime: Anime, modifier: Modifier = Modifier) {
+private fun AnimeItemImage(
+    anime: Anime,
+    modifier: Modifier = Modifier,
+    overlay: @Composable BoxScope.() -> Unit = {}
+) {
     Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize()) {
         PosterImage(
             anime = anime,
             modifier = Modifier.fillMaxSize()
         )
-        AnimeRatingBadge(
-            rating = anime.rating.average,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(8.dp),
-            starSize = 16.dp,
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onSurface
-        )
+        overlay()
     }
 }
