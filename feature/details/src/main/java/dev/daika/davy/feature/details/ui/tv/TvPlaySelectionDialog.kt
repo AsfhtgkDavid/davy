@@ -55,7 +55,7 @@ fun TvPlaySelectionDialog(
     val context = LocalContext.current
     val isSingleEpisodeTitle = anime.isSingleEpisodeTitle()
 
-    var selectedTranslation by remember(anime.translations) {
+    var selectedTranslation by remember(anime.translations, history?.translationTitle) {
         mutableStateOf(anime.translations.run {
             if (history != null) {
                 firstOrNull { it.title == history.translationTitle }
@@ -200,7 +200,9 @@ fun TvPlaySelectionDialog(
                     val episodes = selectedPlayer?.episodes ?: emptyList()
                     val focusRequester = remember { FocusRequester() }
                     LaunchedEffect(Unit) {
-                        focusRequester.requestFocus()
+                        runCatching {
+                            focusRequester.requestFocus()
+                        }
                     }
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(48.dp),

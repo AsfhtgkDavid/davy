@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @Serializable
 object HomeScreenDestination
@@ -56,33 +57,44 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     fun refreshHistoryItem(animeId: Int) {
-        val item = history.value.find { it.animeId == animeId }
+        val item = history.value.find { it.animeId == animeId } ?: return
         val now = System.currentTimeMillis()
-        if (item != null && now - item.updatedAt < 600_000 && ((item.nextEpisodeAtSec != null && item.nextEpisodeAtSec!! <= now / 1000) || item.airedEpisodes < item.availableEpisodes)) {
-            viewModelScope.launch {
-                var updatedItem: WatchHistoryItem?
-                if (item.nextEpisodeAtSec != null && item.nextEpisodeAtSec!! <= now) {
+        val nowSec = now / 1000
+        val nextEpisodePassed = item.nextEpisodeAtSec != null && item.nextEpisodeAtSec!! <= nowSec
+        val waitingForUpload = item.availableEpisodes < item.airedEpisodes
+
+        if (now - item.updatedAt < 600_000L || (!nextEpisodePassed && !waitingForUpload)) return
+
+        viewModelScope.launch {
+            try {
+                val updatedItem = if (nextEpisodePassed) {
                     val anime = getAnimeDetailsUseCase(animeId, needVideos = true)
-                    updatedItem = item.copy(
+                    item.copy(
                         status = anime.status,
                         totalEpisodes = anime.totalEpisodes,
                         airedEpisodes = anime.airedEpisodes,
                         nextEpisodeAtSec = anime.nextEpisodeDate,
                         availableEpisodes = anime.translations.asSequence()
                             .flatMap { it.availablePlayers }.flatMap { it.episodes }
-                            .mapNotNull { it.title.toIntOrNull() }.maxOrNull() ?: 0,
+                            .mapNotNull { it.title.toIntOrNull() }.maxOrNull()
+                            ?: item.availableEpisodes,
                         updatedAt = now
                     )
                 } else {
                     val translations = getAnimeVideosUseCase(animeId)
-                    updatedItem = item.copy(
+                    item.copy(
                         availableEpisodes = translations.asSequence()
                             .flatMap { it.availablePlayers }.flatMap { it.episodes }
-                            .mapNotNull { it.title.toIntOrNull() }.maxOrNull() ?: 0,
+                            .mapNotNull { it.title.toIntOrNull() }.maxOrNull()
+                            ?: item.availableEpisodes,
                         updatedAt = now
                     )
                 }
                 saveAnimeHistoryUseCase(updatedItem)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("HomeScreenViewModel", "Failed to refresh history item $animeId", e)
             }
         }
     }

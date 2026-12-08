@@ -47,6 +47,60 @@ fun TvHomeScreen(
             )
         }
 
+        if (history.isNotEmpty()) {
+            item(key = "HistoryRow", contentType = "HistoryRow") {
+                TvRow(
+                    items = history,
+                    key = { it.animeId },
+                    title = stringResource(R.string.history_continue_watching),
+                    contentType = "HistoryItem"
+                ) { index, item, itemModifier ->
+                    LaunchedEffect(Unit) {
+                        homeScreenViewModel.refreshHistoryItem(item.animeId)
+                    }
+                    val epText = buildString {
+                        append(item.episodeNumber)
+                        if (item.availableEpisodes != 0 && item.availableEpisodes != item.totalEpisodes) {
+                            append(" [${item.availableEpisodes}]")
+                        }
+                        if (item.totalEpisodes != 0 && item.totalEpisodes > 0) {
+                            append(" / ${item.totalEpisodes}")
+                        } else {
+                            append(" / ?")
+                        }
+                    }
+                    TvAnimeItem(
+                        anime = item.toAnime(),
+                        modifier = itemModifier,
+                        index = index,
+                        onAnimeSelected = onAnimeSelected
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(start = 8.dp, bottom = 10.dp),
+                            colors = SurfaceDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.surface.copy(
+                                    alpha = 0.7f
+                                ),
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            shape = RoundedCornerShape(6.dp)
+                        ) {
+                            Text(
+                                text = epText,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(
+                                    horizontal = 8.dp,
+                                    vertical = 4.dp
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         when (val currentState = state) {
             is HomeScreenUiState.Loading -> {
                 item(contentType = "LoadingState") {
@@ -69,60 +123,6 @@ fun TvHomeScreen(
                         title = currentState.feed.getDisplaySeasonTitle(),
                         onAnimeSelected = onAnimeSelected
                     )
-                }
-
-                if (history.isNotEmpty()) {
-                    item(key = "HistoryRow", contentType = "HistoryRow") {
-                        TvRow(
-                            items = history,
-                            key = { it.animeId },
-                            title = stringResource(R.string.history_continue_watching),
-                            contentType = "HistoryItem"
-                        ) { index, item, itemModifier ->
-                            LaunchedEffect(Unit) {
-                                homeScreenViewModel.refreshHistoryItem(item.animeId)
-                            }
-                            val epText = buildString {
-                                append(item.episodeNumber)
-                                if (item.availableEpisodes != 0 && item.availableEpisodes != item.totalEpisodes) {
-                                    append(" [${item.availableEpisodes}]")
-                                }
-                                if (item.totalEpisodes != 0 && item.totalEpisodes > 0) {
-                                    append(" / ${item.totalEpisodes}")
-                                } else {
-                                    append(" / ?")
-                                }
-                            }
-                            TvAnimeItem(
-                                anime = item.toAnime(),
-                                modifier = itemModifier,
-                                index = index,
-                                onAnimeSelected = onAnimeSelected
-                            ) {
-                                Surface(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomStart)
-                                        .padding(start = 8.dp, bottom = 10.dp),
-                                    colors = SurfaceDefaults.colors(
-                                        containerColor = MaterialTheme.colorScheme.surface.copy(
-                                            alpha = 0.7f
-                                        ),
-                                        contentColor = MaterialTheme.colorScheme.onSurface
-                                    ),
-                                    shape = RoundedCornerShape(6.dp)
-                                ) {
-                                    Text(
-                                        text = epText,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        modifier = Modifier.padding(
-                                            horizontal = 8.dp,
-                                            vertical = 4.dp
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                    }
                 }
             }
 

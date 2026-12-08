@@ -45,7 +45,7 @@ fun MobileEpisodeSelector(
 ) {
     if (translations.isEmpty()) return
 
-    var selectedTranslation by remember(translations) {
+    var selectedTranslation by remember(translations, history?.translationTitle) {
         mutableStateOf(translations.run {
             if (history != null) {
                 firstOrNull { it.title == history.translationTitle }
