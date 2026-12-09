@@ -10,6 +10,7 @@ import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.GetAnimeVideosUseCase
 import dev.daika.davy.core.domain.usecase.GetFeedUseCase
 import dev.daika.davy.core.domain.usecase.ObserveHistoryUseCase
+import dev.daika.davy.core.domain.usecase.RefreshWatchHistoryItemUseCase
 import dev.daika.davy.core.domain.usecase.SaveWatchProgressUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,9 +27,7 @@ object HomeScreenDestination
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
     private val getFeedUseCase: GetFeedUseCase,
-    private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
-    private val getAnimeVideosUseCase: GetAnimeVideosUseCase,
-    private val saveAnimeHistoryUseCase: SaveWatchProgressUseCase,
+    private val refreshWatchHistoryItemUseCase: RefreshWatchHistoryItemUseCase,
     observeHistoryUseCase: ObserveHistoryUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<HomeScreenUiState>(HomeScreenUiState.Loading)
@@ -57,43 +56,9 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     fun refreshHistoryItem(item: WatchHistoryItem) {
-        val now = System.currentTimeMillis()
-        val nowSec = now / 1000
-        val nextEpisodePassed = item.nextEpisodeAtSec != null && item.nextEpisodeAtSec!! <= nowSec
-        val waitingForUpload = item.availableEpisodes < item.airedEpisodes
-
-        if (now - item.updatedAt < 600_000L || (!nextEpisodePassed && !waitingForUpload)) return
-
         viewModelScope.launch {
-            try {
-                val updatedItem = if (nextEpisodePassed) {
-                    val anime = getAnimeDetailsUseCase(item.animeId, needVideos = true)
-                    item.copy(
-                        status = anime.status,
-                        totalEpisodes = anime.totalEpisodes,
-                        airedEpisodes = anime.airedEpisodes,
-                        nextEpisodeAtSec = anime.nextEpisodeDate,
-                        availableEpisodes = anime.translations.asSequence()
-                            .flatMap { it.availablePlayers }.flatMap { it.episodes }
-                            .mapNotNull { it.title.toIntOrNull() }.maxOrNull()
-                            ?: item.availableEpisodes,
-                        updatedAt = now
-                    )
-                } else {
-                    val translations = getAnimeVideosUseCase(item.animeId)
-                    item.copy(
-                        availableEpisodes = translations.asSequence()
-                            .flatMap { it.availablePlayers }.flatMap { it.episodes }
-                            .mapNotNull { it.title.toIntOrNull() }.maxOrNull()
-                            ?: item.availableEpisodes,
-                        updatedAt = now
-                    )
-                }
-                saveAnimeHistoryUseCase(updatedItem)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w("HomeScreenViewModel", "Failed to refresh history item $item", e)
+            refreshWatchHistoryItemUseCase(item).onFailure {
+                Log.e("HomeScreenViewModel", "Error refreshing history item: ${it.message}", it)
             }
         }
     }

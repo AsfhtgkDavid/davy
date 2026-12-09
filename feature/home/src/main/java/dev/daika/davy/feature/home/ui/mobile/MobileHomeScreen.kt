@@ -25,6 +25,7 @@ fun MobileHomeScreen(
     onAnimeSelected: (Anime) -> Unit,
     onSearchClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit,
+    onHistoryOpened: () -> Unit,
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val state by homeScreenViewModel.uiState.collectAsState()
@@ -37,7 +38,12 @@ fun MobileHomeScreen(
                 onSwitchModeClicked = onSwitchModeClicked
             )
 
-            MobileHistoryRow(history, onAnimeSelected, {}, homeScreenViewModel::refreshHistoryItem)
+            MobileHistoryRow(
+                history,
+                onAnimeSelected,
+                onHistoryOpened,
+                homeScreenViewModel::refreshHistoryItem
+            )
 
             Box(
                 modifier = Modifier

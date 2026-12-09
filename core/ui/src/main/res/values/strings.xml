@@ -39,6 +39,7 @@
     <string name="cd_collapse_filters">Collapse filters</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_anime_poster">%1$s poster</string>
+    <string name="cd_remove_history_item">Remove history item</string>
 
     <!-- Errors -->
     <string name="error_something_went_wrong">Something went wrong</string>
@@ -118,6 +119,10 @@
     <string name="filter_selected_count">Selected: %1$d</string>
     <string name="filter_selection_hint_more">%1$s (+%2$d)</string>
     <string name="filter_year_any">Any</string>
+
+    <!-- History -->
+    <string name="history_episode_watched">Episode %1$s watching</string>
+    <string name="history_episodes_available">%1$s episodes available</string>
 
     <!-- Filter Option Values -->
     <!-- Statuses -->

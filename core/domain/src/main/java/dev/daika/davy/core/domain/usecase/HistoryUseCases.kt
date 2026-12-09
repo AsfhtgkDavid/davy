@@ -1,5 +1,6 @@
 package dev.daika.davy.core.domain.usecase
 
+import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.SyncState
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.repository.HistoryRepository
@@ -9,6 +10,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Qualifier
+import kotlin.collections.asSequence
+import kotlin.coroutines.cancellation.CancellationException
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -78,5 +81,64 @@ class SaveWatchProgressUseCase @Inject constructor(
                 }
             }
         }
+    }
+}
+
+class RefreshWatchHistoryItemUseCase @Inject constructor(
+    private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
+    private val getAnimeVideosUseCase: GetAnimeVideosUseCase,
+    private val repository: HistoryRepository
+) {
+    suspend operator fun invoke(
+        item: WatchHistoryItem,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Result<WatchHistoryItem> {
+        val nowSec = nowMillis / 1000
+        val nextEpisodePassed = item.nextEpisodeAtSec != null && item.nextEpisodeAtSec <= nowSec
+        val waitingForUpload = item.availableEpisodes < item.airedEpisodes
+
+        if (nowMillis - item.updatedAt < REFRESH_COOLDOWN_MS || (!nextEpisodePassed && !waitingForUpload)) {
+            return Result.success(item)
+        }
+
+        return try {
+            val updatedItem = if (nextEpisodePassed) {
+                val anime = getAnimeDetailsUseCase(item.animeId, needVideos = true)
+                val latest = repository.getByAnimeId(item.animeId) ?: item
+                latest.copy(
+                    status = anime.status,
+                    totalEpisodes = anime.totalEpisodes,
+                    airedEpisodes = anime.airedEpisodes,
+                    nextEpisodeAtSec = anime.nextEpisodeDate,
+                    availableEpisodes = anime.translations.maxAvailableEpisode()
+                        ?: latest.availableEpisodes,
+                    updatedAt = nowMillis
+                )
+            } else {
+                val translations = getAnimeVideosUseCase(item.animeId)
+                val latest = repository.getByAnimeId(item.animeId) ?: item
+                latest.copy(
+                    availableEpisodes = translations.maxAvailableEpisode()
+                        ?: latest.availableEpisodes,
+                    updatedAt = nowMillis
+                )
+            }
+            repository.upsert(updatedItem)
+            Result.success(updatedItem)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private fun List<AnimeTranslation>.maxAvailableEpisode(): Int? = asSequence()
+        .flatMap { it.availablePlayers }
+        .flatMap { it.episodes }
+        .mapNotNull { it.title.toIntOrNull() }
+        .maxOrNull()
+
+    private companion object {
+        const val REFRESH_COOLDOWN_MS = 600_000L
     }
 }

@@ -57,6 +57,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:mode-selection"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:history"))
     implementation(project(":feature:details"))
     implementation(project(":feature:player"))
     implementation(project(":feature:search"))

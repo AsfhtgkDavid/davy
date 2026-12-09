@@ -13,6 +13,8 @@ import dev.daika.davy.core.ui.theme.DavyTvTheme
 import dev.daika.davy.feature.details.AnimeDetailsScreenDestination
 import dev.daika.davy.feature.details.ui.mobile.MobileAnimeDetailsScreen
 import dev.daika.davy.feature.details.ui.tv.TvAnimeDetailsScreen
+import dev.daika.davy.feature.history.HistoryScreenDestination
+import dev.daika.davy.feature.history.ui.mobile.MobileHistoryScreen
 import dev.daika.davy.feature.home.HomeScreenDestination
 import dev.daika.davy.feature.home.ui.mobile.MobileHomeScreen
 import dev.daika.davy.feature.home.ui.tv.TvHomeScreen
@@ -127,7 +129,10 @@ private fun MobileNavGraph(
                 onSearchClicked = {
                     navController.navigate(SearchScreenDestination)
                 },
-                onSwitchModeClicked = onSwitchMode
+                onSwitchModeClicked = onSwitchMode,
+                onHistoryOpened = {
+                    navController.navigate(HistoryScreenDestination)
+                }
             )
         }
         composable<AnimeDetailsScreenDestination> {
@@ -148,6 +153,14 @@ private fun MobileNavGraph(
         }
         composable<SearchScreenDestination> {
             MobileSearchScreen(
+                onBackPressed = { navController.popBackStack() },
+                onAnimeSelected = { anime ->
+                    navController.navigate(AnimeDetailsScreenDestination(anime.id))
+                }
+            )
+        }
+        composable<HistoryScreenDestination> {
+            MobileHistoryScreen(
                 onBackPressed = { navController.popBackStack() },
                 onAnimeSelected = { anime ->
                     navController.navigate(AnimeDetailsScreenDestination(anime.id))
