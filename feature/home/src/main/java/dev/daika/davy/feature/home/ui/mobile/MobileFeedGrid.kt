@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.Feed
-import dev.daika.davy.core.ui.component.MobileAnimeCard
+import dev.daika.davy.core.ui.component.MobileRatingAnimeCard
 import dev.daika.davy.core.ui.util.getDisplaySeasonTitle
 
 @Composable
@@ -42,7 +42,7 @@ fun MobileFeedGrid(
         }
 
         items(feed.items, key = { it.id }) { anime ->
-            MobileAnimeCard(
+            MobileRatingAnimeCard(
                 anime = anime,
                 onClick = { onAnimeSelected(anime) }
             )

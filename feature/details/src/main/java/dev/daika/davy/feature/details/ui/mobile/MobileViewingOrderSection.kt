@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.ui.R
-import dev.daika.davy.core.ui.component.MobileAnimeCard
+import dev.daika.davy.core.ui.component.MobileRatingAnimeCard
 
 @Composable
 fun MobileViewingOrderSection(
@@ -38,7 +38,7 @@ fun MobileViewingOrderSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(viewingOrder, key = { it.id }) { relatedAnime ->
-                MobileAnimeCard(
+                MobileRatingAnimeCard(
                     anime = relatedAnime,
                     onClick = { onAnimeSelected(relatedAnime) },
                     modifier = Modifier.width(130.dp)

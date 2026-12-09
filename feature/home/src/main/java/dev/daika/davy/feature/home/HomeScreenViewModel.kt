@@ -56,8 +56,7 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-    fun refreshHistoryItem(animeId: Int) {
-        val item = history.value.find { it.animeId == animeId } ?: return
+    fun refreshHistoryItem(item: WatchHistoryItem) {
         val now = System.currentTimeMillis()
         val nowSec = now / 1000
         val nextEpisodePassed = item.nextEpisodeAtSec != null && item.nextEpisodeAtSec!! <= nowSec
@@ -68,7 +67,7 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val updatedItem = if (nextEpisodePassed) {
-                    val anime = getAnimeDetailsUseCase(animeId, needVideos = true)
+                    val anime = getAnimeDetailsUseCase(item.animeId, needVideos = true)
                     item.copy(
                         status = anime.status,
                         totalEpisodes = anime.totalEpisodes,
@@ -81,7 +80,7 @@ class HomeScreenViewModel @Inject constructor(
                         updatedAt = now
                     )
                 } else {
-                    val translations = getAnimeVideosUseCase(animeId)
+                    val translations = getAnimeVideosUseCase(item.animeId)
                     item.copy(
                         availableEpisodes = translations.asSequence()
                             .flatMap { it.availablePlayers }.flatMap { it.episodes }
@@ -94,7 +93,7 @@ class HomeScreenViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w("HomeScreenViewModel", "Failed to refresh history item $animeId", e)
+                Log.w("HomeScreenViewModel", "Failed to refresh history item $item", e)
             }
         }
     }

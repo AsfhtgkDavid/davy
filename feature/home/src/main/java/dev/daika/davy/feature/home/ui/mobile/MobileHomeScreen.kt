@@ -28,6 +28,7 @@ fun MobileHomeScreen(
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val state by homeScreenViewModel.uiState.collectAsState()
+    val history by homeScreenViewModel.history.collectAsState()
 
     Scaffold { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
@@ -35,6 +36,8 @@ fun MobileHomeScreen(
                 onSearchClicked = onSearchClicked,
                 onSwitchModeClicked = onSwitchModeClicked
             )
+
+            MobileHistoryRow(history, onAnimeSelected, {}, homeScreenViewModel::refreshHistoryItem)
 
             Box(
                 modifier = Modifier

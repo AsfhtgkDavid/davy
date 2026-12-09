@@ -14,6 +14,7 @@
     <string name="action_read_more">Read more…</string>
     <string name="action_show_less">Show less</string>
     <string name="action_continue_episode">Continue · Ep %1$s</string>
+    <string name="action_open_history">Open history</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_back">Back</string>

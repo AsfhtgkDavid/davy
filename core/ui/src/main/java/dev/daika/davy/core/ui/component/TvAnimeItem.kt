@@ -1,10 +1,10 @@
 package dev.daika.davy.core.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
@@ -25,7 +24,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Border
+import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.ShapeDefaults
+import androidx.tv.material3.StandardCardContainer
+import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.ui.util.ifElse
@@ -40,13 +44,7 @@ fun TvAnimeItem(
     overlay: @Composable BoxScope.() -> Unit = {}
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    TvAnimeCard(
-        title = {
-            AnimeItemTitle(
-                anime = anime,
-                isFocused = isFocused,
-            )
-        },
+    StandardCardContainer(
         modifier = Modifier
             .width(150.dp)
             .onFocusChanged { focusState ->
@@ -64,13 +62,38 @@ fun TvAnimeItem(
                     .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(4.dp))
             )
             .then(modifier),
-        onClick = { onAnimeSelected(anime) }
-    ) {
-        AnimeItemImage(
-            anime = anime,
-            overlay = overlay
-        )
-    }
+        title = {
+            AnimeItemTitle(
+                anime = anime,
+                isFocused = isFocused,
+            )
+        },
+        imageCard = {
+            Surface(
+                onClick = { onAnimeSelected(anime) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(2f / 3f),
+                shape = ClickableSurfaceDefaults.shape(ShapeDefaults.ExtraSmall),
+                border = ClickableSurfaceDefaults.border(
+                    focusedBorder = Border(
+                        border = BorderStroke(
+                            width = 3.dp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        shape = ShapeDefaults.ExtraSmall
+                    )
+                ),
+                scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+                content = {
+                    AnimePosterBox(
+                        anime = anime,
+                        overlay = overlay
+                    )
+                }
+            )
+        },
+    )
 }
 
 @Composable
@@ -91,17 +114,3 @@ private fun AnimeItemTitle(anime: Anime, isFocused: Boolean) {
     )
 }
 
-@Composable
-private fun AnimeItemImage(
-    anime: Anime,
-    modifier: Modifier = Modifier,
-    overlay: @Composable BoxScope.() -> Unit = {}
-) {
-    Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize()) {
-        PosterImage(
-            anime = anime,
-            modifier = Modifier.fillMaxSize()
-        )
-        overlay()
-    }
-}
