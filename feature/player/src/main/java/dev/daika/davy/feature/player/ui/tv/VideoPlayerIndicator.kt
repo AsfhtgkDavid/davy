@@ -86,12 +86,12 @@ fun RowScope.VideoPlayerControllerIndicator(
                         onSeek(seekProgress)
                         if (!isPlaying)
                             onPlayPause()
+                        isSelected = false
                     } else {
                         seekProgress = currentProgress
                         if (isPlaying)
                             onPlayPause()
                     }
-                    isSelected = !isSelected
                     onUserInteraction()
                 },
                 onLeft = {
