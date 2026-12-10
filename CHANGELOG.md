@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] - 2026-12-10
+
+### Added
+
+- Local watch history (roadmap milestone) with automatic persistence of selected dub/translation,
+  video player, and exact episode playback position
+  ([#22](https://github.com/AsfhtgkDavid/davy/issues/22)).
+- Episode progress tracking with automatic updates for newly available episodes.
+- History item removal, including a press-and-hold context menu on Android TV.
+
+### Fixed
+
+- Double-press input handling in the Android TV video player.
+- Playback timecode display on Android TV.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added

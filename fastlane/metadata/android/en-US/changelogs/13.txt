@@ -1,0 +1,8 @@
+Added:
+- Local watch history (roadmap milestone) with automatic saving of selected dub/translation, video player, and exact playback position
+- Episode progress tracking with automatic updates for newly available episodes
+- History item removal, including a press-and-hold context menu on Android TV
+
+Fixed:
+- Double-press input handling in the Android TV video player
+- Playback timecode display on Android TV
