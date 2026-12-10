@@ -228,4 +228,32 @@ class HistoryUseCasesTest {
         assertNull(animeRepository.lastNeedVideos)
         assertEquals(1, animeRepository.lastRequestedAnimeId)
     }
+
+    @Test
+    fun `RefreshWatchHistoryItemUseCase does not recreate item if removed before upsert`() =
+        runTest {
+            val item = sampleItem(
+                availableEpisodes = 5,
+                airedEpisodes = 6,
+                nextEpisodeAtSec = 9_999_999L,
+                updatedAt = 0L
+            )
+            animeRepository.videosToReturn = listOf(
+                AnimeTranslation(
+                    "Dub",
+                    listOf(AnimePlayer("Kodik", listOf(AnimeEpisode(1, "6", "//u"))))
+                )
+            )
+
+            val useCase = RefreshWatchHistoryItemUseCase(
+                GetAnimeDetailsUseCase(animeRepository, PlayerSupportChecker { true }),
+                GetAnimeVideosUseCase(animeRepository),
+                historyRepository
+            )
+
+            val result = useCase(item, nowMillis = 5_000_000L)
+
+            assertTrue(result.isSuccess)
+            assertNull(historyRepository.getByAnimeId(item.animeId))
+        }
 }

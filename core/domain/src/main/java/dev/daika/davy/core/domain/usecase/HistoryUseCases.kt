@@ -109,7 +109,7 @@ class RefreshWatchHistoryItemUseCase @Inject constructor(
         return try {
             val updatedItem = if (nextEpisodePassed) {
                 val anime = getAnimeDetailsUseCase(item.animeId, needVideos = true)
-                val latest = repository.getByAnimeId(item.animeId) ?: item
+                val latest = repository.getByAnimeId(item.animeId) ?: return Result.success(item)
                 latest.copy(
                     status = anime.status,
                     totalEpisodes = anime.totalEpisodes,
@@ -121,7 +121,7 @@ class RefreshWatchHistoryItemUseCase @Inject constructor(
                 )
             } else {
                 val translations = getAnimeVideosUseCase(item.animeId)
-                val latest = repository.getByAnimeId(item.animeId) ?: item
+                val latest = repository.getByAnimeId(item.animeId) ?: return Result.success(item)
                 latest.copy(
                     availableEpisodes = translations.maxAvailableEpisode()
                         ?: latest.availableEpisodes,
