@@ -16,13 +16,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.Feed
-import dev.daika.davy.core.ui.component.MobileAnimeCard
+import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.ui.component.MobileRatingAnimeCard
 import dev.daika.davy.core.ui.util.getDisplaySeasonTitle
 
 @Composable
 fun MobileFeedGrid(
     feed: Feed,
+    history: List<WatchHistoryItem>,
     onAnimeSelected: (Anime) -> Unit,
+    onOpenHistory: () -> Unit,
+    onHistoryItemUpdate: (WatchHistoryItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyVerticalGrid(
@@ -32,7 +36,16 @@ fun MobileFeedGrid(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier.fillMaxSize()
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item(contentType = "HistoryRow", span = { GridItemSpan(maxLineSpan) }) {
+            MobileHistoryRow(
+                history = history,
+                onAnimeSelected = onAnimeSelected,
+                onOpenHistory = onOpenHistory,
+                onHistoryItemUpdate = onHistoryItemUpdate
+            )
+        }
+
+        item(contentType = "SeasonTitle", span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 text = feed.getDisplaySeasonTitle(),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
@@ -41,8 +54,8 @@ fun MobileFeedGrid(
             )
         }
 
-        items(feed.items, key = { it.id }) { anime ->
-            MobileAnimeCard(
+        items(feed.items, key = { it.id }, contentType = {"SeasonAnime"}) { anime ->
+            MobileRatingAnimeCard(
                 anime = anime,
                 onClick = { onAnimeSelected(anime) }
             )

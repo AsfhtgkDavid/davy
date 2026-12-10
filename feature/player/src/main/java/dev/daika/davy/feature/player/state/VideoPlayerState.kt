@@ -38,7 +38,6 @@ import dev.daika.davy.feature.player.Resolution
 import dev.daika.davy.feature.player.SkipSegment
 import dev.daika.davy.feature.player.Subtitle
 import kotlinx.coroutines.delay
-import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 
 @Stable
@@ -52,6 +51,7 @@ class VideoPlayerState(
     val onSeeked: (Long) -> Unit,
     val onDurationUpdated: (Long, Long) -> Unit,
     val onTrackChanged: (currentTime: Long, resolution: String, subtitleId: Int) -> Unit,
+    val onProgressUpdated: (positionMs: Long, durationMs: Long, force: Boolean) -> Unit,
     val playNextEpisode: () -> Unit,
     val playPreviousEpisode: () -> Unit
 ) {
@@ -102,6 +102,9 @@ class VideoPlayerState(
         exoPlayer.seekTo(target)
         currentPosition = target
         onSeeked(target / 1000)
+        if (hasStartedPlayback && videoDuration > 1L) {
+            onProgressUpdated(target, videoDuration, true)
+        }
     }
 
     fun selectSource(resolution: Resolution) {
@@ -135,7 +138,8 @@ class VideoPlayerState(
     fun onEpisodeDataUpdated(
         newResolutions: List<Resolution>,
         newSubtitles: List<Subtitle>,
-        newSkipSegments: List<SkipSegment>
+        newSkipSegments: List<SkipSegment>,
+        initialPositionMs: Long
     ) {
         availableResolutions = newResolutions
         availableSubtitles = newSubtitles
@@ -148,7 +152,12 @@ class VideoPlayerState(
         preservePositionOnNextSourceChange = false
         selectedSource = targetResolution
         lastReportedDurationSec = -1L
-        loadMediaItem(targetResolution, newSubtitles, preservePosition = false)
+        loadMediaItem(
+            resolution = targetResolution,
+            subtitles = newSubtitles,
+            preservePosition = false,
+            initialPositionMs = initialPositionMs
+        )
     }
 
     fun reportDurationIfValid(durationMs: Long, positionMs: Long) {
@@ -160,11 +169,20 @@ class VideoPlayerState(
         }
     }
 
+    fun reportProgress(force: Boolean) {
+        if (!hasStartedPlayback) return
+        val duration = exoPlayer.contentDuration
+        if (duration == C.TIME_UNSET || duration <= 0L) return
+        val position = exoPlayer.currentPosition.coerceIn(0L, duration)
+        onProgressUpdated(position, duration, force)
+    }
+
     @OptIn(UnstableApi::class)
     fun loadMediaItem(
         resolution: Resolution,
         subtitles: List<Subtitle>,
-        preservePosition: Boolean
+        preservePosition: Boolean,
+        initialPositionMs: Long = 0L
     ) {
         subtitleText = ""
         val subtitleConfigs = subtitles.map { subtitle ->
@@ -180,17 +198,25 @@ class VideoPlayerState(
             .setSubtitleConfigurations(subtitleConfigs)
             .build()
 
-        setItem(mediaItem, preservePosition)
+        setItem(mediaItem, preservePosition, initialPositionMs)
     }
 
     @OptIn(UnstableApi::class)
-    fun setItem(mediaItem: MediaItem, preservePosition: Boolean) {
+    fun setItem(
+        mediaItem: MediaItem,
+        preservePosition: Boolean,
+        initialPositionMs: Long = 0L
+    ) {
         val hasMedia = exoPlayer.mediaItemCount > 0
-        val savedPosition = if (preservePosition && hasMedia) exoPlayer.currentPosition else 0L
+        val savedPosition = if (preservePosition && hasMedia) {
+            exoPlayer.currentPosition
+        } else {
+            initialPositionMs.coerceAtLeast(0L)
+        }
         val pwr = if (hasMedia) exoPlayer.playWhenReady else playWhenReadyState
 
         if (!preservePosition) {
-            currentPosition = 0L
+            currentPosition = savedPosition
             videoDuration = 1L
             hasStartedPlayback = false
             subtitleText = ""
@@ -217,11 +243,13 @@ fun rememberVideoPlayerState(
     availableSubtitles: List<Subtitle>,
     availableSkipSegments: List<SkipSegment>,
     episode: String,
+    initialPositionMs: Long,
     onResumed: (Long) -> Unit,
     onPaused: (Long) -> Unit,
     onSeeked: (Long) -> Unit,
     onDurationUpdated: (Long, Long) -> Unit,
     onTrackChanged: (Long, String, Int) -> Unit,
+    onProgressUpdated: (positionMs: Long, durationMs: Long, force: Boolean) -> Unit,
     playNextEpisode: () -> Unit,
     playPreviousEpisode: () -> Unit
 ): VideoPlayerState {
@@ -255,18 +283,29 @@ fun rememberVideoPlayerState(
             onSeeked = onSeeked,
             onDurationUpdated = onDurationUpdated,
             onTrackChanged = onTrackChanged,
+            onProgressUpdated = onProgressUpdated,
             playNextEpisode = playNextEpisode,
             playPreviousEpisode = playPreviousEpisode
         )
     }
 
     LaunchedEffect(availableResolutions, availableSubtitles, availableSkipSegments, episode) {
-        state.onEpisodeDataUpdated(availableResolutions, availableSubtitles, availableSkipSegments)
+        state.onEpisodeDataUpdated(
+            newResolutions = availableResolutions,
+            newSubtitles = availableSubtitles,
+            newSkipSegments = availableSkipSegments,
+            initialPositionMs = initialPositionMs
+        )
     }
 
     LaunchedEffect(state.selectedSource) {
-        if (state.consumePreservePosition())
-            state.loadMediaItem(state.selectedSource, state.availableSubtitles, true)
+        if (state.consumePreservePosition()) {
+            state.loadMediaItem(
+                state.selectedSource,
+                state.availableSubtitles,
+                preservePosition = true
+            )
+        }
     }
 
     LaunchedEffect(state.selectedSubtitles, state.currentTracks) {
@@ -299,6 +338,10 @@ fun rememberVideoPlayerState(
                     state.hasStartedPlayback = true
                     state.reportDurationIfValid(rawDuration, exoPlayer.currentPosition)
                 } else if (playbackState == Player.STATE_ENDED) {
+                    val duration = exoPlayer.contentDuration
+                    if (duration != C.TIME_UNSET && duration > 0L) {
+                        state.onProgressUpdated(duration, duration, true)
+                    }
                     state.playNextEpisode()
                 }
             }
@@ -310,6 +353,7 @@ fun rememberVideoPlayerState(
                         state.onResumed(exoPlayer.currentPosition / 1000)
                     } else {
                         state.onPaused(exoPlayer.currentPosition / 1000)
+                        state.reportProgress(force = true)
                     }
                 }
             }
@@ -343,6 +387,7 @@ fun rememberVideoPlayerState(
         }
 
         onDispose {
+            state.reportProgress(force = true)
             exoPlayer.removeListener(listener)
             exoPlayer.release()
         }
@@ -352,6 +397,7 @@ fun rememberVideoPlayerState(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
+                    state.reportProgress(force = true)
                     exoPlayer.pause()
                 }
 
@@ -374,6 +420,9 @@ fun rememberVideoPlayerState(
         while (true) {
             if (!state.isDraggingSlider) {
                 state.currentPosition = exoPlayer.currentPosition
+                if (state.isPlaying) {
+                    state.reportProgress(force = false)
+                }
             }
             delay(1.seconds)
         }

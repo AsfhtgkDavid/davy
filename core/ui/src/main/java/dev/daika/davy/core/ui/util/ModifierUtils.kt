@@ -1,6 +1,11 @@
 package dev.daika.davy.core.ui.util
 
 import android.view.KeyEvent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 
@@ -58,3 +63,39 @@ fun Modifier.ifElse(
     ifTrueModifier: Modifier,
     ifFalseModifier: Modifier = Modifier
 ): Modifier = ifElse({ condition }, ifTrueModifier, ifFalseModifier)
+
+@Composable
+fun Modifier.ignoreUnpairedSelectKeyUp(): Modifier {
+    var hasSeenFreshKeyDown by remember { mutableStateOf(false) }
+
+    return onPreviewKeyEvent { keyEvent ->
+        val native = keyEvent.nativeKeyEvent
+        val isSelectKey = native.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                native.keyCode == KeyEvent.KEYCODE_ENTER ||
+                native.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+
+        if (!isSelectKey) return@onPreviewKeyEvent false
+
+        when (native.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (native.repeatCount == 0) {
+                    hasSeenFreshKeyDown = true
+                    false
+                } else {
+                    !hasSeenFreshKeyDown
+                }
+            }
+
+            KeyEvent.ACTION_UP -> {
+                if (!hasSeenFreshKeyDown) {
+                    true
+                } else {
+                    hasSeenFreshKeyDown = false
+                    false
+                }
+            }
+
+            else -> false
+        }
+    }
+}

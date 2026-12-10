@@ -47,7 +47,15 @@ class DetailAnimeDtoTest {
                     status = AnimeStatusDto(1)
                 )
             ),
-            status = AnimeStatusDto(1)
+            status = AnimeStatusDto(1),
+            remoteIds = RemoteIdsDto(
+                malId = 12345,
+            ),
+            episodes = AnimeEpisodesDto(
+                count = 24,
+                aired = 12,
+                nextDate = 1700000000L
+            )
         )
 
         val entity = dto.toEntity()
@@ -62,6 +70,10 @@ class DetailAnimeDtoTest {
         assertEquals(listOf("Action"), entity.genres)
         assertEquals(listOf("Alias 1", "Alias 2"), entity.otherTitles)
         assertEquals(AnimeStatus.ONGOING, entity.status)
+        assertEquals(12345, entity.malId)
+        assertEquals(24, entity.totalEpisodes)
+        assertEquals(12, entity.airedEpisodes)
+        assertEquals(1700000000L, entity.nextEpisodeDate)
 
         // Verify viewingOrder logic:
         assertEquals(2, entity.viewingOrder.size)

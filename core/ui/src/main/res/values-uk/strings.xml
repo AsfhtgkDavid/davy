@@ -12,6 +12,10 @@
     <string name="action_watch_online">Дивитися онлайн</string>
     <string name="action_read_more">Читати далі…</string>
     <string name="action_show_less">Згорнути</string>
+    <string name="action_continue_episode">Продовжити · Серія %1$s</string>
+    <string name="action_open_history">Відкрити історію</string>
+    <string name="action_open">Відкрити</string>
+    <string name="action_remove_from_history">Видалити з історії</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_back">Назад</string>
@@ -60,6 +64,7 @@
     <string name="season_spring">Весна</string>
     <string name="season_summer">Літо</string>
     <string name="season_autumn">Осінь</string>
+    <string name="history_continue_watching">Продовжити перегляд</string>
 
     <!-- Details -->
     <string name="details_description_title">Опис</string>
@@ -114,6 +119,12 @@
     <string name="filter_selected_count">Вибрано: %1$d</string>
     <string name="filter_selection_hint_more">%1$s (+%2$d)</string>
     <string name="filter_year_any">Будь-який</string>
+
+    <!-- History -->
+    <string name="history_episode_watched">Дивився серію %1$s</string>
+    <string name="history_episodes_available">%1$s серій доступно</string>
+    <string name="history_empty_title">Історія порожня</string>
+    <string name="history_empty_subtitle">Ви ще не дивилися аніме</string>
 
     <!-- Filter Option Values -->
     <!-- Statuses -->

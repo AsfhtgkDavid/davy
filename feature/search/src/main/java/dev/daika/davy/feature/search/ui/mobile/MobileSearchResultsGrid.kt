@@ -25,7 +25,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.ui.R
-import dev.daika.davy.core.ui.component.MobileAnimeCard
+import dev.daika.davy.core.ui.component.MobileRatingAnimeCard
 
 @Composable
 fun MobileSearchResultsGrid(
@@ -43,7 +43,7 @@ fun MobileSearchResultsGrid(
         items(lazyPagingItems.itemCount) { index ->
             val anime = lazyPagingItems[index]
             if (anime != null) {
-                MobileAnimeCard(
+                MobileRatingAnimeCard(
                     anime = anime,
                     onClick = { onAnimeSelected(anime) }
                 )

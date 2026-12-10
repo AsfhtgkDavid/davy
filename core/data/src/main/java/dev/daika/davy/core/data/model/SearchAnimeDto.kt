@@ -17,6 +17,8 @@ data class SearchAnimeDto(
     val genres: List<AnimeGenreDto>,
     @SerialName("anime_status")
     val status: AnimeStatusDto,
+    @SerialName("remote_ids")
+    val remoteIds: RemoteIdsDto? = null
 ) {
     fun toEntity() = Anime(
         id = id,
@@ -27,5 +29,6 @@ data class SearchAnimeDto(
         rating = rating.toEntity(),
         genres = genres.map { it.toEntity() },
         status = status.toEntity(),
+        malId = remoteIds?.malId,
     )
 }

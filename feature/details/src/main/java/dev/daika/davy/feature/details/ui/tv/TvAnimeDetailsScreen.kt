@@ -55,32 +55,19 @@ fun TvAnimeDetailsScreen(
 
         is AnimeDetailsScreenUiState.Success -> {
             val anime = currentState.anime
+            val history = currentState.history
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = { showPlayDialog = true },
-                        enabled = anime.hasPlayableEpisodes(),
-                        scale = ButtonDefaults.scale(focusedScale = 1.05f),
-                        colors = ButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.primary)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = stringResource(R.string.cd_play),
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = stringResource(R.string.action_play))
-                    }
-                }
+                TvHeaderControls(
+                    onPlayClick = { showPlayDialog = true },
+                    onHistoryItemRemove = animeDetailsScreenViewModel::removeHistoryItem,
+                    isPlayable = anime.hasPlayableEpisodes(),
+                    isShowHistory = history != null
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -108,6 +95,7 @@ fun TvAnimeDetailsScreen(
             if (showPlayDialog) {
                 TvPlaySelectionDialog(
                     anime = anime,
+                    history = history,
                     onDismiss = { showPlayDialog = false },
                     onEpisodeSelected = { episodeId ->
                         showPlayDialog = false

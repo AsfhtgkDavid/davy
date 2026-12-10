@@ -10,7 +10,10 @@ import dev.daika.davy.core.domain.model.AnimePlayer
 import dev.daika.davy.core.domain.model.AnimeRating
 import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.AnimeTranslation
+import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
+import dev.daika.davy.core.domain.usecase.GetAnimeHistoryUseCase
+import dev.daika.davy.core.domain.usecase.SaveWatchProgressUseCase
 import dev.daika.davyparsers.MediaStream
 import dev.daika.davyparsers.Parser
 import dev.daika.davyparsers.ParserEvent
@@ -33,6 +36,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
@@ -43,6 +47,8 @@ class PlayerScreenViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase = mockk()
+    private val getAnimeHistoryUseCase: GetAnimeHistoryUseCase = mockk()
+    private val saveWatchProgressUseCase: SaveWatchProgressUseCase = mockk(relaxed = true)
     private val okHttpClient: OkHttpClient = OkHttpClient()
 
     private val testAnime = Anime(
@@ -107,6 +113,11 @@ class PlayerScreenViewModelTest {
         )
     )
 
+    @Before
+    fun setup() {
+        coEvery { getAnimeHistoryUseCase(any()) } returns null
+    }
+
     @After
     fun tearDown() {
         unmockkAll()
@@ -126,6 +137,8 @@ class PlayerScreenViewModelTest {
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = emptyList(),
             okHttpClient = okHttpClient
         )
@@ -143,6 +156,8 @@ class PlayerScreenViewModelTest {
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = emptyList(),
             okHttpClient = okHttpClient
         )
@@ -160,6 +175,8 @@ class PlayerScreenViewModelTest {
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = emptyList(),
             okHttpClient = okHttpClient
         )
@@ -183,6 +200,8 @@ class PlayerScreenViewModelTest {
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = listOf(mockParser),
             okHttpClient = okHttpClient
         )
@@ -222,6 +241,8 @@ class PlayerScreenViewModelTest {
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = savedStateHandle,
                 getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+                saveWatchProgressUseCase = saveWatchProgressUseCase,
                 parsers = listOf(parser1, parser2),
                 okHttpClient = okHttpClient
             )
@@ -257,6 +278,8 @@ class PlayerScreenViewModelTest {
         val viewModel = PlayerScreenViewModel(
             savedStateHandle = savedStateHandle,
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = listOf(parser1, parser2),
             okHttpClient = okHttpClient
         )
@@ -287,6 +310,8 @@ class PlayerScreenViewModelTest {
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
                 getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+                saveWatchProgressUseCase = saveWatchProgressUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = okHttpClient
             )
@@ -362,6 +387,8 @@ class PlayerScreenViewModelTest {
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
                 getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+                saveWatchProgressUseCase = saveWatchProgressUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = okHttpClient
             )
@@ -400,6 +427,8 @@ class PlayerScreenViewModelTest {
         val firstEpViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = listOf(mockParser),
             okHttpClient = okHttpClient
         )
@@ -409,6 +438,8 @@ class PlayerScreenViewModelTest {
         val lastEpViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 30)),
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = listOf(mockParser),
             okHttpClient = okHttpClient
         )
@@ -428,6 +459,8 @@ class PlayerScreenViewModelTest {
         val failedViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = listOf(failingParser),
             okHttpClient = okHttpClient
         )
@@ -442,6 +475,8 @@ class PlayerScreenViewModelTest {
         val activeViewModel = PlayerScreenViewModel(
             savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 20)),
             getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
             parsers = listOf(workingParser),
             okHttpClient = okHttpClient
         )
@@ -573,6 +608,8 @@ class PlayerScreenViewModelTest {
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
                 getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+                saveWatchProgressUseCase = saveWatchProgressUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = clientWithMockNetwork
             )
@@ -658,6 +695,8 @@ class PlayerScreenViewModelTest {
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
                 getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+                saveWatchProgressUseCase = saveWatchProgressUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = clientWithMockNetwork
             )
@@ -707,6 +746,8 @@ class PlayerScreenViewModelTest {
             val viewModel = PlayerScreenViewModel(
                 savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
                 getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+                saveWatchProgressUseCase = saveWatchProgressUseCase,
                 parsers = listOf(mockParser),
                 okHttpClient = okHttpClient
             )
@@ -720,4 +761,101 @@ class PlayerScreenViewModelTest {
                 state.skipSegments
             )
         }
+
+    @Test
+    fun `init sets initialPositionMs from history when episode matches and is not completed`() =
+        runTest {
+            coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
+            coEvery { getAnimeHistoryUseCase(1) } returns WatchHistoryItem(
+                animeId = 1,
+                title = "Test Anime",
+                poster = "poster.jpg",
+                status = AnimeStatus.RELEASED,
+                episodeId = 10,
+                episodeNumber = "1",
+                translationTitle = "Dub",
+                positionMs = 120_000L,
+                durationMs = 1_440_000L,
+                availableEpisodes = 3,
+                totalEpisodes = 12,
+                airedEpisodes = 12,
+                nextEpisodeAtSec = null,
+                updatedAt = 0L,
+                watchedAt = 0L
+            )
+
+            val mockParser = mockk<Parser>(relaxed = true)
+            mockkObject(Parser)
+            every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
+            coEvery { mockParser.parse(any(), any()) } returns dummyPlayerData
+
+            val viewModel = PlayerScreenViewModel(
+                savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
+                getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+                getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+                saveWatchProgressUseCase = saveWatchProgressUseCase,
+                parsers = listOf(mockParser),
+                okHttpClient = okHttpClient
+            )
+
+            val state = viewModel.uiState.value as PlayerScreenUiState.Success
+            assertEquals(120_000L, state.initialPositionMs)
+        }
+
+    @Test
+    fun `init sets initialPositionMs to 0 when history episode is completed`() = runTest {
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
+        coEvery { getAnimeHistoryUseCase(1) } returns WatchHistoryItem(
+            animeId = 1, title = "Test Anime", poster = "poster.jpg", status = AnimeStatus.RELEASED,
+            episodeId = 10, episodeNumber = "1", translationTitle = "Dub",
+            positionMs = 1_400_000L, durationMs = 1_440_000L, availableEpisodes = 3,
+            totalEpisodes = 12, airedEpisodes = 12, nextEpisodeAtSec = null,
+            updatedAt = 0L, watchedAt = 0L
+        )
+
+        val mockParser = mockk<Parser>(relaxed = true)
+        mockkObject(Parser)
+        every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
+        coEvery { mockParser.parse(any(), any()) } returns dummyPlayerData
+
+        val viewModel = PlayerScreenViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
+            parsers = listOf(mockParser),
+            okHttpClient = okHttpClient
+        )
+
+        val state = viewModel.uiState.value as PlayerScreenUiState.Success
+        assertEquals(0L, state.initialPositionMs)
+    }
+
+    @Test
+    fun `onProgressChanged throttles non-forced updates and saves on force`() = runTest {
+        coEvery { getAnimeDetailsUseCase(1, true, false) } returns testAnime
+        val mockParser = mockk<Parser>(relaxed = true)
+        mockkObject(Parser)
+        every { Parser.getParserForUrl("https://player/10", any()) } returns mockParser
+        coEvery { mockParser.parse(any(), any()) } returns dummyPlayerData
+
+        val viewModel = PlayerScreenViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("animeId" to 1, "episodeId" to 10)),
+            getAnimeDetailsUseCase = getAnimeDetailsUseCase,
+            getAnimeHistoryUseCase = getAnimeHistoryUseCase,
+            saveWatchProgressUseCase = saveWatchProgressUseCase,
+            parsers = listOf(mockParser),
+            okHttpClient = okHttpClient
+        )
+
+        viewModel.onProgressChanged(500L, 1_000L, force = true)
+        verify(exactly = 0) { saveWatchProgressUseCase(any()) }
+
+        viewModel.onProgressChanged(10_000L, 1_440_000L, force = false)
+        viewModel.onProgressChanged(15_000L, 1_440_000L, force = false)
+        verify(exactly = 1) { saveWatchProgressUseCase(any()) }
+
+        viewModel.onProgressChanged(20_000L, 1_440_000L, force = true)
+        verify(exactly = 2) { saveWatchProgressUseCase(any()) }
+    }
 }

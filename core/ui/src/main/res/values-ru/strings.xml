@@ -12,6 +12,10 @@
     <string name="action_watch_online">Смотреть онлайн</string>
     <string name="action_read_more">Читать далее…</string>
     <string name="action_show_less">Свернуть</string>
+    <string name="action_continue_episode">Продолжить · Серия %1$s</string>
+    <string name="action_open_history">Открыть историю</string>
+    <string name="action_open">Открыть</string>
+    <string name="action_remove_from_history">Удалить из истории</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_back">Назад</string>
@@ -60,6 +64,7 @@
     <string name="season_spring">Весна</string>
     <string name="season_summer">Лето</string>
     <string name="season_autumn">Осень</string>
+    <string name="history_continue_watching">Продолжить просмотр</string>
 
     <!-- Details -->
     <string name="details_description_title">Описание</string>
@@ -114,6 +119,12 @@
     <string name="filter_selected_count">Выбрано: %1$d</string>
     <string name="filter_selection_hint_more">%1$s (+%2$d)</string>
     <string name="filter_year_any">Любой</string>
+
+    <!-- History -->
+    <string name="history_episode_watched">Смотрел серию %1$s</string>
+    <string name="history_episodes_available">%1$s серий доступно</string>
+    <string name="history_empty_title">История пуста</string>
+    <string name="history_empty_subtitle">Вы ещё не смотрели аниме</string>
 
     <!-- Filter Option Values -->
     <!-- Statuses -->

@@ -39,6 +39,7 @@ class VideoPlayerStateTest {
     private var trackChangedArgs: Triple<Long, String, Int>? = null
     private var nextEpisodeCalled = false
     private var prevEpisodeCalled = false
+    private val progressUpdates = mutableListOf<Triple<Long, Long, Boolean>>()
 
     @Before
     fun setUp() {
@@ -54,6 +55,7 @@ class VideoPlayerStateTest {
         trackChangedArgs = null
         nextEpisodeCalled = false
         prevEpisodeCalled = false
+        progressUpdates.clear()
     }
 
     private fun createState(
@@ -70,6 +72,7 @@ class VideoPlayerStateTest {
         onSeeked = { seekedTo = it },
         onDurationUpdated = { pos, dur -> durationUpdates.add(pos to dur) },
         onTrackChanged = { time, res, subId -> trackChangedArgs = Triple(time, res, subId) },
+        onProgressUpdated = { pos, dur, force -> progressUpdates.add(Triple(pos, dur, force)) },
         playNextEpisode = { nextEpisodeCalled = true },
         playPreviousEpisode = { prevEpisodeCalled = true }
     )
@@ -239,7 +242,8 @@ class VideoPlayerStateTest {
         state.onEpisodeDataUpdated(
             newResolutions = listOf(ep2Res360, ep2Res720, ep2Res1080),
             newSubtitles = listOf(ep2Sub),
-            newSkipSegments = emptyList()
+            newSkipSegments = emptyList(),
+            initialPositionMs = 0L
         )
 
         assertEquals(ep2Res720, state.selectedSource)
@@ -263,7 +267,8 @@ class VideoPlayerStateTest {
         state.onEpisodeDataUpdated(
             newResolutions = listOf(ep2Res480, ep2Res1080),
             newSubtitles = emptyList(),
-            newSkipSegments = emptyList()
+            newSkipSegments = emptyList(),
+            initialPositionMs = 0L
         )
 
         assertEquals(ep2Res1080, state.selectedSource)
@@ -331,9 +336,52 @@ class VideoPlayerStateTest {
         state.onEpisodeDataUpdated(
             newResolutions = listOf(res1080),
             newSubtitles = emptyList(),
-            newSkipSegments = newSegments
+            newSkipSegments = newSegments,
+            initialPositionMs = 0L
         )
 
         assertEquals(newSegments, state.availableSkipSegments)
+    }
+
+    @Test
+    fun `seekTo reports forced progress when playback has started`() {
+        val state = createState().apply {
+            videoDuration = 120_000L
+            hasStartedPlayback = true
+        }
+
+        state.seekTo(30_000L)
+
+        assertEquals(listOf(Triple(30_000L, 120_000L, true)), progressUpdates)
+    }
+
+    @Test
+    fun `reportProgress ignores calls before playback starts or with invalid duration`() {
+        val state = createState()
+        every { exoPlayer.contentDuration } returns 120_000L
+        every { exoPlayer.currentPosition } returns 45_000L
+
+        state.reportProgress(force = true)
+        assertTrue(progressUpdates.isEmpty())
+
+        state.hasStartedPlayback = true
+        every { exoPlayer.contentDuration } returns C.TIME_UNSET
+        state.reportProgress(force = true)
+        assertTrue(progressUpdates.isEmpty())
+
+        every { exoPlayer.contentDuration } returns 120_000L
+        state.reportProgress(force = false)
+        assertEquals(listOf(Triple(45_000L, 120_000L, false)), progressUpdates)
+    }
+
+    @Test
+    fun `setItem seeks to initialPositionMs when preservePosition is false`() {
+        val state = createState()
+        val mediaItem = MediaItem.fromUri(res1080.src)
+
+        state.setItem(mediaItem, preservePosition = false, initialPositionMs = 65_000L)
+
+        assertEquals(65_000L, state.currentPosition)
+        verify { exoPlayer.seekTo(65_000L) }
     }
 }

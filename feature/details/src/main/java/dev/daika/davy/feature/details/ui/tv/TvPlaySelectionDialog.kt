@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -36,20 +39,42 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.TvDropdown
+import dev.daika.davy.core.ui.util.ifElse
 
 @Composable
 fun TvPlaySelectionDialog(
     anime: Anime,
+    history: WatchHistoryItem?,
     onDismiss: () -> Unit,
     onEpisodeSelected: (Int) -> Unit
 ) {
     val context = LocalContext.current
     val isSingleEpisodeTitle = anime.isSingleEpisodeTitle()
 
-    var selectedTranslation by remember(anime.translations) { mutableStateOf(anime.translations.firstOrNull()) }
-    var selectedPlayer by remember(selectedTranslation) { mutableStateOf(selectedTranslation?.availablePlayers?.firstOrNull()) }
+    var selectedTranslation by remember(anime.translations, history?.translationTitle) {
+        mutableStateOf(anime.translations.run {
+            if (history != null) {
+                firstOrNull { it.title == history.translationTitle }
+                    ?: firstOrNull()
+            } else {
+                firstOrNull()
+            }
+        })
+    }
+    var selectedPlayer by remember(selectedTranslation) {
+        mutableStateOf(selectedTranslation?.availablePlayers?.run {
+            if (history != null) {
+                firstOrNull { it.player == anime.translations.getPlayerByEpisodeId(history.episodeId)?.player }
+                    ?: firstOrNull()
+            } else {
+                firstOrNull()
+            }
+        })
+    }
 
     var isTranslationExpanded by remember { mutableStateOf(false) }
     var isPlayerExpanded by remember { mutableStateOf(false) }
@@ -173,6 +198,12 @@ fun TvPlaySelectionDialog(
                     }
                 } else {
                     val episodes = selectedPlayer?.episodes ?: emptyList()
+                    val focusRequester = remember { FocusRequester() }
+                    LaunchedEffect(Unit) {
+                        runCatching {
+                            focusRequester.requestFocus()
+                        }
+                    }
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(48.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -180,13 +211,27 @@ fun TvPlaySelectionDialog(
                         modifier = Modifier.height(300.dp)
                     ) {
                         items(episodes) { episode ->
+                            val (isWatched, isLastWatched) = episode.title.toIntOrNull()
+                                ?.let { epNum ->
+                                    history?.let { hist ->
+                                        hist.episodeNumber.toIntOrNull()?.let { watchedEpNum ->
+                                            Pair(epNum <= watchedEpNum, epNum == watchedEpNum)
+                                        }
+                                    }
+                                } ?: Pair(false, false)
+
                             Button(
                                 onClick = { onEpisodeSelected(episode.videoId) },
-                                modifier = Modifier.aspectRatio(1f),
+                                modifier = Modifier
+                                    .aspectRatio(1f)
+                                    .ifElse(
+                                        condition = isLastWatched,
+                                        ifTrueModifier = Modifier.focusRequester(focusRequester),
+                                    ),
                                 shape = ButtonDefaults.shape(shape = RoundedCornerShape(8.dp)),
                                 contentPadding = PaddingValues(0.dp),
                                 colors = ButtonDefaults.colors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    containerColor = if (isWatched) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                     focusedContainerColor = MaterialTheme.colorScheme.primary,
                                 )
                             ) {
@@ -197,7 +242,7 @@ fun TvPlaySelectionDialog(
                                     Text(
                                         text = episode.title,
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isWatched) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center
                                     )
                                 }

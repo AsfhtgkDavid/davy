@@ -25,9 +25,11 @@ fun MobileHomeScreen(
     onAnimeSelected: (Anime) -> Unit,
     onSearchClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit,
+    onHistoryOpened: () -> Unit,
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val state by homeScreenViewModel.uiState.collectAsState()
+    val history by homeScreenViewModel.history.collectAsState()
 
     Scaffold { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
@@ -49,7 +51,10 @@ fun MobileHomeScreen(
                     is HomeScreenUiState.Success -> {
                         MobileFeedGrid(
                             feed = currentState.feed,
-                            onAnimeSelected = onAnimeSelected
+                            history = history,
+                            onAnimeSelected = onAnimeSelected,
+                            onOpenHistory = onHistoryOpened,
+                            onHistoryItemUpdate = homeScreenViewModel::refreshHistoryItem
                         )
                     }
 

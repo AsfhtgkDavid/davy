@@ -40,7 +40,9 @@ dependencies {
     implementation(libs.davy.parsers)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
+    implementation(libs.androidx.room.runtime)
     ksp(libs.hilt.android.compiler)
+    ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

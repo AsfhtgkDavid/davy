@@ -31,6 +31,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.AnimeGenreChip
 import dev.daika.davy.core.ui.component.ErrorView
@@ -97,6 +99,18 @@ fun MobileAnimeDetailsScreen(
 
                 is AnimeDetailsScreenUiState.Success -> {
                     val anime = currentState.anime
+                    val history = currentState.history
+
+                    val resumeEpisodeId = remember(anime.translations, history?.episodeId) {
+                        history?.episodeId?.takeIf { episodeId ->
+                            anime.translations.getPlayerByEpisodeId(episodeId) != null
+                        }
+                    }
+
+                    val targetEpisodeId = remember(anime.translations, resumeEpisodeId) {
+                        resumeEpisodeId ?: anime.translations
+                            .firstOrNull()?.availablePlayers?.firstOrNull()?.episodes?.firstOrNull()?.videoId
+                    }
 
                     Column(
                         modifier = Modifier
@@ -111,11 +125,8 @@ fun MobileAnimeDetailsScreen(
                         val hasPlayable = anime.hasPlayableEpisodes()
                         Button(
                             onClick = {
-                                // TODO: Sync with history
-                                val firstEpisode = anime.translations
-                                    .firstOrNull()?.availablePlayers?.firstOrNull()?.episodes?.firstOrNull()
-                                if (firstEpisode != null) {
-                                    onEpisodeSelected(anime.id, firstEpisode.videoId)
+                                if (targetEpisodeId != null) {
+                                    onEpisodeSelected(anime.id, targetEpisodeId)
                                 }
                             },
                             enabled = hasPlayable,
@@ -131,7 +142,14 @@ fun MobileAnimeDetailsScreen(
                             Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.action_watch_online),
+                                text = if (resumeEpisodeId != null && history != null) {
+                                    stringResource(
+                                        R.string.action_continue_episode,
+                                        history.episodeNumber
+                                    )
+                                } else {
+                                    stringResource(R.string.action_watch_online)
+                                },
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                             )
                         }
@@ -153,6 +171,7 @@ fun MobileAnimeDetailsScreen(
 
                         MobileEpisodeSelector(
                             translations = anime.translations,
+                            history = history,
                             onEpisodeSelected = { videoId ->
                                 onEpisodeSelected(anime.id, videoId)
                             }
