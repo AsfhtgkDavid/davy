@@ -16,6 +16,9 @@ from browsing the current season to watching episodes without clutter.
   startup.
 - **Seasonal Lineup & Fast Search**: Stay up to date with ongoing titles from the current anime
   season or search the catalog for specific shows.
+- **Local Watch History**: Automatically saves your playback position, preferred voiceover, and
+  watched episodes so you can pick up right where you left off—while keeping track of newly
+  available episodes for ongoing shows.
 - **Detailed Anime Pages**: View synopses, genres, ratings, watch order, and organized
   episode lists in one place.
 - **Flexible Sources & Audio**: Choose between multiple dubbing studios, original audio, subtitles,
@@ -41,6 +44,7 @@ from browsing the current season to watching episodes without clutter.
 ![HomeScreen.png](fastlane/metadata/android/en-US/images/phoneScreenshots/HomeScreen.png)
 ![DetailView.png](fastlane/metadata/android/en-US/images/phoneScreenshots/DetailView.png)
 ![Player.png](fastlane/metadata/android/en-US/images/phoneScreenshots/Player.png)
+![HistoryScreen.png](fastlane/metadata/android/en-US/images/phoneScreenshots/HistoryScreen.png)
 
 ## Roadmap
 
@@ -49,8 +53,9 @@ from browsing the current season to watching episodes without clutter.
 - [x] Search ([#3](https://github.com/AsfhtgkDavid/davy/issues/3))
 - [x] Dedicated mobile & Android TV interfaces
 - [x] Multi-language support (EN / RU / UK)
-- [ ] Local watch history
+- [x] Local watch history ([#22](https://github.com/AsfhtgkDavid/davy/issues/22))
 - [ ] Integration with MyAnimeList and other watchlists
+  ([#23](https://github.com/AsfhtgkDavid/davy/issues/23))
 - [ ] Support for additional anime aggregators
 
 ## Donate

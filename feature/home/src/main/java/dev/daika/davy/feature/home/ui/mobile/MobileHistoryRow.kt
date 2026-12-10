@@ -1,5 +1,6 @@
 package dev.daika.davy.feature.home.ui.mobile
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,6 +34,7 @@ fun MobileHistoryRow(
     onHistoryItemUpdate: (WatchHistoryItem) -> Unit,
 ) {
     if (history.isEmpty()) return
+    Column {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -75,5 +77,6 @@ fun MobileHistoryRow(
                 AnimeHistoryBadge(item)
             }
         }
+    }
     }
 }
