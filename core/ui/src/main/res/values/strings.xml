@@ -41,7 +41,6 @@
     <string name="cd_collapse_filters">Collapse filters</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_anime_poster">%1$s poster</string>
-    <string name="cd_remove_history_item">Remove history item</string>
 
     <!-- Errors -->
     <string name="error_something_went_wrong">Something went wrong</string>

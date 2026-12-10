@@ -62,7 +62,7 @@ fun TvHeaderControls(
             ) {
                 Icon(
                     imageVector = Icons.Default.DeleteOutline,
-                    contentDescription = stringResource(R.string.cd_remove_history_item),
+                    contentDescription = stringResource(R.string.action_remove_from_history),
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))

@@ -117,7 +117,7 @@ fun MobileHistoryListItem(
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription =
-                    stringResource(R.string.cd_remove_history_item),
+                    stringResource(R.string.action_remove_from_history),
                 tint = MaterialTheme.colorScheme.onBackground
             )
         }
