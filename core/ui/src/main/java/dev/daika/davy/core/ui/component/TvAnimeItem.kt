@@ -41,6 +41,7 @@ fun TvAnimeItem(
     index: Int,
     onAnimeSelected: (Anime) -> Unit,
     onAnimeFocused: (Anime) -> Unit = {},
+    onLongClick: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {}
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -71,6 +72,7 @@ fun TvAnimeItem(
         imageCard = {
             Surface(
                 onClick = { onAnimeSelected(anime) },
+                onLongClick = onLongClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(2f / 3f),

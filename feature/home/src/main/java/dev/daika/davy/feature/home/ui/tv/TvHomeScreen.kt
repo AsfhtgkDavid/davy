@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,6 +23,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.AnimeHistoryBadge
 import dev.daika.davy.core.ui.component.ErrorView
@@ -40,6 +44,8 @@ fun TvHomeScreen(
 ) {
     val state by homeScreenViewModel.uiState.collectAsState()
     val history by homeScreenViewModel.history.collectAsState()
+
+    var itemForMenu by remember { mutableStateOf<WatchHistoryItem?>(null) }
 
     LazyColumn {
         item(contentType = "HeaderActions") {
@@ -65,7 +71,10 @@ fun TvHomeScreen(
                         anime = item.toAnime(),
                         modifier = itemModifier,
                         index = index,
-                        onAnimeSelected = onAnimeSelected
+                        onAnimeSelected = onAnimeSelected,
+                        onLongClick = {
+                            itemForMenu = item
+                        },
                     ) { AnimeHistoryBadge(item) }
                 }
             }
@@ -105,6 +114,19 @@ fun TvHomeScreen(
                 }
             }
         }
+    }
+
+    itemForMenu?.let { item ->
+        TvHistoryItemMenu(
+            item = item,
+            onOpen = {
+                onAnimeSelected(item.toAnime())
+            },
+            onRemove = {
+                homeScreenViewModel.removeHistoryItem(item.animeId)
+            },
+            onDismiss = { itemForMenu = null }
+        )
     }
 }
 

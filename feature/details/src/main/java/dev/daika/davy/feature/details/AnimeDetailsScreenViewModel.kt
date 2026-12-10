@@ -8,6 +8,7 @@ import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeHistoryUseCase
+import dev.daika.davy.core.domain.usecase.RemoveHistoryItemUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -24,8 +25,9 @@ data class AnimeDetailsScreenDestination(
 @HiltViewModel
 class AnimeDetailsScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
+    observeAnimeHistoryUseCase: ObserveAnimeHistoryUseCase,
     private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
-    observeAnimeHistoryUseCase: ObserveAnimeHistoryUseCase
+    private val removeHistoryItemUseCase: RemoveHistoryItemUseCase
 ) : ViewModel() {
     private val animeId: Int = checkNotNull(savedStateHandle["animeId"])
 
@@ -58,6 +60,15 @@ class AnimeDetailsScreenViewModel @Inject constructor(
                 _uiState.value = AnimeDetailsScreenUiState.Success(animeDetails)
             } catch (e: Exception) {
                 _uiState.value = AnimeDetailsScreenUiState.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
+
+    fun removeHistoryItem() {
+        viewModelScope.launch {
+            if (_uiState.value is AnimeDetailsScreenUiState.Success) {
+                val anime = (_uiState.value as AnimeDetailsScreenUiState.Success).anime
+                removeHistoryItemUseCase(anime.id)
             }
         }
     }

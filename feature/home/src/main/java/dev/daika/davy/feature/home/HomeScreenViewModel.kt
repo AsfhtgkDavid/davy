@@ -11,6 +11,7 @@ import dev.daika.davy.core.domain.usecase.GetAnimeVideosUseCase
 import dev.daika.davy.core.domain.usecase.GetFeedUseCase
 import dev.daika.davy.core.domain.usecase.ObserveHistoryUseCase
 import dev.daika.davy.core.domain.usecase.RefreshWatchHistoryItemUseCase
+import dev.daika.davy.core.domain.usecase.RemoveHistoryItemUseCase
 import dev.daika.davy.core.domain.usecase.SaveWatchProgressUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +29,7 @@ object HomeScreenDestination
 class HomeScreenViewModel @Inject constructor(
     private val getFeedUseCase: GetFeedUseCase,
     private val refreshWatchHistoryItemUseCase: RefreshWatchHistoryItemUseCase,
+    private val removeHistoryItemUseCase: RemoveHistoryItemUseCase,
     observeHistoryUseCase: ObserveHistoryUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<HomeScreenUiState>(HomeScreenUiState.Loading)
@@ -60,6 +62,12 @@ class HomeScreenViewModel @Inject constructor(
             refreshWatchHistoryItemUseCase(item).onFailure {
                 Log.e("HomeScreenViewModel", "Error refreshing history item: ${it.message}", it)
             }
+        }
+    }
+
+    fun removeHistoryItem(animeId: Int) {
+        viewModelScope.launch {
+            removeHistoryItemUseCase(animeId)
         }
     }
 }
