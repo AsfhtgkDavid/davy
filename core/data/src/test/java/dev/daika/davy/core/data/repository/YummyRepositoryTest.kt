@@ -97,4 +97,41 @@ class YummyRepositoryTest {
         assertEquals(1, genresSecond.size)
         assertEquals("Action", genresSecond[0].title)
     }
+
+    @Test
+    fun `getAnimeVideos fetches from api and caches into existing cached anime`() = runTest {
+        fakeApi.videosToReturn = listOf(
+            AnimeVideoDto(
+                id = 50,
+                iframeUrl = "//player/50",
+                data = PlayerDataDto(player = "Kodik", dubbing = "AniLibria"),
+                number = "1"
+            )
+        )
+
+        repository.getAnimeDetails(id = 30, needVideos = false)
+        val first = repository.getAnimeVideos(30)
+        assertEquals(1, first.size)
+        assertEquals(1, fakeApi.getAnimeVideosCallCount)
+
+        val second = repository.getAnimeVideos(30)
+        assertEquals(first, second)
+        assertEquals(1, fakeApi.getAnimeVideosCallCount)
+    }
+
+    @Test
+    fun `getAnimeVideos fetches from api when anime is not in cache`() = runTest {
+        fakeApi.videosToReturn = listOf(
+            AnimeVideoDto(
+                id = 51,
+                iframeUrl = "//player/51",
+                data = PlayerDataDto(player = "Kodik", dubbing = "Dub"),
+                number = "1"
+            )
+        )
+
+        val result = repository.getAnimeVideos(999)
+        assertEquals(1, result.size)
+        assertEquals(1, fakeApi.getAnimeVideosCallCount)
+    }
 }

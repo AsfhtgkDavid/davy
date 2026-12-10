@@ -5,13 +5,13 @@ import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
 import dev.daika.davy.core.domain.model.AnimeRating
 import dev.daika.davy.core.domain.model.AnimeStatus
+import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.Feed
 import dev.daika.davy.core.domain.model.FilterOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 class FakeAnimeRepository : AnimeRepository {
-
     var feedToReturn: Feed = Feed(season = 1, year = 2026, items = emptyList())
     var animeDetailsToReturn: Anime = Anime(
         id = 1,
@@ -32,6 +32,7 @@ class FakeAnimeRepository : AnimeRepository {
     var lastNeedVideos: Boolean? = null
     var lastSearchQuery: String? = null
     var lastSearchFilter: AnimeFilterState? = null
+    var videosToReturn: List<AnimeTranslation> = emptyList()
 
     override suspend fun getFeed(): Feed {
         if (shouldThrowError) throw IllegalStateException(errorMessage)
@@ -54,5 +55,11 @@ class FakeAnimeRepository : AnimeRepository {
     override suspend fun getAnimeGenres(): List<FilterOption> {
         if (shouldThrowError) throw IllegalStateException(errorMessage)
         return genresToReturn
+    }
+
+    override suspend fun getAnimeVideos(id: Int): List<AnimeTranslation> {
+        if (shouldThrowError) throw IllegalStateException(errorMessage)
+        lastRequestedAnimeId = id
+        return videosToReturn
     }
 }

@@ -24,7 +24,7 @@ data class DetailAnimeDto(
     @SerialName("anime_status")
     val status: AnimeStatusDto,
     @SerialName("remote_ids")
-    val remoteIds: RemoteIds? = null,
+    val remoteIds: RemoteIdsDto? = null,
     val episodes: AnimeEpisodesDto? = null,
 ) {
     fun toEntity() = Anime(

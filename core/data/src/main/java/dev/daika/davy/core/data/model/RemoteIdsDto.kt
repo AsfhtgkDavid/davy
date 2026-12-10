@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RemoteIds(
+data class RemoteIdsDto(
     @SerialName("myanimelist_id")
     val malId: Int? = null,
 )

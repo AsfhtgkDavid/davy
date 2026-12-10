@@ -18,7 +18,7 @@ data class SearchAnimeDto(
     @SerialName("anime_status")
     val status: AnimeStatusDto,
     @SerialName("remote_ids")
-    val remoteIds: RemoteIds? = null
+    val remoteIds: RemoteIdsDto? = null
 ) {
     fun toEntity() = Anime(
         id = id,
