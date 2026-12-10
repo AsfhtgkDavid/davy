@@ -20,8 +20,8 @@ object HistoryScreenDestination
 @HiltViewModel
 class HistoryScreenViewModel @Inject constructor(
     observeHistoryUseCase: ObserveHistoryUseCase,
-    val removeHistoryItemUseCase: RemoveHistoryItemUseCase,
-    val refreshWatchHistoryItemUseCase: RefreshWatchHistoryItemUseCase
+    private val removeHistoryItemUseCase: RemoveHistoryItemUseCase,
+    private val refreshWatchHistoryItemUseCase: RefreshWatchHistoryItemUseCase
 ) :
     ViewModel() {
     val history = observeHistoryUseCase().stateIn(

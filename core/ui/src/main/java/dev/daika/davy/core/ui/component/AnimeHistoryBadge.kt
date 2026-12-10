@@ -19,7 +19,7 @@ fun BoxScope.AnimeHistoryBadge(item: WatchHistoryItem) {
         if (item.availableEpisodes != 0 && item.availableEpisodes != item.totalEpisodes) {
             append(" [${item.availableEpisodes}]")
         }
-        if (item.totalEpisodes != 0 && item.totalEpisodes > 0) {
+        if (item.totalEpisodes > 0) {
             append(" / ${item.totalEpisodes}")
         } else {
             append(" / ?")

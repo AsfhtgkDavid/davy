@@ -61,7 +61,7 @@ fun MobileHistoryRow(
             history,
             key = { _, item -> item.animeId },
             contentType = { _, _ -> "HistoryItem" }) { _, item ->
-            LaunchedEffect(Unit) {
+            LaunchedEffect(item.animeId) {
                 onHistoryItemUpdate(item)
             }
             val anime = item.toAnime()

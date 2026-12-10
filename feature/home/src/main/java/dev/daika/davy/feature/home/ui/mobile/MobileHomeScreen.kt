@@ -38,13 +38,6 @@ fun MobileHomeScreen(
                 onSwitchModeClicked = onSwitchModeClicked
             )
 
-            MobileHistoryRow(
-                history,
-                onAnimeSelected,
-                onHistoryOpened,
-                homeScreenViewModel::refreshHistoryItem
-            )
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -58,7 +51,10 @@ fun MobileHomeScreen(
                     is HomeScreenUiState.Success -> {
                         MobileFeedGrid(
                             feed = currentState.feed,
-                            onAnimeSelected = onAnimeSelected
+                            history = history,
+                            onAnimeSelected = onAnimeSelected,
+                            onOpenHistory = onHistoryOpened,
+                            onHistoryItemUpdate = homeScreenViewModel::refreshHistoryItem
                         )
                     }
 

@@ -8,6 +8,8 @@ import dev.daika.davy.core.domain.tracker.TrackingProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Qualifier
 import kotlin.collections.asSequence
@@ -49,35 +51,38 @@ class SaveWatchProgressUseCase @Inject constructor(
     private val trackingProviders: Set<@JvmSuppressWildcards TrackingProvider>,
     @ApplicationScope private val appScope: CoroutineScope
 ) {
+    private val writeMutex = Mutex()
     operator fun invoke(item: WatchHistoryItem) {
         appScope.launch {
-            val existing = repository.getByAnimeId(item.animeId)
-            val parsedEp = item.episodeNumber.filter(Char::isDigit).toIntOrNull()
-            val newWatchedCount = maxOf(
-                existing?.watchedEpisodesCount ?: 0,
-                if (item.isEpisodeCompleted && parsedEp != null) parsedEp else 0
-            )
-            val toSave = item.copy(
-                malId = item.malId ?: existing?.malId,
-                watchedEpisodesCount = newWatchedCount,
-                syncState = if (trackingProviders.isNotEmpty()) {
-                    SyncState.PENDING_SYNC
-                } else {
-                    SyncState.LOCAL_ONLY
-                }
-            )
-            repository.upsert(toSave)
-
-            if (toSave.isEpisodeCompleted && trackingProviders.isNotEmpty()) {
-                var allSynced = true
-                for (provider in trackingProviders) {
-                    if (provider.isAuthorized()) {
-                        val res = provider.syncProgress(toSave)
-                        if (res.isFailure) allSynced = false
+            writeMutex.withLock {
+                val existing = repository.getByAnimeId(item.animeId)
+                val parsedEp = item.episodeNumber.filter(Char::isDigit).toIntOrNull()
+                val newWatchedCount = maxOf(
+                    existing?.watchedEpisodesCount ?: 0,
+                    if (item.isEpisodeCompleted && parsedEp != null) parsedEp else 0
+                )
+                val toSave = item.copy(
+                    malId = item.malId ?: existing?.malId,
+                    watchedEpisodesCount = newWatchedCount,
+                    syncState = if (trackingProviders.isNotEmpty()) {
+                        SyncState.PENDING_SYNC
+                    } else {
+                        SyncState.LOCAL_ONLY
                     }
-                }
-                if (allSynced) {
-                    repository.updateSyncState(toSave.animeId, SyncState.SYNCED)
+                )
+                repository.upsert(toSave)
+
+                if (toSave.isEpisodeCompleted && trackingProviders.isNotEmpty()) {
+                    var allSynced = true
+                    for (provider in trackingProviders) {
+                        if (provider.isAuthorized()) {
+                            val res = provider.syncProgress(toSave)
+                            if (res.isFailure) allSynced = false
+                        }
+                    }
+                    if (allSynced) {
+                        repository.updateSyncState(toSave.animeId, SyncState.SYNCED)
+                    }
                 }
             }
         }
@@ -139,6 +144,6 @@ class RefreshWatchHistoryItemUseCase @Inject constructor(
         .maxOrNull()
 
     private companion object {
-        const val REFRESH_COOLDOWN_MS = 600_000L
+        const val REFRESH_COOLDOWN_MS = 3_600_000L
     }
 }

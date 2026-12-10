@@ -123,6 +123,8 @@
     <!-- History -->
     <string name="history_episode_watched">Episode %1$s watching</string>
     <string name="history_episodes_available">%1$s episodes available</string>
+    <string name="history_empty_title">No history yet</string>
+    <string name="history_empty_subtitle">Watch anime and it will appear here</string>
 
     <!-- Filter Option Values -->
     <!-- Statuses -->

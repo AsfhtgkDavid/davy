@@ -57,7 +57,7 @@ fun TvHomeScreen(
                     title = stringResource(R.string.history_continue_watching),
                     contentType = "HistoryItem"
                 ) { index, item, itemModifier ->
-                    LaunchedEffect(Unit) {
+                    LaunchedEffect(item.animeId) {
                         homeScreenViewModel.refreshHistoryItem(item)
                     }
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.component.EmptyState
 import dev.daika.davy.feature.history.HistoryScreenViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,12 +52,19 @@ fun MobileHistoryScreen(
             )
         }
     ) { paddingValues ->
-        MobileHistoryList(
-            history = history,
-            onAnimeSelected = onAnimeSelected,
-            onRemoveHistoryItem = historyScreenViewModel::removeItem,
-            onHistoryItemUpdate = historyScreenViewModel::refreshHistoryItem,
-            modifier = Modifier.padding(paddingValues)
-        )
+        if (history.isEmpty())
+            EmptyState(
+                title = stringResource(R.string.history_empty_title),
+                subtitle = stringResource(R.string.history_empty_subtitle),
+                modifier = Modifier.padding(paddingValues)
+            )
+        else
+            MobileHistoryList(
+                history = history,
+                onAnimeSelected = onAnimeSelected,
+                onRemoveHistoryItem = historyScreenViewModel::removeItem,
+                onHistoryItemUpdate = historyScreenViewModel::refreshHistoryItem,
+                modifier = Modifier.padding(paddingValues)
+            )
     }
 }

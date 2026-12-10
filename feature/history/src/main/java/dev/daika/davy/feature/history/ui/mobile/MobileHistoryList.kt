@@ -95,7 +95,7 @@ fun MobileHistoryListItem(
                         historyItem.episodeNumber
                     )
                 )
-                if (historyItem.availableEpisodes != historyItem.watchedEpisodesCount) {
+                if (historyItem.availableEpisodes != historyItem.episodeNumber.toIntOrNull()) {
                     append(" • ")
                     append(
                         stringResource(
