@@ -46,6 +46,7 @@ fun TvPlayerControls(
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
+        positionPreview = null
     }
 
     Box(
@@ -88,7 +89,10 @@ fun TvPlayerControls(
                     },
                     onSeekPreview = { positionPreview = it },
                     onUserInteraction = onUserInteraction,
-                    onPlayPause = { playerState.togglePlayPause() }
+                    onPlayPause = {
+                        positionPreview = null
+                        playerState.togglePlayPause()
+                    }
                 )
 
                 Text(

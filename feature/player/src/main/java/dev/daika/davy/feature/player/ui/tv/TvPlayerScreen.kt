@@ -29,6 +29,7 @@ import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.ErrorView
 import dev.daika.davy.core.ui.component.LoadingIndicator
 import dev.daika.davy.core.ui.util.KeepScreenOn
+import dev.daika.davy.core.ui.util.ignoreUnpairedSelectKeyUp
 import dev.daika.davy.feature.player.PlayerScreenUiState
 import dev.daika.davy.feature.player.PlayerScreenViewModel
 import dev.daika.davy.feature.player.state.rememberVideoPlayerState
@@ -127,7 +128,8 @@ fun TvPlayerScreen(
                         playerState = playerState,
                         animeTitle = currentState.animeTitle,
                         episodeNumber = currentState.episodeNumber,
-                        onUserInteraction = { resetControlsTimer++ }
+                        onUserInteraction = { resetControlsTimer++ },
+                        modifier = Modifier.ignoreUnpairedSelectKeyUp()
                     )
                 }
             }
