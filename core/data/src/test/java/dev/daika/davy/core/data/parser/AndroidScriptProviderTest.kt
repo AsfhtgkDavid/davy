@@ -123,4 +123,40 @@ class AndroidScriptProviderTest {
         assertEquals("console.log('bundled');", result)
         verify(exactly = 1) { ScriptProvider.getBundledScript("kodik") }
     }
+
+    @Test
+    fun `fetches from CDN and updates cache when cached script is expired`() = runTest {
+        val cacheDir = File(tempFolder.root, "davy_parsers").apply { mkdirs() }
+        val cachedFile = File(cacheDir, "kodik.min.js").apply {
+            writeText("console.log('expired');")
+            setLastModified(System.currentTimeMillis() - AndroidScriptProvider.DEFAULT_TTL_MILLIS - 1_000L)
+        }
+
+        val call = mockHttpResponse(200, "console.log('fresh');")
+        every { client.newCall(any()) } returns call
+
+        val result = provider.getScript("kodik", forceRefresh = false)
+
+        assertEquals("console.log('fresh');", result)
+        assertEquals("console.log('fresh');", cachedFile.readText())
+        verify(exactly = 1) { client.newCall(any()) }
+    }
+
+    @Test
+    fun `falls back to expired cache when CDN fails`() = runTest {
+        val cacheDir = File(tempFolder.root, "davy_parsers").apply { mkdirs() }
+        File(cacheDir, "kodik.min.js").apply {
+            writeText("console.log('expired-backup');")
+            setLastModified(System.currentTimeMillis() - AndroidScriptProvider.DEFAULT_TTL_MILLIS - 1_000L)
+        }
+
+        val failingCall = mockk<Call>()
+        every { failingCall.execute() } throws IOException("Network error")
+        every { client.newCall(any()) } returns failingCall
+
+        val result = provider.getScript("kodik", forceRefresh = false)
+
+        assertEquals("console.log('expired-backup');", result)
+        verify(exactly = 1) { client.newCall(any()) }
+    }
 }
