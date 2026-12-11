@@ -11,14 +11,23 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AndroidScriptProvider @Inject constructor(
-    @ApplicationContext context: Context,
+class AndroidScriptProvider internal constructor(
+    context: Context,
     private val client: OkHttpClient,
+    private val ttlMillis: Long = DEFAULT_TTL_MILLIS,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : ScriptProvider {
+
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        client: OkHttpClient,
+    ) : this(context, client, DEFAULT_TTL_MILLIS, System::currentTimeMillis)
 
     private val scriptsDir = File(context.cacheDir, "davy_parsers").apply { mkdirs() }
     private val mutexes = ConcurrentHashMap<String, Mutex>()
@@ -27,7 +36,7 @@ class AndroidScriptProvider @Inject constructor(
         mutexes.computeIfAbsent(parserId) { Mutex() }.withLock {
             val cachedFile = File(scriptsDir, "$parserId.min.js")
 
-            if (!forceRefresh && cachedFile.exists() && cachedFile.length() > 0L) {
+            if (!forceRefresh && isCacheValid(cachedFile)) {
                 return@withLock withContext(Dispatchers.IO) { cachedFile.readText() }
             }
 
@@ -47,6 +56,12 @@ class AndroidScriptProvider @Inject constructor(
             }
         }
 
+    private fun isCacheValid(file: File): Boolean {
+        if (!file.exists() || file.length() <= 0L) return false
+        val age = clock() - file.lastModified()
+        return age in 0 until ttlMillis
+    }
+
     private suspend fun fetchFromCdn(url: String): String? = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).build()
         runCatching {
@@ -55,5 +70,9 @@ class AndroidScriptProvider @Inject constructor(
                     .takeIf { it.isNotBlank() } else null
             }
         }.getOrNull()
+    }
+
+    companion object {
+        val DEFAULT_TTL_MILLIS: Long = TimeUnit.HOURS.toMillis(24)
     }
 }
