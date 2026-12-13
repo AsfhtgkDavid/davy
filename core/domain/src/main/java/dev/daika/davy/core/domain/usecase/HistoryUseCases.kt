@@ -1,9 +1,12 @@
 package dev.daika.davy.core.domain.usecase
 
-import dev.daika.davy.core.domain.model.AnimeTranslation
+import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.SyncState
 import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.model.maxAvailableEpisode
+import dev.daika.davy.core.domain.notification.EpisodeNotificationScheduler
 import dev.daika.davy.core.domain.repository.HistoryRepository
+import dev.daika.davy.core.domain.repository.NotificationPreferencesRepository
 import dev.daika.davy.core.domain.tracker.TrackingProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +15,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Qualifier
-import kotlin.collections.asSequence
 import kotlin.coroutines.cancellation.CancellationException
 
 @Qualifier
@@ -41,14 +43,21 @@ class GetAnimeHistoryUseCase @Inject constructor(
 }
 
 class RemoveHistoryItemUseCase @Inject constructor(
-    private val repository: HistoryRepository
+    private val repository: HistoryRepository,
+    private val notificationPreferencesRepository: NotificationPreferencesRepository,
+    private val episodeNotificationScheduler: EpisodeNotificationScheduler
 ) {
-    suspend operator fun invoke(animeId: Int) = repository.remove(animeId)
+    suspend operator fun invoke(animeId: Int) {
+        repository.remove(animeId)
+        notificationPreferencesRepository.clearAnimeNotificationState(animeId)
+        episodeNotificationScheduler.reschedule()
+    }
 }
 
 class SaveWatchProgressUseCase @Inject constructor(
     private val repository: HistoryRepository,
     private val trackingProviders: Set<@JvmSuppressWildcards TrackingProvider>,
+    private val episodeNotificationScheduler: EpisodeNotificationScheduler,
     @ApplicationScope private val appScope: CoroutineScope
 ) {
     private val writeMutex = Mutex()
@@ -71,6 +80,17 @@ class SaveWatchProgressUseCase @Inject constructor(
                     }
                 )
                 repository.upsert(toSave)
+
+                val scheduleChanged = toSave.status == AnimeStatus.ONGOING && (
+                    existing == null ||
+                        existing.status != toSave.status ||
+                        existing.nextEpisodeAtSec != toSave.nextEpisodeAtSec ||
+                        existing.availableEpisodes != toSave.availableEpisodes ||
+                        existing.airedEpisodes != toSave.airedEpisodes
+                    )
+                if (scheduleChanged || existing?.status == AnimeStatus.ONGOING && toSave.status != AnimeStatus.ONGOING) {
+                    episodeNotificationScheduler.reschedule()
+                }
 
                 if (toSave.isEpisodeCompleted && trackingProviders.isNotEmpty()) {
                     var allSynced = true
@@ -136,12 +156,6 @@ class RefreshWatchHistoryItemUseCase @Inject constructor(
             Result.failure(e)
         }
     }
-
-    private fun List<AnimeTranslation>.maxAvailableEpisode(): Int? = asSequence()
-        .flatMap { it.availablePlayers }
-        .flatMap { it.episodes }
-        .mapNotNull { it.title.toIntOrNull() }
-        .maxOrNull()
 
     private companion object {
         const val REFRESH_COOLDOWN_MS = 3_600_000L

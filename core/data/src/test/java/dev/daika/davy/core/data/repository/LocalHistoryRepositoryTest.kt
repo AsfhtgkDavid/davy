@@ -42,6 +42,12 @@ class LocalHistoryRepositoryTest {
     }
 
     @Test
+    fun `getByStatus maps dao entities to domain`() = runTest {
+        coEvery { dao.getByStatus(AnimeStatus.RELEASED.id) } returns listOf(sampleEntity)
+        assertEquals(listOf(sampleDomain), repository.getByStatus(AnimeStatus.RELEASED))
+    }
+
+    @Test
     fun `upsert updateSyncState remove and clear delegate to dao`() = runTest {
         repository.upsert(sampleDomain)
         repository.updateSyncState(1, SyncState.SYNCED)

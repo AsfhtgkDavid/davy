@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import dev.daika.davy.core.ui.R
 fun TvHomeHeader(
     onSearchClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit,
+    onSettingsClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -52,23 +54,41 @@ fun TvHomeHeader(
             )
         }
 
-        Button(
-            onClick = onSwitchModeClicked,
-            modifier = Modifier.clickable(onClick = onSwitchModeClicked), // for ability to ch
-            shape = ButtonDefaults.shape(RoundedCornerShape(8.dp)),
-            colors = ButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                focusedContainerColor = MaterialTheme.colorScheme.primary
-            )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.PhoneAndroid,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+            Button(
+                onClick = onSwitchModeClicked,
+                modifier = Modifier.clickable(onClick = onSwitchModeClicked), // for ability to ch
+                shape = ButtonDefaults.shape(RoundedCornerShape(8.dp)),
+                colors = ButtonDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedContainerColor = MaterialTheme.colorScheme.primary
                 )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = stringResource(R.string.home_interface_mode))
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.PhoneAndroid,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = stringResource(R.string.home_interface_mode))
+                }
+            }
+
+            IconButton(
+                onClick = onSettingsClicked,
+                modifier = Modifier
+                    .size(56.dp)
+                    .padding(4.dp),
+                shape = ButtonDefaults.shape(CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.cd_settings)
+                )
             }
         }
     }

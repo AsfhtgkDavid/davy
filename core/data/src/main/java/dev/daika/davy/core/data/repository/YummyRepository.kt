@@ -42,8 +42,8 @@ class YummyRepository @Inject constructor(
 
     override suspend fun getFeed(): Feed = yummyApi.getFeed().response.toEntity()
 
-    override suspend fun getAnimeDetails(id: Int, needVideos: Boolean): Anime {
-        val cachedAnime = animeCache.get(id)
+    override suspend fun getAnimeDetails(id: Int, needVideos: Boolean, forceRefresh: Boolean): Anime {
+        val cachedAnime = if (forceRefresh) null else animeCache.get(id)
         return if (cachedAnime != null) {
             if (!needVideos || cachedAnime.translations.isNotEmpty()) {
                 cachedAnime
@@ -78,9 +78,9 @@ class YummyRepository @Inject constructor(
         return genres
     }
 
-    override suspend fun getAnimeVideos(id: Int): List<AnimeTranslation> {
+    override suspend fun getAnimeVideos(id: Int, forceRefresh: Boolean): List<AnimeTranslation> {
         val cachedAnime = animeCache.get(id)
-        return if (cachedAnime != null && cachedAnime.translations.isNotEmpty()) {
+        return if (!forceRefresh && cachedAnime != null && cachedAnime.translations.isNotEmpty()) {
             cachedAnime.translations
         } else {
             val translations = yummyApi.getAnimeVideos(id).response.toEntity()

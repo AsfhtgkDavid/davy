@@ -8,7 +8,9 @@ import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeHistoryUseCase
+import dev.daika.davy.core.domain.usecase.ObserveAnimeNotificationEnabledUseCase
 import dev.daika.davy.core.domain.usecase.RemoveHistoryItemUseCase
+import dev.daika.davy.core.domain.usecase.SetAnimeNotificationEnabledUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -26,8 +28,10 @@ data class AnimeDetailsScreenDestination(
 class AnimeDetailsScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeAnimeHistoryUseCase: ObserveAnimeHistoryUseCase,
+    observeAnimeNotificationEnabledUseCase: ObserveAnimeNotificationEnabledUseCase,
     private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
-    private val removeHistoryItemUseCase: RemoveHistoryItemUseCase
+    private val removeHistoryItemUseCase: RemoveHistoryItemUseCase,
+    private val setAnimeNotificationEnabledUseCase: SetAnimeNotificationEnabledUseCase,
 ) : ViewModel() {
     private val animeId: Int = checkNotNull(savedStateHandle["animeId"])
 
@@ -35,10 +39,14 @@ class AnimeDetailsScreenViewModel @Inject constructor(
         MutableStateFlow<AnimeDetailsScreenUiState>(AnimeDetailsScreenUiState.Loading)
     val uiState = combine(
         _uiState,
-        observeAnimeHistoryUseCase(animeId)
-    ) { state, history ->
+        observeAnimeHistoryUseCase(animeId),
+        observeAnimeNotificationEnabledUseCase(animeId)
+    ) { state, history, isNotificationEnabled ->
         if (state is AnimeDetailsScreenUiState.Success) {
-            state.copy(history = history)
+            state.copy(
+                history = history,
+                isNotificationEnabled = isNotificationEnabled
+            )
         } else {
             state
         }
@@ -72,12 +80,23 @@ class AnimeDetailsScreenViewModel @Inject constructor(
             }
         }
     }
+
+    fun toggleAnimeNotification() {
+        val current = uiState.value as? AnimeDetailsScreenUiState.Success ?: return
+        setAnimeNotificationEnabledUseCase(
+            animeId = current.anime.id,
+            enabled = !current.isNotificationEnabled
+        )
+    }
 }
 
 sealed interface AnimeDetailsScreenUiState {
     object Loading : AnimeDetailsScreenUiState
-    data class Success(val anime: Anime, val history: WatchHistoryItem? = null) :
-        AnimeDetailsScreenUiState
+    data class Success(
+        val anime: Anime,
+        val history: WatchHistoryItem? = null,
+        val isNotificationEnabled: Boolean = true,
+    ) : AnimeDetailsScreenUiState
 
     data class Error(val message: String) : AnimeDetailsScreenUiState
 }

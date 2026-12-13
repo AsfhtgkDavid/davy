@@ -61,6 +61,7 @@ dependencies {
     implementation(project(":feature:details"))
     implementation(project(":feature:player"))
     implementation(project(":feature:search"))
+    implementation(project(":feature:settings"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

@@ -7,8 +7,10 @@ import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.SyncState
 import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.notification.FakeEpisodeNotificationScheduler
 import dev.daika.davy.core.domain.repository.FakeAnimeRepository
 import dev.daika.davy.core.domain.repository.FakeHistoryRepository
+import dev.daika.davy.core.domain.repository.FakeNotificationPreferencesRepository
 import dev.daika.davy.core.domain.repository.PlayerSupportChecker
 import dev.daika.davy.core.domain.tracker.TrackingProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,11 +28,15 @@ class HistoryUseCasesTest {
 
     private lateinit var historyRepository: FakeHistoryRepository
     private lateinit var animeRepository: FakeAnimeRepository
+    private lateinit var notificationPreferences: FakeNotificationPreferencesRepository
+    private lateinit var scheduler: FakeEpisodeNotificationScheduler
 
     @Before
     fun setup() {
         historyRepository = FakeHistoryRepository()
         animeRepository = FakeAnimeRepository()
+        notificationPreferences = FakeNotificationPreferencesRepository()
+        scheduler = FakeEpisodeNotificationScheduler()
     }
 
     private class FakeTrackingProvider(
@@ -96,8 +102,9 @@ class HistoryUseCasesTest {
             assertEquals(item1, ObserveAnimeHistoryUseCase(historyRepository)(1).first())
             assertEquals(item2, GetAnimeHistoryUseCase(historyRepository)(2))
 
-            RemoveHistoryItemUseCase(historyRepository)(1)
+            RemoveHistoryItemUseCase(historyRepository, notificationPreferences, scheduler)(1)
             assertNull(GetAnimeHistoryUseCase(historyRepository)(1))
+            assertEquals(1, scheduler.rescheduleCount)
         }
 
     @Test
@@ -105,7 +112,7 @@ class HistoryUseCasesTest {
         runTest {
             historyRepository.upsert(sampleItem(watchedEpisodesCount = 4, malId = 999))
 
-            val useCase = SaveWatchProgressUseCase(historyRepository, emptySet(), this)
+            val useCase = SaveWatchProgressUseCase(historyRepository, emptySet(), scheduler, this)
             useCase(sampleItem(episodeNumber = "5", positionMs = 950L, durationMs = 1000L))
             advanceUntilIdle()
 
@@ -121,7 +128,7 @@ class HistoryUseCasesTest {
             val provider =
                 FakeTrackingProvider(authorized = true, syncResult = Result.success(Unit))
 
-            val useCase = SaveWatchProgressUseCase(historyRepository, setOf(provider), this)
+            val useCase = SaveWatchProgressUseCase(historyRepository, setOf(provider), scheduler, this)
             useCase(sampleItem(episodeNumber = "3", positionMs = 950L, durationMs = 1000L))
             advanceUntilIdle()
 
@@ -136,7 +143,7 @@ class HistoryUseCasesTest {
             syncResult = Result.failure(RuntimeException("fail"))
         )
 
-        val useCase = SaveWatchProgressUseCase(historyRepository, setOf(provider), this)
+        val useCase = SaveWatchProgressUseCase(historyRepository, setOf(provider), scheduler, this)
         useCase(sampleItem(episodeNumber = "3", positionMs = 950L, durationMs = 1000L))
         advanceUntilIdle()
 

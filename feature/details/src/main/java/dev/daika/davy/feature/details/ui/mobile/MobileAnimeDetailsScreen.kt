@@ -17,9 +17,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,7 +37,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.AnimeGenreChip
@@ -56,17 +65,18 @@ fun MobileAnimeDetailsScreen(
     animeDetailsScreenViewModel: AnimeDetailsScreenViewModel = hiltViewModel()
 ) {
     val state by animeDetailsScreenViewModel.uiState.collectAsState()
+    var menuExpanded by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
+            val successState = state as? AnimeDetailsScreenUiState.Success
+            val showNotificationAction = successState?.anime?.status == AnimeStatus.ONGOING
+            val showRemoveHistoryAction = successState?.history != null
+
             TopAppBar(
                 title = {
                     Text(
-                        text = if (state is AnimeDetailsScreenUiState.Success) {
-                            (state as AnimeDetailsScreenUiState.Success).anime.title
-                        } else {
-                            ""
-                        },
+                        text = successState?.anime?.title ?: "",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
@@ -78,6 +88,69 @@ fun MobileAnimeDetailsScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back)
                         )
+                    }
+                },
+                actions = {
+                    if (successState != null && (showNotificationAction || showRemoveHistoryAction)) {
+                        Box {
+                            IconButton(onClick = { menuExpanded = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.MoreVert,
+                                    contentDescription = stringResource(R.string.cd_more_options)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false }
+                            ) {
+                                if (showNotificationAction) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = stringResource(
+                                                    if (successState.isNotificationEnabled) {
+                                                        R.string.action_disable_notifications
+                                                    } else {
+                                                        R.string.action_enable_notifications
+                                                    }
+                                                )
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = if (successState.isNotificationEnabled) {
+                                                    Icons.Default.NotificationsOff
+                                                } else {
+                                                    Icons.Default.NotificationsActive
+                                                },
+                                                contentDescription = null
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            animeDetailsScreenViewModel.toggleAnimeNotification()
+                                        }
+                                    )
+                                }
+                                if (showRemoveHistoryAction) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(text = stringResource(R.string.action_remove_from_history))
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Default.DeleteOutline,
+                                                contentDescription = null
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            animeDetailsScreenViewModel.removeHistoryItem()
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

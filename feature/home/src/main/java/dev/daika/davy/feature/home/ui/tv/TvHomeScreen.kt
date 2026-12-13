@@ -40,6 +40,7 @@ fun TvHomeScreen(
     onAnimeSelected: (Anime) -> Unit,
     onSearchClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit = {},
+    onSettingsClicked: () -> Unit = {},
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val state by homeScreenViewModel.uiState.collectAsState()
@@ -51,7 +52,8 @@ fun TvHomeScreen(
         item(contentType = "HeaderActions") {
             TvHomeHeader(
                 onSearchClicked = onSearchClicked,
-                onSwitchModeClicked = onSwitchModeClicked
+                onSwitchModeClicked = onSwitchModeClicked,
+                onSettingsClicked = onSettingsClicked
             )
         }
 

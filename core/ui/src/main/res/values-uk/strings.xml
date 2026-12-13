@@ -16,6 +16,9 @@
     <string name="action_open_history">Відкрити історію</string>
     <string name="action_open">Відкрити</string>
     <string name="action_remove_from_history">Видалити з історії</string>
+    <string name="action_disable_notifications">Вимкнути сповіщення</string>
+    <string name="action_enable_notifications">Увімкнути сповіщення</string>
+    <string name="action_open_system_settings">Налаштування системи</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_back">Назад</string>
@@ -24,6 +27,8 @@
     <string name="cd_clear">Очистити</string>
     <string name="cd_clear_search_query">Очистити пошуковий запит</string>
     <string name="cd_tv_mode">Режим ТБ</string>
+    <string name="cd_settings">Налаштування</string>
+    <string name="cd_more_options">Ще</string>
     <string name="cd_play">Відтворити</string>
     <string name="cd_pause">Пауза</string>
     <string name="cd_previous_episode">Попередня серія</string>
@@ -153,4 +158,26 @@
 
     <!-- Dropdown / Components -->
     <string name="dropdown_select_item">Виберіть елемент</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_episodes_name">Нові серії</string>
+    <string name="notification_channel_episodes_description">Сповіщення про вихід нових серій онґоїнґів</string>
+    <string name="notification_new_episode_single">Вийшла %1$d серія</string>
+    <string name="notification_new_episodes_range">Вийшли серії %1$d–%2$d</string>
+    <string name="notification_permission_denied">Для отримання сповіщень про нові серії потрібен дозвіл</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_section_notifications">Сповіщення</string>
+    <string name="settings_notifications_enabled_title">Сповіщення про нові серії</string>
+    <string name="settings_notifications_enabled_subtitle">Повідомляти про вихід нової серії в онґоїнґу</string>
+    <string name="settings_notifications_auto_all_title">Автоматично для всіх онґоїнґів</string>
+    <string name="settings_notifications_auto_all_subtitle">Відстежувати всі онґоїнґи з історії перегляду</string>
+    <string name="settings_section_interface">Інтерфейс</string>
+    <string name="settings_switch_to_tv_title">Перемкнути в режим Android TV</string>
+    <string name="settings_switch_to_tv_subtitle">Інтерфейс для керування з пульта</string>
+    <string name="settings_switch_to_mobile_title">Перемкнути в мобільний режим</string>
+    <string name="settings_switch_to_mobile_subtitle">Сенсорний інтерфейс для смартфонів і планшетів</string>
+    <string name="settings_tv_notifications_unavailable_title">Сповіщення про серії</string>
+    <string name="settings_tv_notifications_unavailable_subtitle">Доступні в мобільному режимі на смартфонах і планшетах</string>
 </resources>

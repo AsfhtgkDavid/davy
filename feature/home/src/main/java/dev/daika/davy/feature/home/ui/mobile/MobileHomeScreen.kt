@@ -26,6 +26,7 @@ fun MobileHomeScreen(
     onSearchClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit,
     onHistoryOpened: () -> Unit,
+    onSettingsClicked: () -> Unit,
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val state by homeScreenViewModel.uiState.collectAsState()
@@ -35,7 +36,8 @@ fun MobileHomeScreen(
         Column(modifier = Modifier.padding(paddingValues)) {
             MobileHomeTopBar(
                 onSearchClicked = onSearchClicked,
-                onSwitchModeClicked = onSwitchModeClicked
+                onSwitchModeClicked = onSwitchModeClicked,
+                onSettingsClicked = onSettingsClicked
             )
 
             Box(

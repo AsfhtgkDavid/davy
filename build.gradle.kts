@@ -20,6 +20,7 @@ dependencies {
     kover(project(":feature:details"))
     kover(project(":feature:player"))
     kover(project(":feature:search"))
+    kover(project(":feature:settings"))
 }
 
 kover {

@@ -134,4 +134,28 @@ class YummyRepositoryTest {
         assertEquals(1, result.size)
         assertEquals(1, fakeApi.getAnimeVideosCallCount)
     }
+
+    @Test
+    fun `getAnimeDetails and getAnimeVideos bypass cache when forceRefresh is true`() = runTest {
+        fakeApi.videosToReturn = listOf(
+            AnimeVideoDto(
+                id = 52,
+                iframeUrl = "//player/52",
+                data = PlayerDataDto(player = "Kodik", dubbing = "Dub"),
+                number = "1"
+            )
+        )
+
+        repository.getAnimeDetails(id = 40, needVideos = true)
+        assertEquals(1, fakeApi.getAnimeDetailsCallCount)
+
+        repository.getAnimeDetails(id = 40, needVideos = true, forceRefresh = true)
+        assertEquals(2, fakeApi.getAnimeDetailsCallCount)
+
+        repository.getAnimeVideos(id = 40, forceRefresh = false)
+        assertEquals(1, fakeApi.getAnimeVideosCallCount)
+
+        repository.getAnimeVideos(id = 40, forceRefresh = true)
+        assertEquals(2, fakeApi.getAnimeVideosCallCount)
+    }
 }

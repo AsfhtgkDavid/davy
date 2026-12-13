@@ -22,6 +22,12 @@ fun List<AnimeTranslation>.getPlayerByEpisodeId(episodeId: Int): AnimePlayer? {
     }
 }
 
+fun List<AnimeTranslation>.maxAvailableEpisode(): Int? = asSequence()
+    .flatMap { it.availablePlayers }
+    .flatMap { it.episodes }
+    .mapNotNull { it.title.toIntOrNull() }
+    .maxOrNull()
+
 data class AnimePlayer(
     val player: String,
     val episodes: List<AnimeEpisode>

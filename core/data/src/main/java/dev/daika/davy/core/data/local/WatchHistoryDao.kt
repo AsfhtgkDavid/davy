@@ -16,6 +16,9 @@ interface WatchHistoryDao {
     @Query("SELECT * FROM watch_history WHERE animeId = :animeId LIMIT 1")
     suspend fun getByAnimeId(animeId: Int): WatchHistoryEntity?
 
+    @Query("SELECT * FROM watch_history WHERE statusId = :statusId ORDER BY watchedAt DESC")
+    suspend fun getByStatus(statusId: Int): List<WatchHistoryEntity>
+
     @Upsert
     suspend fun upsert(entity: WatchHistoryEntity)
 
