@@ -1,7 +1,6 @@
 package dev.daika.davy.core.domain.usecase
 
 import dev.daika.davy.core.domain.model.NotificationSettings
-import dev.daika.davy.core.domain.notification.EpisodeNotificationScheduler
 import dev.daika.davy.core.domain.repository.NotificationPreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,25 +14,17 @@ class ObserveNotificationSettingsUseCase @Inject constructor(
 
 class SetNotificationsEnabledUseCase @Inject constructor(
     private val repository: NotificationPreferencesRepository,
-    private val scheduler: EpisodeNotificationScheduler
 ) {
     operator fun invoke(enabled: Boolean) {
         repository.setNotificationsEnabled(enabled)
-        if (enabled) {
-            scheduler.reschedule()
-        } else {
-            scheduler.cancel()
-        }
     }
 }
 
 class SetAutoNotifyAllOngoingUseCase @Inject constructor(
     private val repository: NotificationPreferencesRepository,
-    private val scheduler: EpisodeNotificationScheduler
 ) {
     operator fun invoke(enabled: Boolean) {
         repository.setAutoNotifyAllOngoing(enabled)
-        scheduler.reschedule()
     }
 }
 
@@ -46,10 +37,8 @@ class ObserveAnimeNotificationEnabledUseCase @Inject constructor(
 
 class SetAnimeNotificationEnabledUseCase @Inject constructor(
     private val repository: NotificationPreferencesRepository,
-    private val scheduler: EpisodeNotificationScheduler
 ) {
     operator fun invoke(animeId: Int, enabled: Boolean) {
         repository.setAnimeNotificationEnabled(animeId, enabled)
-        scheduler.reschedule()
     }
 }

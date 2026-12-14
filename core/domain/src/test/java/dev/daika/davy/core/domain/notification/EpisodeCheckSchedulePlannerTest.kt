@@ -5,6 +5,8 @@ import dev.daika.davy.core.domain.model.WatchHistoryItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 class EpisodeCheckSchedulePlannerTest {
 
@@ -38,18 +40,18 @@ class EpisodeCheckSchedulePlannerTest {
     @Test
     fun `returns null when no ongoing items exist`() {
         val released = sampleItem(status = AnimeStatus.RELEASED)
-        assertNull(planner.computeNextCheckDelayMs(listOf(released), nowMillis = 10_000L))
-        assertNull(planner.computeNextCheckDelayMs(emptyList(), nowMillis = 10_000L))
+        assertNull(planner.computeNextCheckDelay(listOf(released), nowMillis = 10_000L))
+        assertNull(planner.computeNextCheckDelay(emptyList(), nowMillis = 10_000L))
     }
 
     @Test
     fun `schedules 5 minutes after future nextEpisodeAtSec`() {
         val nowMillis = 1_000_000_000L
-        val nextSec = (nowMillis / 1000L) + 3_600L // 1 hour from now
+        val nextSec = (nowMillis / 1000L) + 1.hours.inWholeSeconds
         val item = sampleItem(nextEpisodeAtSec = nextSec, updatedAt = nowMillis)
 
-        val delay = planner.computeNextCheckDelayMs(listOf(item), nowMillis = nowMillis)
-        assertEquals(3_600_000L + EpisodeCheckSchedulePlanner.POST_AIR_BUFFER_MS, delay)
+        val delay = planner.computeNextCheckDelay(listOf(item), nowMillis = nowMillis)
+        assertEquals(1.hours + EpisodeCheckSchedulePlanner.POST_AIR_BUFFER, delay)
     }
 
     @Test
@@ -58,38 +60,38 @@ class EpisodeCheckSchedulePlannerTest {
         val item = sampleItem(
             availableEpisodes = 5,
             airedEpisodes = 6,
-            nextEpisodeAtSec = (nowMillis / 1000L) + 86_400L,
+            nextEpisodeAtSec = (nowMillis / 1000L) + 24.hours.inWholeSeconds,
             updatedAt = nowMillis
         )
 
-        val delay = planner.computeNextCheckDelayMs(listOf(item), nowMillis = nowMillis)
-        assertEquals(EpisodeCheckSchedulePlanner.UPLOAD_POLL_INTERVAL_MS, delay)
+        val delay = planner.computeNextCheckDelay(listOf(item), nowMillis = nowMillis)
+        assertEquals(EpisodeCheckSchedulePlanner.UPLOAD_POLL_INTERVAL, delay)
     }
 
     @Test
     fun `schedules remaining poll interval when partially elapsed`() {
         val nowMillis = 10_000_000L
-        val elapsed = 30L * 60L * 1000L
+        val elapsed = 30.minutes
         val item = sampleItem(
             availableEpisodes = 5,
             airedEpisodes = 6,
-            updatedAt = nowMillis - elapsed
+            updatedAt = nowMillis - elapsed.inWholeMilliseconds
         )
 
-        val delay = planner.computeNextCheckDelayMs(listOf(item), nowMillis = nowMillis)
-        assertEquals(EpisodeCheckSchedulePlanner.UPLOAD_POLL_INTERVAL_MS - elapsed, delay)
+        val delay = planner.computeNextCheckDelay(listOf(item), nowMillis = nowMillis)
+        assertEquals(EpisodeCheckSchedulePlanner.UPLOAD_POLL_INTERVAL - elapsed, delay)
     }
 
     @Test
     fun `schedules min delay when overdue and stale`() {
         val nowMillis = 10_000_000_000L
         val item = sampleItem(
-            nextEpisodeAtSec = (nowMillis / 1000L) - 600L,
+            nextEpisodeAtSec = (nowMillis / 1000L) - 10.minutes.inWholeSeconds,
             updatedAt = 0L
         )
 
-        val delay = planner.computeNextCheckDelayMs(listOf(item), nowMillis = nowMillis)
-        assertEquals(EpisodeCheckSchedulePlanner.MIN_CHECK_DELAY_MS, delay)
+        val delay = planner.computeNextCheckDelay(listOf(item), nowMillis = nowMillis)
+        assertEquals(EpisodeCheckSchedulePlanner.MIN_CHECK_DELAY, delay)
     }
 
     @Test
@@ -97,8 +99,8 @@ class EpisodeCheckSchedulePlannerTest {
         val nowMillis = 10_000_000L
         val item = sampleItem(nextEpisodeAtSec = null, updatedAt = nowMillis)
 
-        val delay = planner.computeNextCheckDelayMs(listOf(item), nowMillis = nowMillis)
-        assertEquals(EpisodeCheckSchedulePlanner.MISSING_SCHEDULE_POLL_INTERVAL_MS, delay)
+        val delay = planner.computeNextCheckDelay(listOf(item), nowMillis = nowMillis)
+        assertEquals(EpisodeCheckSchedulePlanner.MISSING_SCHEDULE_POLL_INTERVAL, delay)
     }
 
     @Test
@@ -106,7 +108,7 @@ class EpisodeCheckSchedulePlannerTest {
         val nowMillis = 1_000_000_000L
         val farItem = sampleItem(
             animeId = 1,
-            nextEpisodeAtSec = (nowMillis / 1000L) + 86_400L,
+            nextEpisodeAtSec = (nowMillis / 1000L) + 24.hours.inWholeSeconds,
             updatedAt = nowMillis
         )
         val waitingItem = sampleItem(
@@ -116,7 +118,7 @@ class EpisodeCheckSchedulePlannerTest {
             updatedAt = nowMillis
         )
 
-        val delay = planner.computeNextCheckDelayMs(listOf(farItem, waitingItem), nowMillis = nowMillis)
-        assertEquals(EpisodeCheckSchedulePlanner.UPLOAD_POLL_INTERVAL_MS, delay)
+        val delay = planner.computeNextCheckDelay(listOf(farItem, waitingItem), nowMillis = nowMillis)
+        assertEquals(EpisodeCheckSchedulePlanner.UPLOAD_POLL_INTERVAL, delay)
     }
 }

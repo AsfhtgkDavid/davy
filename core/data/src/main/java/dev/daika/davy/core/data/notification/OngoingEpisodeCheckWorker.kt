@@ -8,10 +8,8 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import dev.daika.davy.core.data.preference.ModePreferences
-import dev.daika.davy.core.domain.model.AppMode
+import dev.daika.davy.core.domain.notification.EpisodeNotificationScheduler
 import dev.daika.davy.core.domain.notification.EpisodeNotifier
-import dev.daika.davy.core.domain.repository.NotificationPreferencesRepository
 import dev.daika.davy.core.domain.usecase.CheckOngoingEpisodesUseCase
 
 class OngoingEpisodeCheckWorker(
@@ -22,11 +20,9 @@ class OngoingEpisodeCheckWorker(
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface WorkerEntryPoint {
-        fun modePreferences(): ModePreferences
-        fun notificationPreferencesRepository(): NotificationPreferencesRepository
         fun checkOngoingEpisodesUseCase(): CheckOngoingEpisodesUseCase
         fun episodeNotifier(): EpisodeNotifier
-        fun scheduler(): WorkManagerEpisodeNotificationScheduler
+        fun scheduler(): EpisodeNotificationScheduler
     }
 
     override suspend fun doWork(): Result {
@@ -34,15 +30,17 @@ class OngoingEpisodeCheckWorker(
             applicationContext,
             WorkerEntryPoint::class.java
         )
+        val scheduler = entryPoint.scheduler()
 
-        val isMobile = entryPoint.modePreferences().getSavedMode() == AppMode.MOBILE
-        val isEnabled = entryPoint.notificationPreferencesRepository().settings.value.enabled
-        if (!isMobile || !isEnabled) {
-            entryPoint.scheduler().cancel()
+        if (!scheduler.isSchedulingEnabled()) {
+            scheduler.cancel()
             return Result.success()
         }
 
-        val checkResult = entryPoint.checkOngoingEpisodesUseCase().invoke()
+        val checkResult = scheduler.runWorkerCheck {
+            entryPoint.checkOngoingEpisodesUseCase().invoke()
+        }
+
         val notifier = entryPoint.episodeNotifier()
         for (release in checkResult.newReleases) {
             try {
@@ -56,16 +54,13 @@ class OngoingEpisodeCheckWorker(
             return Result.retry()
         }
 
-        val nextDelay = checkResult.nextCheckDelayMs
-        if (nextDelay != null) {
-            entryPoint.scheduler().scheduleNextFromWorker(nextDelay)
-        }
+        checkResult.nextCheckDelay?.let(scheduler::scheduleNext)
 
         return Result.success()
     }
 
     companion object {
         private const val TAG = "OngoingEpisodeWorker"
-        private const val MAX_RETRY_ATTEMPTS = 3
+        internal const val MAX_RETRY_ATTEMPTS = 3
     }
 }

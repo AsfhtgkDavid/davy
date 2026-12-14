@@ -96,5 +96,7 @@ class NotificationPreferencesTest {
         prefs.clearAnimeNotificationState(5)
         verify { editor.remove("key_last_notified_5") }
         assertTrue(prefs.isAnimeNotificationEnabled(5))
+        assertTrue(prefs.trackingConfig.value.mutedAnimeIds.isEmpty())
+        assertTrue(prefs.trackingConfig.value.enabledAnimeIds.isEmpty())
     }
 }

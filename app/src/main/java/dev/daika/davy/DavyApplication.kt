@@ -18,6 +18,6 @@ class DavyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         episodeNotifier.ensureChannel()
-        episodeNotificationScheduler.reschedule()
+        episodeNotificationScheduler.start()
     }
 }

@@ -9,7 +9,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.daika.davy.core.data.preference.ModePreferences
 import dev.daika.davy.core.domain.model.AppMode
-import dev.daika.davy.core.domain.notification.EpisodeNotificationScheduler
 import dev.daika.davy.core.ui.theme.DavyMobileTheme
 import dev.daika.davy.core.ui.theme.DavyTvTheme
 import dev.daika.davy.feature.details.AnimeDetailsScreenDestination
@@ -34,7 +33,6 @@ import dev.daika.davy.feature.settings.ui.tv.TvSettingsScreen
 @Composable
 fun AppNavigation(
     modePreferences: ModePreferences,
-    episodeNotificationScheduler: EpisodeNotificationScheduler,
     pendingAnimeId: Int? = null,
     onPendingAnimeConsumed: () -> Unit = {},
 ) {
@@ -46,7 +44,6 @@ fun AppNavigation(
                 TvNavGraph(
                     onSwitchMode = {
                         modePreferences.setAppMode(AppMode.MOBILE)
-                        episodeNotificationScheduler.reschedule()
                     }
                 )
             }
@@ -59,7 +56,6 @@ fun AppNavigation(
                     onPendingAnimeConsumed = onPendingAnimeConsumed,
                     onSwitchMode = {
                         modePreferences.setAppMode(AppMode.TV)
-                        episodeNotificationScheduler.cancel()
                     }
                 )
             }
@@ -70,11 +66,6 @@ fun AppNavigation(
                 ModeSelectionScreen(
                     onModeConfirmed = { selectedMode ->
                         modePreferences.setAppMode(selectedMode)
-                        if (selectedMode == AppMode.MOBILE) {
-                            episodeNotificationScheduler.reschedule()
-                        } else {
-                            episodeNotificationScheduler.cancel()
-                        }
                     }
                 )
             }

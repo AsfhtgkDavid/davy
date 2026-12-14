@@ -3,6 +3,7 @@ package dev.daika.davy.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.daika.davy.core.domain.model.NotificationSettings
 import dev.daika.davy.core.domain.usecase.ObserveNotificationSettingsUseCase
 import dev.daika.davy.core.domain.usecase.SetAutoNotifyAllOngoingUseCase
 import dev.daika.davy.core.domain.usecase.SetNotificationsEnabledUseCase
@@ -28,20 +29,14 @@ class SettingsScreenViewModel @Inject constructor(
     private val setAutoNotifyAllOngoingUseCase: SetAutoNotifyAllOngoingUseCase,
 ) : ViewModel() {
 
-    val uiState: StateFlow<SettingsUiState> = observeNotificationSettingsUseCase()
-        .map { settings ->
-            SettingsUiState(
-                notificationsEnabled = settings.enabled,
-                autoNotifyAllOngoing = settings.autoNotifyAllOngoing,
-            )
-        }
+    private val settingsFlow = observeNotificationSettingsUseCase()
+
+    val uiState: StateFlow<SettingsUiState> = settingsFlow
+        .map { it.toUiState() }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = SettingsUiState(
-                notificationsEnabled = observeNotificationSettingsUseCase().value.enabled,
-                autoNotifyAllOngoing = observeNotificationSettingsUseCase().value.autoNotifyAllOngoing,
-            )
+            initialValue = settingsFlow.value.toUiState(),
         )
 
     fun setNotificationsEnabled(enabled: Boolean) {
@@ -51,4 +46,9 @@ class SettingsScreenViewModel @Inject constructor(
     fun setAutoNotifyAllOngoing(enabled: Boolean) {
         setAutoNotifyAllOngoingUseCase(enabled)
     }
+
+    private fun NotificationSettings.toUiState() = SettingsUiState(
+        notificationsEnabled = enabled,
+        autoNotifyAllOngoing = autoNotifyAllOngoing,
+    )
 }

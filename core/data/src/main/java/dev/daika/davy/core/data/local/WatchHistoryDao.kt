@@ -17,6 +17,9 @@ interface WatchHistoryDao {
     suspend fun getByAnimeId(animeId: Int): WatchHistoryEntity?
 
     @Query("SELECT * FROM watch_history WHERE statusId = :statusId ORDER BY watchedAt DESC")
+    fun observeByStatus(statusId: Int): Flow<List<WatchHistoryEntity>>
+
+    @Query("SELECT * FROM watch_history WHERE statusId = :statusId ORDER BY watchedAt DESC")
     suspend fun getByStatus(statusId: Int): List<WatchHistoryEntity>
 
     @Upsert

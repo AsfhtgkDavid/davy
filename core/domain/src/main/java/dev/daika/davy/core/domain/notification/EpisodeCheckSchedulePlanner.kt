@@ -3,63 +3,63 @@ package dev.daika.davy.core.domain.notification
 import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import javax.inject.Inject
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 class EpisodeCheckSchedulePlanner @Inject constructor() {
 
-    fun computeNextCheckDelayMs(
+    fun computeNextCheckDelay(
         items: List<WatchHistoryItem>,
         nowMillis: Long = System.currentTimeMillis()
-    ): Long? {
+    ): Duration? {
         val ongoing = items.filter { it.status == AnimeStatus.ONGOING }
         if (ongoing.isEmpty()) return null
 
-        val nowSec = nowMillis / 1000L
         val minDelay = ongoing.minOf { item ->
-            delayForItem(item, nowMillis, nowSec)
+            delayForItem(item, nowMillis)
         }
-        return minDelay.coerceIn(MIN_CHECK_DELAY_MS, MAX_CHECK_DELAY_MS)
+        return minDelay.coerceIn(MIN_CHECK_DELAY, MAX_CHECK_DELAY)
     }
 
     private fun delayForItem(
         item: WatchHistoryItem,
         nowMillis: Long,
-        nowSec: Long
-    ): Long {
-        val elapsedSinceUpdate = (nowMillis - item.updatedAt).coerceAtLeast(0L)
-        val waitingForUpload = item.availableEpisodes < item.airedEpisodes
-        val nextSec = item.nextEpisodeAtSec
+    ): Duration {
+        val elapsedSinceUpdate = (nowMillis - item.updatedAt).coerceAtLeast(0L).milliseconds
+        val nextEpisodeAtMillis = item.nextEpisodeAtMillis
 
         return when {
-            waitingForUpload -> {
-                (UPLOAD_POLL_INTERVAL_MS - elapsedSinceUpdate).coerceAtLeast(MIN_CHECK_DELAY_MS)
+            item.isWaitingForUpload -> {
+                (UPLOAD_POLL_INTERVAL - elapsedSinceUpdate).coerceAtLeast(MIN_CHECK_DELAY)
             }
 
-            nextSec == null -> {
-                (MISSING_SCHEDULE_POLL_INTERVAL_MS - elapsedSinceUpdate).coerceAtLeast(
-                    MIN_CHECK_DELAY_MS
-                )
+            nextEpisodeAtMillis == null -> {
+                (MISSING_SCHEDULE_POLL_INTERVAL - elapsedSinceUpdate).coerceAtLeast(MIN_CHECK_DELAY)
             }
 
-            nextSec <= nowSec -> {
-                if (elapsedSinceUpdate < UPLOAD_POLL_INTERVAL_MS) {
-                    UPLOAD_POLL_INTERVAL_MS - elapsedSinceUpdate
+            item.hasNextEpisodeAired(nowMillis) -> {
+                if (elapsedSinceUpdate < UPLOAD_POLL_INTERVAL) {
+                    UPLOAD_POLL_INTERVAL - elapsedSinceUpdate
                 } else {
-                    MIN_CHECK_DELAY_MS
+                    MIN_CHECK_DELAY
                 }
             }
 
             else -> {
-                val targetMillis = nextSec * 1000L + POST_AIR_BUFFER_MS
-                (targetMillis - nowMillis).coerceAtLeast(MIN_CHECK_DELAY_MS)
+                val targetDelay = (nextEpisodeAtMillis - nowMillis).milliseconds + POST_AIR_BUFFER
+                targetDelay.coerceAtLeast(MIN_CHECK_DELAY)
             }
         }
     }
 
     companion object {
-        const val MIN_CHECK_DELAY_MS = 60L * 1000L
-        const val POST_AIR_BUFFER_MS = 5L * 60L * 1000L
-        const val UPLOAD_POLL_INTERVAL_MS = 90L * 60L * 1000L
-        const val MISSING_SCHEDULE_POLL_INTERVAL_MS = 6L * 60L * 60L * 1000L
-        const val MAX_CHECK_DELAY_MS = 7L * 24L * 60L * 60L * 1000L
+        val MIN_CHECK_DELAY: Duration = 1.minutes
+        val POST_AIR_BUFFER: Duration = 5.minutes
+        val UPLOAD_POLL_INTERVAL: Duration = 90.minutes
+        val MISSING_SCHEDULE_POLL_INTERVAL: Duration = 6.hours
+        val MAX_CHECK_DELAY: Duration = 7.days
     }
 }

@@ -20,6 +20,11 @@ class FakeHistoryRepository : HistoryRepository {
     override fun observeByAnimeId(animeId: Int): Flow<WatchHistoryItem?> =
         items.map { it[animeId] }
 
+    override fun observeByStatus(status: AnimeStatus): Flow<List<WatchHistoryItem>> =
+        items.map { map ->
+            map.values.filter { it.status == status }.sortedByDescending { it.watchedAt }
+        }
+
     override suspend fun getByAnimeId(animeId: Int): WatchHistoryItem? =
         items.value[animeId]
 

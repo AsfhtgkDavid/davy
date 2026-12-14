@@ -22,6 +22,9 @@ class LocalHistoryRepository @Inject constructor(
     override fun observeByAnimeId(animeId: Int): Flow<WatchHistoryItem?> =
         dao.observeByAnimeId(animeId).map { it?.toDomain() }
 
+    override fun observeByStatus(status: AnimeStatus): Flow<List<WatchHistoryItem>> =
+        dao.observeByStatus(status.id).map { list -> list.map { it.toDomain() } }
+
     override suspend fun getByAnimeId(animeId: Int): WatchHistoryItem? =
         dao.getByAnimeId(animeId)?.toDomain()
 

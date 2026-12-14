@@ -1,41 +1,44 @@
 package dev.daika.davy.core.domain.repository
 
 import dev.daika.davy.core.domain.model.NotificationSettings
+import dev.daika.davy.core.domain.model.NotificationTrackingConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 class FakeNotificationPreferencesRepository : NotificationPreferencesRepository {
 
     private val _settings = MutableStateFlow(NotificationSettings())
     override val settings: StateFlow<NotificationSettings> = _settings.asStateFlow()
 
-    private val muted = MutableStateFlow<Set<Int>>(emptySet())
-    private val enabled = MutableStateFlow<Set<Int>>(emptySet())
+    private val _trackingConfig = MutableStateFlow(NotificationTrackingConfig())
+    override val trackingConfig: StateFlow<NotificationTrackingConfig> = _trackingConfig.asStateFlow()
+
     private val lastNotified = mutableMapOf<Int, Int>()
 
     override fun setNotificationsEnabled(enabled: Boolean) {
-        _settings.value = _settings.value.copy(enabled = enabled)
+        updateSettings(_settings.value.copy(enabled = enabled))
     }
 
     override fun setAutoNotifyAllOngoing(enabled: Boolean) {
-        _settings.value = _settings.value.copy(autoNotifyAllOngoing = enabled)
+        updateSettings(_settings.value.copy(autoNotifyAllOngoing = enabled))
     }
 
     override fun observeAnimeNotificationEnabled(animeId: Int): Flow<Boolean> =
-        combine(_settings, muted, enabled) { s, m, e ->
-            if (s.autoNotifyAllOngoing) animeId !in m else animeId in e
-        }.distinctUntilChanged()
+        trackingConfig.map { it.isAnimeEnabled(animeId) }.distinctUntilChanged()
 
     override fun isAnimeNotificationEnabled(animeId: Int): Boolean =
-        if (_settings.value.autoNotifyAllOngoing) animeId !in muted.value else animeId in enabled.value
+        trackingConfig.value.isAnimeEnabled(animeId)
 
     override fun setAnimeNotificationEnabled(animeId: Int, enabled: Boolean) {
-        muted.value = if (enabled) muted.value - animeId else muted.value + animeId
-        this.enabled.value = if (enabled) this.enabled.value + animeId else this.enabled.value - animeId
+        val current = _trackingConfig.value
+        _trackingConfig.value = current.copy(
+            mutedAnimeIds = if (enabled) current.mutedAnimeIds - animeId else current.mutedAnimeIds + animeId,
+            enabledAnimeIds = if (enabled) current.enabledAnimeIds + animeId else current.enabledAnimeIds - animeId,
+        )
     }
 
     override fun getLastNotifiedEpisode(animeId: Int): Int = lastNotified[animeId] ?: 0
@@ -45,8 +48,16 @@ class FakeNotificationPreferencesRepository : NotificationPreferencesRepository 
     }
 
     override fun clearAnimeNotificationState(animeId: Int) {
-        muted.value = muted.value - animeId
-        enabled.value = enabled.value - animeId
+        val current = _trackingConfig.value
+        _trackingConfig.value = current.copy(
+            mutedAnimeIds = current.mutedAnimeIds - animeId,
+            enabledAnimeIds = current.enabledAnimeIds - animeId,
+        )
         lastNotified.remove(animeId)
+    }
+
+    private fun updateSettings(updated: NotificationSettings) {
+        _settings.value = updated
+        _trackingConfig.value = _trackingConfig.value.copy(settings = updated)
     }
 }

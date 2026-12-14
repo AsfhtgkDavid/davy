@@ -42,6 +42,12 @@ class LocalHistoryRepositoryTest {
     }
 
     @Test
+    fun `observeByStatus maps dao entities to domain`() = runTest {
+        every { dao.observeByStatus(AnimeStatus.RELEASED.id) } returns flowOf(listOf(sampleEntity))
+        assertEquals(listOf(sampleDomain), repository.observeByStatus(AnimeStatus.RELEASED).first())
+    }
+
+    @Test
     fun `getByStatus maps dao entities to domain`() = runTest {
         coEvery { dao.getByStatus(AnimeStatus.RELEASED.id) } returns listOf(sampleEntity)
         assertEquals(listOf(sampleDomain), repository.getByStatus(AnimeStatus.RELEASED))

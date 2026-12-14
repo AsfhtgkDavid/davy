@@ -54,6 +54,7 @@ class SettingsScreenViewModelTest {
         settingsFlow.value = NotificationSettings(enabled = true, autoNotifyAllOngoing = false)
         assertTrue(viewModel.uiState.value.notificationsEnabled)
         assertFalse(viewModel.uiState.value.autoNotifyAllOngoing)
+        verify(exactly = 1) { observeNotificationSettingsUseCase() }
     }
 
     @Test

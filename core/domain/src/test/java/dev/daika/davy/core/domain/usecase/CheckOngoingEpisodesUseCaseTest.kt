@@ -35,12 +35,16 @@ class CheckOngoingEpisodesUseCaseTest {
         notificationPrefs.setAutoNotifyAllOngoing(true)
 
         val supportChecker = PlayerSupportChecker { true }
-        useCase = CheckOngoingEpisodesUseCase(
-            historyRepository = historyRepository,
-            notificationPreferencesRepository = notificationPrefs,
+        val syncWatchHistoryItemUseCase = SyncWatchHistoryItemUseCase(
             getAnimeDetailsUseCase = GetAnimeDetailsUseCase(animeRepository, supportChecker),
             getAnimeVideosUseCase = GetAnimeVideosUseCase(animeRepository),
             supportChecker = supportChecker,
+            repository = historyRepository,
+        )
+        useCase = CheckOngoingEpisodesUseCase(
+            historyRepository = historyRepository,
+            notificationPreferencesRepository = notificationPrefs,
+            syncWatchHistoryItemUseCase = syncWatchHistoryItemUseCase,
             schedulePlanner = EpisodeCheckSchedulePlanner(),
         )
     }
@@ -81,7 +85,7 @@ class CheckOngoingEpisodesUseCaseTest {
         val result = useCase(nowMillis = 5_000_000L)
 
         assertTrue(result.newReleases.isEmpty())
-        assertNull(result.nextCheckDelayMs)
+        assertNull(result.nextCheckDelay)
         assertNull(animeRepository.lastRequestedAnimeId)
     }
 
@@ -93,7 +97,7 @@ class CheckOngoingEpisodesUseCaseTest {
         val result = useCase(nowMillis = 5_000_000L)
 
         assertTrue(result.newReleases.isEmpty())
-        assertNull(result.nextCheckDelayMs)
+        assertNull(result.nextCheckDelay)
         assertNull(animeRepository.lastRequestedAnimeId)
     }
 
