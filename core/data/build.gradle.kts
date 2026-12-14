@@ -39,6 +39,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.davy.parsers)
     implementation(libs.androidx.paging.runtime)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.hilt.android)
     implementation(libs.androidx.room.runtime)
     ksp(libs.hilt.android.compiler)

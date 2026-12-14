@@ -9,6 +9,7 @@ import dev.daika.davy.core.domain.model.SyncState
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.repository.FakeAnimeRepository
 import dev.daika.davy.core.domain.repository.FakeHistoryRepository
+import dev.daika.davy.core.domain.repository.FakeNotificationPreferencesRepository
 import dev.daika.davy.core.domain.repository.PlayerSupportChecker
 import dev.daika.davy.core.domain.tracker.TrackingProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,11 +27,24 @@ class HistoryUseCasesTest {
 
     private lateinit var historyRepository: FakeHistoryRepository
     private lateinit var animeRepository: FakeAnimeRepository
+    private lateinit var notificationPreferences: FakeNotificationPreferencesRepository
 
     @Before
     fun setup() {
         historyRepository = FakeHistoryRepository()
         animeRepository = FakeAnimeRepository()
+        notificationPreferences = FakeNotificationPreferencesRepository()
+    }
+
+    private fun createRefreshUseCase(): RefreshWatchHistoryItemUseCase {
+        val supportChecker = PlayerSupportChecker { true }
+        val syncUseCase = SyncWatchHistoryItemUseCase(
+            getAnimeDetailsUseCase = GetAnimeDetailsUseCase(animeRepository, supportChecker),
+            getAnimeVideosUseCase = GetAnimeVideosUseCase(animeRepository),
+            supportChecker = supportChecker,
+            repository = historyRepository,
+        )
+        return RefreshWatchHistoryItemUseCase(syncUseCase)
     }
 
     private class FakeTrackingProvider(
@@ -96,7 +110,7 @@ class HistoryUseCasesTest {
             assertEquals(item1, ObserveAnimeHistoryUseCase(historyRepository)(1).first())
             assertEquals(item2, GetAnimeHistoryUseCase(historyRepository)(2))
 
-            RemoveHistoryItemUseCase(historyRepository)(1)
+            RemoveHistoryItemUseCase(historyRepository, notificationPreferences)(1)
             assertNull(GetAnimeHistoryUseCase(historyRepository)(1))
         }
 
@@ -146,11 +160,7 @@ class HistoryUseCasesTest {
 
     @Test
     fun `RefreshWatchHistoryItemUseCase skips refresh within cooldown`() = runTest {
-        val useCase = RefreshWatchHistoryItemUseCase(
-            GetAnimeDetailsUseCase(animeRepository, PlayerSupportChecker { true }),
-            GetAnimeVideosUseCase(animeRepository),
-            historyRepository
-        )
+        val useCase = createRefreshUseCase()
 
         val item = sampleItem(availableEpisodes = 4, airedEpisodes = 5, updatedAt = 10_000L)
         val result = useCase(item, nowMillis = 10_000L + 1_000L)
@@ -182,11 +192,7 @@ class HistoryUseCasesTest {
                 )
             )
 
-            val useCase = RefreshWatchHistoryItemUseCase(
-                GetAnimeDetailsUseCase(animeRepository, PlayerSupportChecker { true }),
-                GetAnimeVideosUseCase(animeRepository),
-                historyRepository
-            )
+            val useCase = createRefreshUseCase()
 
             val result = useCase(item, nowMillis = 5_000_000L)
 
@@ -215,11 +221,7 @@ class HistoryUseCasesTest {
             )
         )
 
-        val useCase = RefreshWatchHistoryItemUseCase(
-            GetAnimeDetailsUseCase(animeRepository, PlayerSupportChecker { true }),
-            GetAnimeVideosUseCase(animeRepository),
-            historyRepository
-        )
+        val useCase = createRefreshUseCase()
 
         val result = useCase(item, nowMillis = 5_000_000L)
 
@@ -245,15 +247,62 @@ class HistoryUseCasesTest {
                 )
             )
 
-            val useCase = RefreshWatchHistoryItemUseCase(
-                GetAnimeDetailsUseCase(animeRepository, PlayerSupportChecker { true }),
-                GetAnimeVideosUseCase(animeRepository),
-                historyRepository
-            )
+            val useCase = createRefreshUseCase()
 
             val result = useCase(item, nowMillis = 5_000_000L)
 
             assertTrue(result.isSuccess)
             assertNull(historyRepository.getByAnimeId(item.animeId))
+        }
+
+    @Test
+    fun `SyncWatchHistoryItemUseCase respects onlySupportedPlayers when fetchDetails is true`() =
+        runTest {
+            val item = sampleItem(availableEpisodes = 5, nextEpisodeAtSec = 1000L, updatedAt = 0L)
+            historyRepository.upsert(item)
+            animeRepository.animeDetailsToReturn = Anime(
+                id = 1,
+                title = "Test",
+                description = "",
+                url = "",
+                poster = "",
+                status = AnimeStatus.ONGOING,
+                totalEpisodes = 12,
+                airedEpisodes = 6,
+                nextEpisodeDate = null,
+                translations = listOf(
+                    AnimeTranslation(
+                        "Dub",
+                        listOf(
+                            AnimePlayer("Kodik", listOf(AnimeEpisode(1, "5", "//u"))),
+                            AnimePlayer("Unsupported", listOf(AnimeEpisode(2, "6", "//u"))),
+                        )
+                    )
+                )
+            )
+
+            val supportChecker = PlayerSupportChecker { it == "Kodik" }
+            val syncUseCase = SyncWatchHistoryItemUseCase(
+                getAnimeDetailsUseCase = GetAnimeDetailsUseCase(animeRepository, supportChecker),
+                getAnimeVideosUseCase = GetAnimeVideosUseCase(animeRepository),
+                supportChecker = supportChecker,
+                repository = historyRepository,
+            )
+
+            val filtered = syncUseCase(
+                animeId = 1,
+                fetchDetails = true,
+                onlySupportedPlayers = true,
+                nowMillis = 5_000_000L,
+            )
+            assertEquals(5, filtered?.availableEpisodes)
+
+            val unfiltered = syncUseCase(
+                animeId = 1,
+                fetchDetails = true,
+                onlySupportedPlayers = false,
+                nowMillis = 6_000_000L,
+            )
+            assertEquals(6, unfiltered?.availableEpisodes)
         }
 }

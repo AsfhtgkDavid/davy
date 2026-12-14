@@ -1,6 +1,7 @@
 package dev.daika.davy.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -25,10 +26,15 @@ import dev.daika.davy.feature.player.ui.tv.TvPlayerScreen
 import dev.daika.davy.feature.search.SearchScreenDestination
 import dev.daika.davy.feature.search.ui.mobile.MobileSearchScreen
 import dev.daika.davy.feature.search.ui.tv.TvSearchScreen
+import dev.daika.davy.feature.settings.SettingsScreenDestination
+import dev.daika.davy.feature.settings.ui.mobile.MobileSettingsScreen
+import dev.daika.davy.feature.settings.ui.tv.TvSettingsScreen
 
 @Composable
 fun AppNavigation(
     modePreferences: ModePreferences,
+    pendingAnimeId: Int? = null,
+    onPendingAnimeConsumed: () -> Unit = {},
 ) {
     val activeMode by modePreferences.currentMode.collectAsStateWithLifecycle()
 
@@ -46,6 +52,8 @@ fun AppNavigation(
         AppMode.MOBILE -> {
             DavyMobileTheme {
                 MobileNavGraph(
+                    pendingAnimeId = pendingAnimeId,
+                    onPendingAnimeConsumed = onPendingAnimeConsumed,
                     onSwitchMode = {
                         modePreferences.setAppMode(AppMode.TV)
                     }
@@ -83,7 +91,10 @@ private fun TvNavGraph(
                 onSearchClicked = {
                     navController.navigate(SearchScreenDestination)
                 },
-                onSwitchModeClicked = onSwitchMode
+                onSwitchModeClicked = onSwitchMode,
+                onSettingsClicked = {
+                    navController.navigate(SettingsScreenDestination)
+                }
             )
         }
         composable<AnimeDetailsScreenDestination> {
@@ -108,14 +119,28 @@ private fun TvNavGraph(
                 }
             )
         }
+        composable<SettingsScreenDestination> {
+            TvSettingsScreen(
+                onSwitchModeClicked = onSwitchMode
+            )
+        }
     }
 }
 
 @Composable
 private fun MobileNavGraph(
+    pendingAnimeId: Int?,
+    onPendingAnimeConsumed: () -> Unit,
     onSwitchMode: () -> Unit
 ) {
     val navController = rememberNavController()
+
+    LaunchedEffect(pendingAnimeId) {
+        if (pendingAnimeId != null) {
+            navController.navigate(AnimeDetailsScreenDestination(pendingAnimeId))
+            onPendingAnimeConsumed()
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -132,6 +157,9 @@ private fun MobileNavGraph(
                 onSwitchModeClicked = onSwitchMode,
                 onHistoryOpened = {
                     navController.navigate(HistoryScreenDestination)
+                },
+                onSettingsClicked = {
+                    navController.navigate(SettingsScreenDestination)
                 }
             )
         }
@@ -165,6 +193,12 @@ private fun MobileNavGraph(
                 onAnimeSelected = { anime ->
                     navController.navigate(AnimeDetailsScreenDestination(anime.id))
                 }
+            )
+        }
+        composable<SettingsScreenDestination> {
+            MobileSettingsScreen(
+                onBackPressed = { navController.popBackStack() },
+                onSwitchModeClicked = onSwitchMode
             )
         }
     }

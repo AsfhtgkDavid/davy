@@ -13,9 +13,10 @@ class GetAnimeDetailsUseCase @Inject constructor(
     suspend operator fun invoke(
         id: Int,
         needVideos: Boolean = false,
-        onlySupportedPlayers: Boolean = true
+        onlySupportedPlayers: Boolean = true,
+        forceRefresh: Boolean = false
     ): Anime {
-        val anime = repository.getAnimeDetails(id, needVideos)
+        val anime = repository.getAnimeDetails(id, needVideos, forceRefresh)
         return if (onlySupportedPlayers) {
             anime.copy(translations = anime.translations.filterSupportedPlayers(supportChecker))
         } else {

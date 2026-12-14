@@ -17,6 +17,9 @@
     <string name="action_open_history">Open history</string>
     <string name="action_open">Open</string>
     <string name="action_remove_from_history">Remove from history</string>
+    <string name="action_disable_notifications">Disable notifications</string>
+    <string name="action_enable_notifications">Enable notifications</string>
+    <string name="action_open_system_settings">System settings</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_back">Back</string>
@@ -25,6 +28,8 @@
     <string name="cd_clear">Clear</string>
     <string name="cd_clear_search_query">Clear search query</string>
     <string name="cd_tv_mode">TV mode</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_more_options">More options</string>
     <string name="cd_play">Play</string>
     <string name="cd_pause">Pause</string>
     <string name="cd_previous_episode">Previous episode</string>
@@ -154,4 +159,26 @@
 
     <!-- Dropdown / Components -->
     <string name="dropdown_select_item">Select an item</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_episodes_name">New episodes</string>
+    <string name="notification_channel_episodes_description">Notifications when new episodes of ongoing anime are released</string>
+    <string name="notification_new_episode_single">Episode %1$d is out</string>
+    <string name="notification_new_episodes_range">Episodes %1$d–%2$d are out</string>
+    <string name="notification_permission_denied">Notification permission is required to receive episode alerts</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_notifications_enabled_title">New episode notifications</string>
+    <string name="settings_notifications_enabled_subtitle">Notify when a new episode is released in an ongoing anime</string>
+    <string name="settings_notifications_auto_all_title">Auto-notify for all ongoing anime</string>
+    <string name="settings_notifications_auto_all_subtitle">Automatically track all ongoing anime from watch history</string>
+    <string name="settings_section_interface">Interface</string>
+    <string name="settings_switch_to_tv_title">Switch to Android TV mode</string>
+    <string name="settings_switch_to_tv_subtitle">Use remote-friendly Leanback layout</string>
+    <string name="settings_switch_to_mobile_title">Switch to Mobile mode</string>
+    <string name="settings_switch_to_mobile_subtitle">Use touch-friendly mobile layout</string>
+    <string name="settings_tv_notifications_unavailable_title">Episode notifications</string>
+    <string name="settings_tv_notifications_unavailable_subtitle">Available in mobile mode on phones and tablets</string>
 </resources>

@@ -1,5 +1,7 @@
 package dev.daika.davy.core.domain.model
 
+import kotlin.time.Duration.Companion.seconds
+
 enum class SyncState {
     LOCAL_ONLY,
     PENDING_SYNC,
@@ -33,6 +35,15 @@ data class WatchHistoryItem(
 
     val isEpisodeCompleted: Boolean
         get() = durationMs > 0L && progressFraction >= 0.9f
+
+    val isWaitingForUpload: Boolean
+        get() = availableEpisodes < airedEpisodes
+
+    val nextEpisodeAtMillis: Long?
+        get() = nextEpisodeAtSec?.seconds?.inWholeMilliseconds
+
+    fun hasNextEpisodeAired(nowMillis: Long): Boolean =
+        nextEpisodeAtMillis?.let { it <= nowMillis } ?: false
 
     fun toAnime(): Anime = Anime(
         id = animeId,

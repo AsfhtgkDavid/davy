@@ -30,6 +30,7 @@ class FakeAnimeRepository : AnimeRepository {
 
     var lastRequestedAnimeId: Int? = null
     var lastNeedVideos: Boolean? = null
+    var lastForceRefresh: Boolean? = null
     var lastSearchQuery: String? = null
     var lastSearchFilter: AnimeFilterState? = null
     var videosToReturn: List<AnimeTranslation> = emptyList()
@@ -39,10 +40,11 @@ class FakeAnimeRepository : AnimeRepository {
         return feedToReturn
     }
 
-    override suspend fun getAnimeDetails(id: Int, needVideos: Boolean): Anime {
+    override suspend fun getAnimeDetails(id: Int, needVideos: Boolean, forceRefresh: Boolean): Anime {
         if (shouldThrowError) throw IllegalStateException(errorMessage)
         lastRequestedAnimeId = id
         lastNeedVideos = needVideos
+        lastForceRefresh = forceRefresh
         return animeDetailsToReturn
     }
 
@@ -57,9 +59,10 @@ class FakeAnimeRepository : AnimeRepository {
         return genresToReturn
     }
 
-    override suspend fun getAnimeVideos(id: Int): List<AnimeTranslation> {
+    override suspend fun getAnimeVideos(id: Int, forceRefresh: Boolean): List<AnimeTranslation> {
         if (shouldThrowError) throw IllegalStateException(errorMessage)
         lastRequestedAnimeId = id
+        lastForceRefresh = forceRefresh
         return videosToReturn
     }
 }

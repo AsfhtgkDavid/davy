@@ -2,6 +2,7 @@ package dev.daika.davy.core.data.repository
 
 import dev.daika.davy.core.data.local.WatchHistoryDao
 import dev.daika.davy.core.data.local.WatchHistoryEntity
+import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.SyncState
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.repository.HistoryRepository
@@ -21,8 +22,14 @@ class LocalHistoryRepository @Inject constructor(
     override fun observeByAnimeId(animeId: Int): Flow<WatchHistoryItem?> =
         dao.observeByAnimeId(animeId).map { it?.toDomain() }
 
+    override fun observeByStatus(status: AnimeStatus): Flow<List<WatchHistoryItem>> =
+        dao.observeByStatus(status.id).map { list -> list.map { it.toDomain() } }
+
     override suspend fun getByAnimeId(animeId: Int): WatchHistoryItem? =
         dao.getByAnimeId(animeId)?.toDomain()
+
+    override suspend fun getByStatus(status: AnimeStatus): List<WatchHistoryItem> =
+        dao.getByStatus(status.id).map { it.toDomain() }
 
     override suspend fun upsert(item: WatchHistoryItem) =
         dao.upsert(WatchHistoryEntity.fromDomain(item))

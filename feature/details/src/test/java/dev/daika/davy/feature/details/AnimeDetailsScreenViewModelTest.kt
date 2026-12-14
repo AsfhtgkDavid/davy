@@ -7,11 +7,14 @@ import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeHistoryUseCase
+import dev.daika.davy.core.domain.usecase.ObserveAnimeNotificationEnabledUseCase
 import dev.daika.davy.core.domain.usecase.RemoveHistoryItemUseCase
+import dev.daika.davy.core.domain.usecase.SetAnimeNotificationEnabledUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
@@ -19,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -32,8 +36,11 @@ class AnimeDetailsScreenViewModelTest {
 
     private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase = mockk()
     private val observeAnimeHistoryUseCase: ObserveAnimeHistoryUseCase = mockk()
+    private val observeAnimeNotificationEnabledUseCase: ObserveAnimeNotificationEnabledUseCase = mockk()
     private val removeHistoryItemUseCase: RemoveHistoryItemUseCase = mockk(relaxed = true)
+    private val setAnimeNotificationEnabledUseCase: SetAnimeNotificationEnabledUseCase = mockk(relaxed = true)
     private val historyFlow = MutableStateFlow<WatchHistoryItem?>(null)
+    private val notificationEnabledFlow = MutableStateFlow(true)
 
     private val sampleAnime = Anime(
         id = 123,
@@ -67,13 +74,16 @@ class AnimeDetailsScreenViewModelTest {
     @Before
     fun setup() {
         every { observeAnimeHistoryUseCase(any()) } returns historyFlow
+        every { observeAnimeNotificationEnabledUseCase(any()) } returns notificationEnabledFlow
     }
 
     private fun createViewModel(animeId: Int = 123) = AnimeDetailsScreenViewModel(
         savedStateHandle = SavedStateHandle(mapOf("animeId" to animeId)),
         observeAnimeHistoryUseCase = observeAnimeHistoryUseCase,
+        observeAnimeNotificationEnabledUseCase = observeAnimeNotificationEnabledUseCase,
         getAnimeDetailsUseCase = getAnimeDetailsUseCase,
-        removeHistoryItemUseCase = removeHistoryItemUseCase
+        removeHistoryItemUseCase = removeHistoryItemUseCase,
+        setAnimeNotificationEnabledUseCase = setAnimeNotificationEnabledUseCase
     )
 
     @Test
@@ -91,6 +101,7 @@ class AnimeDetailsScreenViewModelTest {
         val success = state as AnimeDetailsScreenUiState.Success
         assertEquals(sampleAnime, success.anime)
         assertEquals(sampleHistory, success.history)
+        assertTrue(success.isNotificationEnabled)
     }
 
     @Test
@@ -143,5 +154,24 @@ class AnimeDetailsScreenViewModelTest {
         viewModel.removeHistoryItem()
 
         coVerify(exactly = 0) { removeHistoryItemUseCase(any()) }
+    }
+
+    @Test
+    fun `toggleAnimeNotification flips current notification enabled state`() = runTest {
+        coEvery { getAnimeDetailsUseCase(123, true) } returns sampleAnime
+        notificationEnabledFlow.value = true
+        val viewModel = createViewModel(123)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
+
+        viewModel.toggleAnimeNotification()
+        verify(exactly = 1) { setAnimeNotificationEnabledUseCase(123, false) }
+
+        notificationEnabledFlow.value = false
+        assertFalse((viewModel.uiState.value as AnimeDetailsScreenUiState.Success).isNotificationEnabled)
+
+        viewModel.toggleAnimeNotification()
+        verify(exactly = 1) { setAnimeNotificationEnabledUseCase(123, true) }
     }
 }

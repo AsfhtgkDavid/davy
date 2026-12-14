@@ -1,9 +1,12 @@
 package dev.daika.davy.core.domain.usecase
 
-import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.SyncState
 import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.model.filterSupportedPlayers
+import dev.daika.davy.core.domain.model.maxAvailableEpisode
 import dev.daika.davy.core.domain.repository.HistoryRepository
+import dev.daika.davy.core.domain.repository.NotificationPreferencesRepository
+import dev.daika.davy.core.domain.repository.PlayerSupportChecker
 import dev.daika.davy.core.domain.tracker.TrackingProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -12,8 +15,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Qualifier
-import kotlin.collections.asSequence
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -41,9 +46,13 @@ class GetAnimeHistoryUseCase @Inject constructor(
 }
 
 class RemoveHistoryItemUseCase @Inject constructor(
-    private val repository: HistoryRepository
+    private val repository: HistoryRepository,
+    private val notificationPreferencesRepository: NotificationPreferencesRepository,
 ) {
-    suspend operator fun invoke(animeId: Int) = repository.remove(animeId)
+    suspend operator fun invoke(animeId: Int) {
+        repository.remove(animeId)
+        notificationPreferencesRepository.clearAnimeNotificationState(animeId)
+    }
 }
 
 class SaveWatchProgressUseCase @Inject constructor(
@@ -89,47 +98,81 @@ class SaveWatchProgressUseCase @Inject constructor(
     }
 }
 
-class RefreshWatchHistoryItemUseCase @Inject constructor(
+class SyncWatchHistoryItemUseCase @Inject constructor(
     private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
     private val getAnimeVideosUseCase: GetAnimeVideosUseCase,
-    private val repository: HistoryRepository
+    private val supportChecker: PlayerSupportChecker,
+    private val repository: HistoryRepository,
+) {
+    suspend operator fun invoke(
+        animeId: Int,
+        fetchDetails: Boolean,
+        forceRefresh: Boolean = false,
+        onlySupportedPlayers: Boolean = false,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): WatchHistoryItem? {
+        val updatedItem = if (fetchDetails) {
+            val anime = getAnimeDetailsUseCase(
+                id = animeId,
+                needVideos = true,
+                onlySupportedPlayers = onlySupportedPlayers,
+                forceRefresh = forceRefresh,
+            )
+            val latest = repository.getByAnimeId(animeId) ?: return null
+            latest.copy(
+                status = anime.status,
+                totalEpisodes = anime.totalEpisodes,
+                airedEpisodes = anime.airedEpisodes,
+                nextEpisodeAtSec = anime.nextEpisodeDate,
+                availableEpisodes = anime.translations.maxAvailableEpisode()
+                    ?: latest.availableEpisodes,
+                updatedAt = nowMillis,
+            )
+        } else {
+            val rawTranslations = getAnimeVideosUseCase(
+                id = animeId,
+                forceRefresh = forceRefresh,
+            )
+            val translations = if (onlySupportedPlayers) {
+                rawTranslations.filterSupportedPlayers(supportChecker)
+            } else {
+                rawTranslations
+            }
+            val latest = repository.getByAnimeId(animeId) ?: return null
+            latest.copy(
+                availableEpisodes = translations.maxAvailableEpisode()
+                    ?: latest.availableEpisodes,
+                updatedAt = nowMillis,
+            )
+        }
+        repository.upsert(updatedItem)
+        return updatedItem
+    }
+}
+
+class RefreshWatchHistoryItemUseCase @Inject constructor(
+    private val syncWatchHistoryItemUseCase: SyncWatchHistoryItemUseCase,
 ) {
     suspend operator fun invoke(
         item: WatchHistoryItem,
         nowMillis: Long = System.currentTimeMillis()
     ): Result<WatchHistoryItem> {
-        val nowSec = nowMillis / 1000
-        val nextEpisodePassed = item.nextEpisodeAtSec != null && item.nextEpisodeAtSec <= nowSec
-        val waitingForUpload = item.availableEpisodes < item.airedEpisodes
+        val nextEpisodePassed = item.hasNextEpisodeAired(nowMillis)
+        val withinCooldown = (nowMillis - item.updatedAt).milliseconds < REFRESH_COOLDOWN
 
-        if (nowMillis - item.updatedAt < REFRESH_COOLDOWN_MS || (!nextEpisodePassed && !waitingForUpload)) {
+        if (withinCooldown || (!nextEpisodePassed && !item.isWaitingForUpload)) {
             return Result.success(item)
         }
 
         return try {
-            val updatedItem = if (nextEpisodePassed) {
-                val anime = getAnimeDetailsUseCase(item.animeId, needVideos = true)
-                val latest = repository.getByAnimeId(item.animeId) ?: return Result.success(item)
-                latest.copy(
-                    status = anime.status,
-                    totalEpisodes = anime.totalEpisodes,
-                    airedEpisodes = anime.airedEpisodes,
-                    nextEpisodeAtSec = anime.nextEpisodeDate,
-                    availableEpisodes = anime.translations.maxAvailableEpisode()
-                        ?: latest.availableEpisodes,
-                    updatedAt = nowMillis
-                )
-            } else {
-                val translations = getAnimeVideosUseCase(item.animeId)
-                val latest = repository.getByAnimeId(item.animeId) ?: return Result.success(item)
-                latest.copy(
-                    availableEpisodes = translations.maxAvailableEpisode()
-                        ?: latest.availableEpisodes,
-                    updatedAt = nowMillis
-                )
-            }
-            repository.upsert(updatedItem)
-            Result.success(updatedItem)
+            val updatedItem = syncWatchHistoryItemUseCase(
+                animeId = item.animeId,
+                fetchDetails = nextEpisodePassed,
+                forceRefresh = false,
+                onlySupportedPlayers = false,
+                nowMillis = nowMillis,
+            )
+            Result.success(updatedItem ?: item)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -137,13 +180,7 @@ class RefreshWatchHistoryItemUseCase @Inject constructor(
         }
     }
 
-    private fun List<AnimeTranslation>.maxAvailableEpisode(): Int? = asSequence()
-        .flatMap { it.availablePlayers }
-        .flatMap { it.episodes }
-        .mapNotNull { it.title.toIntOrNull() }
-        .maxOrNull()
-
     private companion object {
-        const val REFRESH_COOLDOWN_MS = 3_600_000L
+        val REFRESH_COOLDOWN: Duration = 1.hours
     }
 }
