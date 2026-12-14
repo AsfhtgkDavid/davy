@@ -45,7 +45,7 @@ class OngoingEpisodeCheckWorkerTest {
         every { entryPoint.episodeNotifier() } returns episodeNotifier
         every { entryPoint.scheduler() } returns scheduler
         every { scheduler.isSchedulingEnabled() } returns true
-        coEvery { scheduler.runWorkerCheck(any<suspend () -> OngoingEpisodesCheckResult>()) } coAnswers {
+        coEvery { scheduler.runWithoutRescheduling(any<suspend () -> OngoingEpisodesCheckResult>()) } coAnswers {
             val block = firstArg<suspend () -> OngoingEpisodesCheckResult>()
             block()
         }

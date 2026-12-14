@@ -121,4 +121,61 @@ class EpisodeCheckSchedulePlannerTest {
         val delay = planner.computeNextCheckDelay(listOf(farItem, waitingItem), nowMillis = nowMillis)
         assertEquals(EpisodeCheckSchedulePlanner.UPLOAD_POLL_INTERVAL, delay)
     }
+
+    @Test
+    fun `determineCheckType returns FULL_DETAILS when next episode aired or missing schedule is due`() {
+        val nowMillis = 10_000_000_000L
+        val airedItem = sampleItem(
+            nextEpisodeAtSec = (nowMillis / 1000L) - 60L,
+            updatedAt = nowMillis
+        )
+        val missingScheduleDueItem = sampleItem(
+            nextEpisodeAtSec = null,
+            updatedAt = nowMillis - EpisodeCheckSchedulePlanner.MISSING_SCHEDULE_POLL_INTERVAL.inWholeMilliseconds
+        )
+
+        assertEquals(
+            EpisodeCheckSchedulePlanner.CheckType.FULL_DETAILS,
+            planner.determineCheckType(airedItem, nowMillis)
+        )
+        assertEquals(
+            EpisodeCheckSchedulePlanner.CheckType.FULL_DETAILS,
+            planner.determineCheckType(missingScheduleDueItem, nowMillis)
+        )
+    }
+
+    @Test
+    fun `determineCheckType returns VIDEOS_ONLY when waiting for upload and NONE otherwise`() {
+        val nowMillis = 10_000_000_000L
+        val futureSec = (nowMillis / 1000L) + 1.hours.inWholeSeconds
+        val waitingItem = sampleItem(
+            availableEpisodes = 5,
+            airedEpisodes = 6,
+            nextEpisodeAtSec = futureSec,
+            updatedAt = nowMillis
+        )
+        val upToDateItem = sampleItem(
+            availableEpisodes = 5,
+            airedEpisodes = 5,
+            nextEpisodeAtSec = futureSec,
+            updatedAt = nowMillis
+        )
+        val freshMissingScheduleItem = sampleItem(
+            nextEpisodeAtSec = null,
+            updatedAt = nowMillis - 1.hours.inWholeMilliseconds
+        )
+
+        assertEquals(
+            EpisodeCheckSchedulePlanner.CheckType.VIDEOS_ONLY,
+            planner.determineCheckType(waitingItem, nowMillis)
+        )
+        assertEquals(
+            EpisodeCheckSchedulePlanner.CheckType.NONE,
+            planner.determineCheckType(upToDateItem, nowMillis)
+        )
+        assertEquals(
+            EpisodeCheckSchedulePlanner.CheckType.NONE,
+            planner.determineCheckType(freshMissingScheduleItem, nowMillis)
+        )
+    }
 }

@@ -116,7 +116,7 @@ fun MobileSettingsScreen(
 
             SettingsSectionHeader(title = stringResource(R.string.settings_section_interface))
 
-            SettingsActionItem(
+            SettingsItemRow(
                 icon = Icons.Default.Tv,
                 title = stringResource(R.string.settings_switch_to_tv_title),
                 subtitle = stringResource(R.string.settings_switch_to_tv_subtitle),
@@ -160,21 +160,6 @@ private fun SettingsSwitchItem(
                 enabled = enabled
             )
         }
-    )
-}
-
-@Composable
-private fun SettingsActionItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) {
-    SettingsItemRow(
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        onClick = onClick
     )
 }
 

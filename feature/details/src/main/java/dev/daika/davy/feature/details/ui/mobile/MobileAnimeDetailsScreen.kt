@@ -70,8 +70,9 @@ fun MobileAnimeDetailsScreen(
     Scaffold(
         topBar = {
             val successState = state as? AnimeDetailsScreenUiState.Success
-            val showNotificationAction = successState?.anime?.status == AnimeStatus.ONGOING
             val showRemoveHistoryAction = successState?.history != null
+            val showNotificationAction =
+                successState?.anime?.status == AnimeStatus.ONGOING && showRemoveHistoryAction
 
             TopAppBar(
                 title = {
@@ -91,7 +92,7 @@ fun MobileAnimeDetailsScreen(
                     }
                 },
                 actions = {
-                    if (successState != null && (showNotificationAction || showRemoveHistoryAction)) {
+                    if (successState != null && showRemoveHistoryAction) {
                         Box {
                             IconButton(onClick = { menuExpanded = true }) {
                                 Icon(

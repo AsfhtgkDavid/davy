@@ -37,7 +37,7 @@ class OngoingEpisodeCheckWorker(
             return Result.success()
         }
 
-        val checkResult = scheduler.runWorkerCheck {
+        val checkResult = scheduler.runWithoutRescheduling {
             entryPoint.checkOngoingEpisodesUseCase().invoke()
         }
 

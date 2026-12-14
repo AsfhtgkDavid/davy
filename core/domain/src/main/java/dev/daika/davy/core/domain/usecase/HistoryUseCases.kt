@@ -115,7 +115,7 @@ class SyncWatchHistoryItemUseCase @Inject constructor(
             val anime = getAnimeDetailsUseCase(
                 id = animeId,
                 needVideos = true,
-                onlySupportedPlayers = true,
+                onlySupportedPlayers = onlySupportedPlayers,
                 forceRefresh = forceRefresh,
             )
             val latest = repository.getByAnimeId(animeId) ?: return null

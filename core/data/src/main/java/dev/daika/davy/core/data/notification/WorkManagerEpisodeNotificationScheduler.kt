@@ -106,7 +106,7 @@ class WorkManagerEpisodeNotificationScheduler internal constructor(
         modePreferences.currentMode.value == AppMode.MOBILE &&
             notificationPreferencesRepository.settings.value.enabled
 
-    override suspend fun <T> runWorkerCheck(block: suspend () -> T): T {
+    override suspend fun <T> runWithoutRescheduling(block: suspend () -> T): T {
         activeWorkerRuns.incrementAndGet()
         return try {
             block()

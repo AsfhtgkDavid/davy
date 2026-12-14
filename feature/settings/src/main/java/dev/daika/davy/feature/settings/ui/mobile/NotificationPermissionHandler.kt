@@ -3,8 +3,6 @@ package dev.daika.davy.feature.settings.ui.mobile
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,8 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.hasNotificationPermission
 import kotlinx.coroutines.launch
 
 @Composable
@@ -50,20 +48,12 @@ internal fun rememberNotificationToggleHandler(
     return { enabled ->
         if (!enabled) {
             onNotificationsEnabledChanged(false)
-        } else if (hasNotificationPermission(context)) {
+        } else if (context.hasNotificationPermission()) {
             onNotificationsEnabledChanged(true)
         } else {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
-}
-
-private fun hasNotificationPermission(context: Context): Boolean {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
-    return ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.POST_NOTIFICATIONS
-    ) == PackageManager.PERMISSION_GRANTED
 }
 
 private fun openAppNotificationSettings(context: Context) {

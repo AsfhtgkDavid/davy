@@ -197,7 +197,7 @@ class WorkManagerEpisodeNotificationSchedulerTest {
     }
 
     @Test
-    fun `suppresses reactive REPLACE while runWorkerCheck is active`() = runTest {
+    fun `suppresses reactive REPLACE while runWithoutRescheduling is active`() = runTest {
         ongoingHistoryFlow.value = listOf(sampleOngoingItem(animeId = 1))
         val scheduler = createScheduler(this)
         scheduler.start()
@@ -210,7 +210,7 @@ class WorkManagerEpisodeNotificationSchedulerTest {
             )
         }
 
-        scheduler.runWorkerCheck {
+        scheduler.runWithoutRescheduling {
             ongoingHistoryFlow.value = listOf(sampleOngoingItem(animeId = 1, availableEpisodes = 6, airedEpisodes = 6))
             advanceUntilIdle()
         }

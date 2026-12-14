@@ -254,4 +254,55 @@ class HistoryUseCasesTest {
             assertTrue(result.isSuccess)
             assertNull(historyRepository.getByAnimeId(item.animeId))
         }
+
+    @Test
+    fun `SyncWatchHistoryItemUseCase respects onlySupportedPlayers when fetchDetails is true`() =
+        runTest {
+            val item = sampleItem(availableEpisodes = 5, nextEpisodeAtSec = 1000L, updatedAt = 0L)
+            historyRepository.upsert(item)
+            animeRepository.animeDetailsToReturn = Anime(
+                id = 1,
+                title = "Test",
+                description = "",
+                url = "",
+                poster = "",
+                status = AnimeStatus.ONGOING,
+                totalEpisodes = 12,
+                airedEpisodes = 6,
+                nextEpisodeDate = null,
+                translations = listOf(
+                    AnimeTranslation(
+                        "Dub",
+                        listOf(
+                            AnimePlayer("Kodik", listOf(AnimeEpisode(1, "5", "//u"))),
+                            AnimePlayer("Unsupported", listOf(AnimeEpisode(2, "6", "//u"))),
+                        )
+                    )
+                )
+            )
+
+            val supportChecker = PlayerSupportChecker { it == "Kodik" }
+            val syncUseCase = SyncWatchHistoryItemUseCase(
+                getAnimeDetailsUseCase = GetAnimeDetailsUseCase(animeRepository, supportChecker),
+                getAnimeVideosUseCase = GetAnimeVideosUseCase(animeRepository),
+                supportChecker = supportChecker,
+                repository = historyRepository,
+            )
+
+            val filtered = syncUseCase(
+                animeId = 1,
+                fetchDetails = true,
+                onlySupportedPlayers = true,
+                nowMillis = 5_000_000L,
+            )
+            assertEquals(5, filtered?.availableEpisodes)
+
+            val unfiltered = syncUseCase(
+                animeId = 1,
+                fetchDetails = true,
+                onlySupportedPlayers = false,
+                nowMillis = 6_000_000L,
+            )
+            assertEquals(6, unfiltered?.availableEpisodes)
+        }
 }

@@ -1,18 +1,14 @@
 package dev.daika.davy.notification
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -23,6 +19,7 @@ import dev.daika.davy.MainActivity
 import dev.daika.davy.core.domain.model.NewEpisodeRelease
 import dev.daika.davy.core.domain.notification.EpisodeNotifier
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.hasNotificationPermission
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -39,7 +36,7 @@ class AndroidEpisodeNotifier internal constructor(
         @ApplicationContext context: Context
     ) : this(
         context = context,
-        permissionChecker = { checkNotificationPermission(context) },
+        permissionChecker = { context.hasNotificationPermission() },
         posterLoader = { url -> loadPosterBitmap(context, url) },
         notificationPoster = { payload -> postSystemNotification(context, payload) },
     )
@@ -108,14 +105,6 @@ class AndroidEpisodeNotifier internal constructor(
             } else {
                 "https://${poster.removePrefix("//")}"
             }
-        }
-
-        private fun checkNotificationPermission(context: Context): Boolean {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
-            return ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
         }
 
         private suspend fun loadPosterBitmap(context: Context, url: String): Bitmap? =
