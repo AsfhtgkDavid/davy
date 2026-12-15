@@ -11,13 +11,8 @@ class QrCodeGeneratorTest {
 
     @Test
     fun `encodeMatrix generates valid QR for all wallets and links`() {
-        val payloads = SupportProjectInfo.cryptoWallets.map { it.address } + listOf(
-            SupportProjectInfo.GITHUB_URL,
-            SupportProjectInfo.GITHUB_ISSUES_URL,
-            SupportProjectInfo.FDROID_URL,
-            SupportProjectInfo.LICENSE_URL,
-            SupportProjectInfo.CONTACT_MAILTO_URI,
-        )
+        val payloads = SupportProjectInfo.cryptoWallets.map { it.address } +
+            SupportProjectInfo.projectLinks.map { it.uri }
 
         payloads.forEach { payload ->
             val matrix = QrCodeGenerator.encodeMatrix(payload, sizePx = 128)

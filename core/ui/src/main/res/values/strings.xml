@@ -196,7 +196,6 @@
     <string name="action_close">Close</string>
     <string name="action_back">Back</string>
     <string name="support_wallet_copied">Copied</string>
-    <string name="support_wallet_tap_to_copy">Tap to copy address</string>
     <string name="support_tv_scan_qr_hint">Scan QR code with your phone</string>
     <string name="cd_copy_address">Copy address</string>
     <string name="cd_show_qr">Show QR code</string>

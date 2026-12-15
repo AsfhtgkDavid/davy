@@ -47,7 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.daika.davy.core.ui.R
-import dev.daika.davy.core.ui.component.MobileAboutDialog
+import dev.daika.davy.core.ui.util.formatAppVersionLabel
 import dev.daika.davy.core.ui.util.getAppVersionName
 import dev.daika.davy.feature.settings.SettingsScreenViewModel
 
@@ -62,11 +62,7 @@ fun MobileSettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val versionName = remember(context) { context.getAppVersionName() }
-    val aboutSubtitle = if (versionName.isNotBlank()) {
-        stringResource(R.string.settings_about_version_format, versionName)
-    } else {
-        stringResource(R.string.app_name)
-    }
+    val aboutSubtitle = formatAppVersionLabel(versionName)
     var showAboutDialog by remember { mutableStateOf(false) }
     val onNotificationsToggle = rememberNotificationToggleHandler(
         snackbarHostState = snackbarHostState,

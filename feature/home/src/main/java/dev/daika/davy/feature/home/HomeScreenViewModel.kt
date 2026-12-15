@@ -6,21 +6,20 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.daika.davy.core.domain.model.Feed
 import dev.daika.davy.core.domain.model.WatchHistoryItem
-import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
-import dev.daika.davy.core.domain.usecase.GetAnimeVideosUseCase
+import dev.daika.davy.core.domain.repository.OnboardingPreferencesRepository
 import dev.daika.davy.core.domain.usecase.GetFeedUseCase
 import dev.daika.davy.core.domain.usecase.ObserveHistoryUseCase
 import dev.daika.davy.core.domain.usecase.RefreshWatchHistoryItemUseCase
 import dev.daika.davy.core.domain.usecase.RemoveHistoryItemUseCase
-import dev.daika.davy.core.domain.usecase.SaveWatchProgressUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 
 @Serializable
 object HomeScreenDestination
@@ -30,7 +29,8 @@ class HomeScreenViewModel @Inject constructor(
     private val getFeedUseCase: GetFeedUseCase,
     private val refreshWatchHistoryItemUseCase: RefreshWatchHistoryItemUseCase,
     private val removeHistoryItemUseCase: RemoveHistoryItemUseCase,
-    observeHistoryUseCase: ObserveHistoryUseCase
+    observeHistoryUseCase: ObserveHistoryUseCase,
+    private val onboardingPreferencesRepository: OnboardingPreferencesRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<HomeScreenUiState>(HomeScreenUiState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -38,6 +38,19 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         emptyList()
+    )
+
+    private val suppressSupportWelcomeForSession = MutableStateFlow(false)
+
+    val shouldShowSupportWelcomeDialog: StateFlow<Boolean> = combine(
+        onboardingPreferencesRepository.hasSeenSupportDialog,
+        suppressSupportWelcomeForSession,
+    ) { hasSeen, suppressed ->
+        !hasSeen && !suppressed
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        !onboardingPreferencesRepository.hasSeenSupportDialog.value,
     )
 
     init {
@@ -69,6 +82,14 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope.launch {
             removeHistoryItemUseCase(animeId)
         }
+    }
+
+    fun suppressSupportWelcomeDialog() {
+        suppressSupportWelcomeForSession.value = true
+    }
+
+    fun dismissSupportWelcomeDialog() {
+        onboardingPreferencesRepository.markSupportDialogSeen()
     }
 }
 

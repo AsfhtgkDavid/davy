@@ -194,7 +194,6 @@
     <string name="action_close">Закрыть</string>
     <string name="action_back">Назад</string>
     <string name="support_wallet_copied">Скопировано</string>
-    <string name="support_wallet_tap_to_copy">Нажмите, чтобы скопировать адрес</string>
     <string name="support_tv_scan_qr_hint">Отсканируйте QR-код телефоном</string>
     <string name="cd_copy_address">Скопировать адрес</string>
     <string name="cd_show_qr">Показать QR-код</string>

@@ -45,6 +45,7 @@ fun TvHomeScreen(
 ) {
     val state by homeScreenViewModel.uiState.collectAsState()
     val history by homeScreenViewModel.history.collectAsState()
+    val shouldShowSupportWelcomeDialog by homeScreenViewModel.shouldShowSupportWelcomeDialog.collectAsState()
 
     var itemForMenu by remember { mutableStateOf<WatchHistoryItem?>(null) }
 
@@ -128,6 +129,12 @@ fun TvHomeScreen(
                 homeScreenViewModel.removeHistoryItem(item.animeId)
             },
             onDismiss = { itemForMenu = null }
+        )
+    }
+
+    if (shouldShowSupportWelcomeDialog) {
+        TvSupportWelcomeDialog(
+            onDismiss = homeScreenViewModel::dismissSupportWelcomeDialog,
         )
     }
 }

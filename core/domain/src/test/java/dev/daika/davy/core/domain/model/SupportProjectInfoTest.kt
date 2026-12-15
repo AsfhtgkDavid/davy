@@ -14,7 +14,14 @@ class SupportProjectInfoTest {
     }
 
     @Test
-    fun `contact mailto matches contact email`() {
-        assertEquals("mailto:${SupportProjectInfo.CONTACT_EMAIL}", SupportProjectInfo.CONTACT_MAILTO_URI)
+    fun `project links cover all link types with non-blank fields`() {
+        assertEquals(ProjectLinkType.entries, SupportProjectInfo.projectLinks.map { it.type })
+        assertTrue(SupportProjectInfo.projectLinks.all { it.displayText.isNotBlank() && it.uri.isNotBlank() })
+    }
+
+    @Test
+    fun `email link uri matches mailto scheme with display email`() {
+        val emailLink = SupportProjectInfo.projectLinks.single { it.type == ProjectLinkType.EMAIL }
+        assertEquals("mailto:${emailLink.displayText}", emailLink.uri)
     }
 }

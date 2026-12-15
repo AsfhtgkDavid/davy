@@ -3,18 +3,12 @@ package dev.daika.davy.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.daika.davy.core.data.preference.ModePreferences
 import dev.daika.davy.core.domain.model.AppMode
-import dev.daika.davy.core.domain.repository.OnboardingPreferencesRepository
-import dev.daika.davy.core.ui.component.MobileSupportWelcomeDialog
-import dev.daika.davy.core.ui.component.TvSupportWelcomeDialog
 import dev.daika.davy.core.ui.theme.DavyMobileTheme
 import dev.daika.davy.core.ui.theme.DavyTvTheme
 import dev.daika.davy.feature.details.AnimeDetailsScreenDestination
@@ -39,19 +33,10 @@ import dev.daika.davy.feature.settings.ui.tv.TvSettingsScreen
 @Composable
 fun AppNavigation(
     modePreferences: ModePreferences,
-    onboardingPreferencesRepository: OnboardingPreferencesRepository,
     pendingAnimeId: Int? = null,
     onPendingAnimeConsumed: () -> Unit = {},
 ) {
     val activeMode by modePreferences.currentMode.collectAsStateWithLifecycle()
-    val hasSeenSupportDialog by onboardingPreferencesRepository.hasSeenSupportDialog.collectAsStateWithLifecycle()
-    var suppressWelcomeForDeepLink by remember { mutableStateOf(pendingAnimeId != null) }
-
-    LaunchedEffect(pendingAnimeId) {
-        if (pendingAnimeId != null) {
-            suppressWelcomeForDeepLink = true
-        }
-    }
 
     when (activeMode) {
         AppMode.TV -> {
@@ -61,13 +46,6 @@ fun AppNavigation(
                         modePreferences.setAppMode(AppMode.MOBILE)
                     }
                 )
-                if (!hasSeenSupportDialog && !suppressWelcomeForDeepLink) {
-                    TvSupportWelcomeDialog(
-                        onDismiss = {
-                            onboardingPreferencesRepository.markSupportDialogSeen()
-                        }
-                    )
-                }
             }
         }
 
@@ -80,13 +58,6 @@ fun AppNavigation(
                         modePreferences.setAppMode(AppMode.TV)
                     }
                 )
-                if (!hasSeenSupportDialog && !suppressWelcomeForDeepLink) {
-                    MobileSupportWelcomeDialog(
-                        onDismiss = {
-                            onboardingPreferencesRepository.markSupportDialogSeen()
-                        }
-                    )
-                }
             }
         }
 
@@ -189,7 +160,8 @@ private fun MobileNavGraph(
                 },
                 onSettingsClicked = {
                     navController.navigate(SettingsScreenDestination)
-                }
+                },
+                suppressWelcomeDialog = pendingAnimeId != null,
             )
         }
         composable<AnimeDetailsScreenDestination> {

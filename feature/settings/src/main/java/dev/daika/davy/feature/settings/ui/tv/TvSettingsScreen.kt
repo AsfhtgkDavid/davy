@@ -38,7 +38,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import dev.daika.davy.core.ui.R
-import dev.daika.davy.core.ui.component.TvAboutDialog
+import dev.daika.davy.core.ui.util.formatAppVersionLabel
 import dev.daika.davy.core.ui.util.getAppVersionName
 
 @Composable
@@ -48,11 +48,7 @@ fun TvSettingsScreen(
     val firstItemFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val versionName = remember(context) { context.getAppVersionName() }
-    val aboutSubtitle = if (versionName.isNotBlank()) {
-        stringResource(R.string.settings_about_version_format, versionName)
-    } else {
-        stringResource(R.string.app_name)
-    }
+    val aboutSubtitle = formatAppVersionLabel(versionName)
     var showAboutDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {

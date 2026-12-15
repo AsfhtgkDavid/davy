@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import dev.daika.davy.core.data.preference.ModePreferences
-import dev.daika.davy.core.domain.repository.OnboardingPreferencesRepository
 import dev.daika.davy.navigation.AppNavigation
 import dev.daika.davy.notification.AndroidEpisodeNotifier
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,9 +22,6 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var modePreferences: ModePreferences
-
-    @Inject
-    lateinit var onboardingPreferencesRepository: OnboardingPreferencesRepository
 
     private val pendingAnimeId = MutableStateFlow<Int?>(null)
 
@@ -43,7 +39,6 @@ class MainActivity : ComponentActivity() {
             ) {
                 AppNavigation(
                     modePreferences = modePreferences,
-                    onboardingPreferencesRepository = onboardingPreferencesRepository,
                     pendingAnimeId = targetAnimeId,
                     onPendingAnimeConsumed = { pendingAnimeId.value = null }
                 )

@@ -11,32 +11,31 @@ fun Context.copyTextToClipboard(label: String, text: String) {
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
 }
 
-fun Context.openExternalUrl(url: String): Boolean {
-    val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
-        if (findActivity() == null) {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-    }
-    return runCatching {
-        startActivity(intent)
-        true
-    }.getOrElse {
-        copyTextToClipboard(label = url, text = url)
-        false
-    }
-}
+fun Context.openExternalUrl(url: String): Boolean = launchIntentOrCopyFallback(
+    intent = Intent(Intent.ACTION_VIEW, url.toUri()),
+    fallbackLabel = url,
+    fallbackText = url,
+)
 
-fun Context.openEmailClient(email: String): Boolean {
-    val intent = Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()).apply {
-        if (findActivity() == null) {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+fun Context.openEmailClient(email: String): Boolean = launchIntentOrCopyFallback(
+    intent = Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()),
+    fallbackLabel = email,
+    fallbackText = email,
+)
+
+private fun Context.launchIntentOrCopyFallback(
+    intent: Intent,
+    fallbackLabel: String,
+    fallbackText: String,
+): Boolean {
+    if (findActivity() == null) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     return runCatching {
         startActivity(intent)
         true
     }.getOrElse {
-        copyTextToClipboard(label = email, text = email)
+        copyTextToClipboard(label = fallbackLabel, text = fallbackText)
         false
     }
 }
