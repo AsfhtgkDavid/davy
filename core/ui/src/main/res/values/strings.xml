@@ -181,4 +181,34 @@
     <string name="settings_switch_to_mobile_subtitle">Use touch-friendly mobile layout</string>
     <string name="settings_tv_notifications_unavailable_title">Episode notifications</string>
     <string name="settings_tv_notifications_unavailable_subtitle">Available in mobile mode on phones and tablets</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_about_title">About app</string>
+    <string name="settings_about_version_format" translatable="false">DAVY v%1$s</string>
+
+    <!-- Welcome Support & About Dialogs -->
+    <string name="welcome_support_title">DAVY is completely free</string>
+    <string name="welcome_support_body">DAVY is completely free, has no ads, and is built and maintained purely on the enthusiasm of one developer.\n\nSupport is completely optional — there is never any pressure. If you would like to help keep the project going, crypto wallets are available below and anytime in Settings → About.</string>
+    <string name="welcome_support_action_support">Support</string>
+    <string name="welcome_support_action_continue">Continue</string>
+    <string name="welcome_support_wallets_title">Support DAVY</string>
+    <string name="welcome_support_wallets_subtitle">Every contribution is completely voluntary and helps keep the project going.</string>
+    <string name="action_done">Done</string>
+    <string name="action_close">Close</string>
+    <string name="action_back">Back</string>
+    <string name="support_wallet_copied">Copied</string>
+    <string name="support_wallet_tap_to_copy">Tap to copy address</string>
+    <string name="support_tv_scan_qr_hint">Scan QR code with your phone</string>
+    <string name="cd_copy_address">Copy address</string>
+    <string name="cd_show_qr">Show QR code</string>
+    <string name="cd_hide_qr">Hide QR code</string>
+    <string name="cd_qr_code">QR code for %1$s</string>
+    <string name="about_description">Free, open-source anime app without ads or tracking. Built and maintained by one developer on pure enthusiasm.</string>
+    <string name="about_section_support">Support the project (optional)</string>
+    <string name="about_section_links">Project &amp; contact</string>
+    <string name="about_link_github_title" translatable="false">GitHub</string>
+    <string name="about_link_issues_title">Report an issue</string>
+    <string name="about_link_fdroid_title" translatable="false">F-Droid</string>
+    <string name="about_link_email_title">Contact developer</string>
+    <string name="about_link_license_title">License</string>
+    <string name="about_copied_fallback">Copied to clipboard</string>
 </resources>
