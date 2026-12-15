@@ -14,16 +14,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,12 +38,18 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.formatAppVersionLabel
+import dev.daika.davy.core.ui.util.getAppVersionName
 
 @Composable
 fun TvSettingsScreen(
     onSwitchModeClicked: () -> Unit,
 ) {
     val firstItemFocusRequester = remember { FocusRequester() }
+    val context = LocalContext.current
+    val versionName = remember(context) { context.getAppVersionName() }
+    val aboutSubtitle = formatAppVersionLabel(versionName)
+    var showAboutDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         runCatching { firstItemFocusRequester.requestFocus() }
@@ -88,6 +99,27 @@ fun TvSettingsScreen(
                 onClick = {}
             )
         }
+
+        item {
+            Spacer(modifier = Modifier.height(8.dp))
+            TvSettingsSectionHeader(title = stringResource(R.string.settings_section_about))
+        }
+
+        item {
+            TvSettingsActionCard(
+                icon = Icons.Default.Info,
+                title = stringResource(R.string.settings_about_title),
+                subtitle = aboutSubtitle,
+                onClick = { showAboutDialog = true }
+            )
+        }
+    }
+
+    if (showAboutDialog) {
+        TvAboutDialog(
+            versionName = versionName,
+            onDismiss = { showAboutDialog = false },
+        )
     }
 }
 

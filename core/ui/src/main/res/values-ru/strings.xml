@@ -180,4 +180,30 @@
     <string name="settings_switch_to_mobile_subtitle">Сенсорный интерфейс для смартфонов и планшетов</string>
     <string name="settings_tv_notifications_unavailable_title">Уведомления о сериях</string>
     <string name="settings_tv_notifications_unavailable_subtitle">Доступны в мобильном режиме на смартфонах и планшетах</string>
+    <string name="settings_section_about">О программе</string>
+    <string name="settings_about_title">О приложении</string>
+
+    <!-- Welcome Support & About Dialogs -->
+    <string name="welcome_support_title">DAVY — бесплатный проект</string>
+    <string name="welcome_support_body">DAVY полностью бесплатен, не содержит рекламы и живёт исключительно на энтузиазме одного человека.\n\nПоддержка абсолютно добровольна — мы ни к чему не принуждаем. Если всё же захотите помочь развитию проекта, криптокошельки доступны по кнопке ниже и в любой момент в «Настройки → О программе».</string>
+    <string name="welcome_support_action_support">Поддержать</string>
+    <string name="welcome_support_action_continue">Продолжить</string>
+    <string name="welcome_support_wallets_title">Поддержать DAVY</string>
+    <string name="welcome_support_wallets_subtitle">Любая помощь полностью добровольна и помогает проекту жить дальше.</string>
+    <string name="action_done">Готово</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_back">Назад</string>
+    <string name="support_wallet_copied">Скопировано</string>
+    <string name="support_tv_scan_qr_hint">Отсканируйте QR-код телефоном</string>
+    <string name="cd_copy_address">Скопировать адрес</string>
+    <string name="cd_show_qr">Показать QR-код</string>
+    <string name="cd_hide_qr">Скрыть QR-код</string>
+    <string name="cd_qr_code">QR-код для %1$s</string>
+    <string name="about_description">Бесплатное приложение с открытым исходным кодом без рекламы и трекинга. Разрабатывается и поддерживается одним человеком на чистом энтузиазме.</string>
+    <string name="about_section_support">Поддержать проект (по желанию)</string>
+    <string name="about_section_links">Проект и обратная связь</string>
+    <string name="about_link_issues_title">Сообщить об ошибке</string>
+    <string name="about_link_email_title">Написать разработчику</string>
+    <string name="about_link_license_title">Лицензия</string>
+    <string name="about_copied_fallback">Скопировано в буфер обмена</string>
 </resources>

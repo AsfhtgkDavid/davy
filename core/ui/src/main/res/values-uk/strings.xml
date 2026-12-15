@@ -180,4 +180,30 @@
     <string name="settings_switch_to_mobile_subtitle">Сенсорний інтерфейс для смартфонів і планшетів</string>
     <string name="settings_tv_notifications_unavailable_title">Сповіщення про серії</string>
     <string name="settings_tv_notifications_unavailable_subtitle">Доступні в мобільному режимі на смартфонах і планшетах</string>
+    <string name="settings_section_about">Про програму</string>
+    <string name="settings_about_title">Про застосунок</string>
+
+    <!-- Welcome Support & About Dialogs -->
+    <string name="welcome_support_title">DAVY — безкоштовний проєкт</string>
+    <string name="welcome_support_body">DAVY повністю безкоштовний, не містить реклами та живе виключно на ентузіазмі однієї людини.\n\nПідтримка абсолютно добровільна — ми нікого не примушуємо. Якщо все ж захочете допомогти розвитку проєкту, криптогаманці доступні за кнопкою нижче та в будь-який момент у «Налаштування → Про програму».</string>
+    <string name="welcome_support_action_support">Підтримати</string>
+    <string name="welcome_support_action_continue">Продовжити</string>
+    <string name="welcome_support_wallets_title">Підтримати DAVY</string>
+    <string name="welcome_support_wallets_subtitle">Будь-яка допомога повністю добровільна й допомагає проєкту жити далі.</string>
+    <string name="action_done">Готово</string>
+    <string name="action_close">Закрити</string>
+    <string name="action_back">Назад</string>
+    <string name="support_wallet_copied">Скопійовано</string>
+    <string name="support_tv_scan_qr_hint">Відскануйте QR-код телефоном</string>
+    <string name="cd_copy_address">Скопіювати адресу</string>
+    <string name="cd_show_qr">Показати QR-код</string>
+    <string name="cd_hide_qr">Сховати QR-код</string>
+    <string name="cd_qr_code">QR-код для %1$s</string>
+    <string name="about_description">Безкоштовний застосунок із відкритим вихідним кодом без реклами та трекінгу. Розробляється й підтримується однією людиною на чистому ентузіазмі.</string>
+    <string name="about_section_support">Підтримати проєкт (за бажанням)</string>
+    <string name="about_section_links">Проєкт і зворотний зв’язок</string>
+    <string name="about_link_issues_title">Повідомити про помилку</string>
+    <string name="about_link_email_title">Написати розробнику</string>
+    <string name="about_link_license_title">Ліцензія</string>
+    <string name="about_copied_fallback">Скопійовано до буфера обміну</string>
 </resources>

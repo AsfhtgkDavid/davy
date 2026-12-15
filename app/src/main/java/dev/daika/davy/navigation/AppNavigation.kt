@@ -160,7 +160,8 @@ private fun MobileNavGraph(
                 },
                 onSettingsClicked = {
                     navController.navigate(SettingsScreenDestination)
-                }
+                },
+                suppressWelcomeDialog = pendingAnimeId != null,
             )
         }
         composable<AnimeDetailsScreenDestination> {

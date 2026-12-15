@@ -3,6 +3,7 @@ package dev.daika.davy.feature.home
 import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.Feed
 import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.repository.OnboardingPreferencesRepository
 import dev.daika.davy.core.domain.usecase.GetFeedUseCase
 import dev.daika.davy.core.domain.usecase.ObserveHistoryUseCase
 import dev.daika.davy.core.domain.usecase.RefreshWatchHistoryItemUseCase
@@ -11,13 +12,16 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -34,12 +38,18 @@ class HomeScreenViewModelTest {
     private val observeHistoryUseCase: ObserveHistoryUseCase = mockk {
         every { this@mockk.invoke(any()) } returns flowOf(emptyList())
     }
+    private val hasSeenSupportDialogFlow = MutableStateFlow(true)
+    private val onboardingPreferencesRepository: OnboardingPreferencesRepository = mockk {
+        every { hasSeenSupportDialog } returns hasSeenSupportDialogFlow
+        every { markSupportDialogSeen() } answers { hasSeenSupportDialogFlow.value = true }
+    }
 
     private fun createViewModel() = HomeScreenViewModel(
         getFeedUseCase = getFeedUseCase,
         refreshWatchHistoryItemUseCase = refreshWatchHistoryItemUseCase,
         removeHistoryItemUseCase = removeHistoryItemUseCase,
-        observeHistoryUseCase = observeHistoryUseCase
+        observeHistoryUseCase = observeHistoryUseCase,
+        onboardingPreferencesRepository = onboardingPreferencesRepository,
     )
 
     @Test
@@ -128,5 +138,33 @@ class HomeScreenViewModelTest {
         viewModel.refreshHistoryItem(item)
 
         coVerify(exactly = 1) { refreshWatchHistoryItemUseCase(item, any()) }
+    }
+
+    @Test
+    fun `shouldShowSupportWelcomeDialog is true when unseen and becomes false on dismiss`() = runTest {
+        hasSeenSupportDialogFlow.value = false
+        coEvery { getFeedUseCase() } returns Feed(1, 2026, emptyList())
+        val viewModel = createViewModel()
+
+        assertTrue(viewModel.shouldShowSupportWelcomeDialog.value)
+
+        viewModel.dismissSupportWelcomeDialog()
+
+        verify(exactly = 1) { onboardingPreferencesRepository.markSupportDialogSeen() }
+        assertFalse(viewModel.shouldShowSupportWelcomeDialog.value)
+    }
+
+    @Test
+    fun `suppressSupportWelcomeDialog hides dialog without marking it seen`() = runTest {
+        hasSeenSupportDialogFlow.value = false
+        coEvery { getFeedUseCase() } returns Feed(1, 2026, emptyList())
+        val viewModel = createViewModel()
+
+        assertTrue(viewModel.shouldShowSupportWelcomeDialog.value)
+
+        viewModel.suppressSupportWelcomeDialog()
+
+        assertFalse(viewModel.shouldShowSupportWelcomeDialog.value)
+        verify(exactly = 0) { onboardingPreferencesRepository.markSupportDialogSeen() }
     }
 }
