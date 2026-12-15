@@ -53,8 +53,8 @@ import dev.daika.davy.core.ui.component.TvWalletItemCard
 import dev.daika.davy.core.ui.component.toQrPreview
 import dev.daika.davy.core.ui.util.formatAppVersionLabel
 import dev.daika.davy.core.ui.util.ignoreUnpairedSelectKeyUp
-import dev.daika.davy.feature.settings.ui.icon
-import dev.daika.davy.feature.settings.ui.titleRes
+import dev.daika.davy.feature.settings.ui.util.icon
+import dev.daika.davy.feature.settings.ui.util.titleRes
 
 @Composable
 internal fun TvAboutDialog(

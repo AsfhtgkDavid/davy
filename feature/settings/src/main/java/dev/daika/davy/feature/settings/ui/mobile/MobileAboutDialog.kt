@@ -55,8 +55,8 @@ import dev.daika.davy.core.ui.component.MobileCryptoWalletList
 import dev.daika.davy.core.ui.util.formatAppVersionLabel
 import dev.daika.davy.core.ui.util.openEmailClient
 import dev.daika.davy.core.ui.util.openExternalUrl
-import dev.daika.davy.feature.settings.ui.icon
-import dev.daika.davy.feature.settings.ui.titleRes
+import dev.daika.davy.feature.settings.ui.util.icon
+import dev.daika.davy.feature.settings.ui.util.titleRes
 import kotlinx.coroutines.delay
 
 @Composable

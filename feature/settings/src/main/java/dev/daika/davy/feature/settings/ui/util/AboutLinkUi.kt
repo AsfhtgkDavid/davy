@@ -1,4 +1,4 @@
-package dev.daika.davy.feature.settings.ui
+package dev.daika.davy.feature.settings.ui.util
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
