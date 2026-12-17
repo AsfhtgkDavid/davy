@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.0] - 2026-12-17
+
+### Added
+
+- New episode notifications for ongoing anime on mobile, with scheduled background checks, global
+  and auto-track toggles, and per-anime notification controls
+  ([#64](https://github.com/AsfhtgkDavid/davy/issues/64)).
+- Dedicated Settings screen on both Mobile and Android TV for managing notifications, switching
+  interface mode, and accessing app info.
+- Translation view statistics and popularity ranking in the dub/translation selector on Mobile and
+  Android TV, displaying formatted view counts, proportional popularity bars, and automatic sorting
+  by popularity ([#46](https://github.com/AsfhtgkDavid/davy/issues/46)).
+- About app dialog in Settings with version info, project/contact links, license, and optional
+  cryptocurrency donation wallets (copyable addresses and QR codes), along with a one-time welcome
+  support dialog.
+
+### Changed
+
+- Added a 24-hour TTL for cached dynamic parser scripts so updated parsers are refreshed
+  automatically without waiting for a playback failure.
+
+### Fixed
+
+- Added a ProGuard/R8 keep rule for `RoomDatabase` subclasses to prevent minification issues in
+  release builds.
+
 ## [1.7.0] - 2026-12-10
 
 ### Added

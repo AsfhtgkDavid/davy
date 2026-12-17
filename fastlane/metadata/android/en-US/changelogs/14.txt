@@ -1,0 +1,11 @@
+Added:
+- New episode notifications for ongoing anime on mobile with scheduled background checks, global and auto-track toggles, and per-anime controls
+- Dedicated Settings screen on both Mobile and Android TV for managing notifications, switching interface mode, and viewing app info
+- Translation view statistics and popularity ranking in the dub/translation selector on Mobile and Android TV, showing formatted view counts, proportional popularity bars, and automatic sorting by popularity
+- About app dialog with version info, project and contact links, license, and optional cryptocurrency donation wallets with copyable addresses and QR codes, plus a one-time welcome support dialog
+
+Changed:
+- Added a 24-hour expiration (TTL) for cached dynamic parser scripts so updated parsers are refreshed automatically without waiting for a playback failure
+
+Fixed:
+- Added a ProGuard/R8 keep rule for RoomDatabase subclasses to prevent minification issues in release builds
