@@ -46,6 +46,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.fillFractionBackground
 import dev.daika.davy.core.ui.util.ifElse
 
 @Composable
@@ -56,7 +57,9 @@ fun <T> TvDropdown(
     onItemSelected: (T) -> Unit,
     isExpanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    itemText: (T) -> String
+    itemText: (T) -> String,
+    itemFillFraction: (T) -> Float = { 0f },
+    trailingContent: (@Composable (item: T, isFocused: Boolean) -> Unit)? = null,
 ) {
     val isEnabled = items.isNotEmpty()
 
@@ -146,8 +149,14 @@ fun <T> TvDropdown(
                     ) {
                         items(items) { item ->
                             val isSelected = item == selectedItem
+                            val fillFraction = itemFillFraction(item)
 
                             var itemFocused by remember { mutableStateOf(false) }
+                            val fillColor = if (itemFocused) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
                             Surface(
                                 onClick = {
                                     onItemSelected(item)
@@ -172,8 +181,12 @@ fun <T> TvDropdown(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .fillFractionBackground(
+                                            fraction = fillFraction,
+                                            color = fillColor,
+                                        )
                                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
@@ -185,6 +198,7 @@ fun <T> TvDropdown(
                                             .weight(1f)
                                             .ifElse(itemFocused, Modifier.basicMarquee())
                                     )
+                                    trailingContent?.invoke(item, itemFocused)
                                 }
                             }
                         }

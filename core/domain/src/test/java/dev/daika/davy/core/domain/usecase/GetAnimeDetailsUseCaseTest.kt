@@ -89,6 +89,46 @@ class GetAnimeDetailsUseCaseTest {
     }
 
     @Test
+    fun `invoke re-sorts filtered translations by recalculated views popularity`() = runTest {
+        supportedUrls = setOf("//kodik.cc/a1", "//kodik.cc/b1")
+        val dubA = AnimeTranslation(
+            title = "Dub A",
+            availablePlayers = listOf(
+                AnimePlayer("Kodik", listOf(AnimeEpisode(1, "1", "//kodik.cc/a1", views = 100L))),
+                AnimePlayer(
+                    "Sibnet",
+                    listOf(
+                        AnimeEpisode(2, "1", "//sibnet/a1", views = 200L),
+                        AnimeEpisode(3, "2", "//sibnet/a2", views = 10_000L),
+                    )
+                ),
+            ),
+            views = 10_300L,
+        )
+        val dubB = AnimeTranslation(
+            title = "Dub B",
+            availablePlayers = listOf(
+                AnimePlayer("Kodik", listOf(AnimeEpisode(4, "1", "//kodik.cc/b1", views = 800L))),
+            ),
+            views = 800L,
+        )
+        repository.animeDetailsToReturn = Anime(
+            id = 9,
+            title = "Frieren",
+            description = "Desc",
+            url = "frieren",
+            poster = "poster.jpg",
+            status = AnimeStatus.RELEASED,
+            translations = listOf(dubA, dubB),
+        )
+
+        val result = useCase(id = 9, needVideos = true)
+
+        assertEquals(listOf("Dub B", "Dub A"), result.translations.map { it.title })
+        assertEquals(listOf(800L, 300L), result.translations.map { it.views })
+    }
+
+    @Test
     fun `invoke with onlySupportedPlayers false returns unfiltered translations`() = runTest {
         val unsupportedPlayer = AnimePlayer(
             player = "Unsupported",

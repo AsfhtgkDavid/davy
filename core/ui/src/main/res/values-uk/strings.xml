@@ -45,6 +45,7 @@
     <string name="cd_collapse_filters">Згорнути фільтри</string>
     <string name="cd_selected">Вибрано</string>
     <string name="cd_anime_poster">Постер %1$s</string>
+    <string name="cd_views">Перегляди</string>
 
     <!-- Errors -->
     <string name="error_something_went_wrong">Щось пішло не так</string>

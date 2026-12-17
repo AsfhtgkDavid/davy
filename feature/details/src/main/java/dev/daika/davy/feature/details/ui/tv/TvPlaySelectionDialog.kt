@@ -39,11 +39,16 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
+import dev.daika.davy.core.domain.model.maxEpisodeCount
+import dev.daika.davy.core.domain.model.totalViews
+import dev.daika.davy.core.domain.model.viewsShare
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.TvDropdown
 import dev.daika.davy.core.ui.util.ifElse
+import dev.daika.davy.feature.details.ui.component.TranslationViewsBadge
 
 @Composable
 fun TvPlaySelectionDialog(
@@ -91,25 +96,15 @@ fun TvPlaySelectionDialog(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 if (isSingleEpisodeTitle) {
-                    TvDropdown(
+                    TvTranslationDropdown(
                         modifier = Modifier.fillMaxWidth(),
-                        items = anime.translations,
-                        selectedItem = selectedTranslation,
-                        onItemSelected = { selectedTranslation = it },
+                        translations = anime.translations,
+                        selectedTranslation = selectedTranslation,
+                        onTranslationSelected = { selectedTranslation = it },
                         isExpanded = isTranslationExpanded,
                         onExpandedChange = {
                             isTranslationExpanded = it
                             if (it) isPlayerExpanded = false
-                        },
-                        itemText = { translation ->
-                            val maxEps = translation.availablePlayers.maxOfOrNull {
-                                it.episodes.size
-                            } ?: 0
-                            context.getString(
-                                R.string.details_translation_episodes_format,
-                                translation.title,
-                                maxEps
-                            )
                         }
                     )
                 } else {
@@ -118,25 +113,15 @@ fun TvPlaySelectionDialog(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        TvDropdown(
+                        TvTranslationDropdown(
                             modifier = Modifier.weight(1f),
-                            items = anime.translations,
-                            selectedItem = selectedTranslation,
-                            onItemSelected = { selectedTranslation = it },
+                            translations = anime.translations,
+                            selectedTranslation = selectedTranslation,
+                            onTranslationSelected = { selectedTranslation = it },
                             isExpanded = isTranslationExpanded,
                             onExpandedChange = {
                                 isTranslationExpanded = it
                                 if (it) isPlayerExpanded = false
-                            },
-                            itemText = { translation ->
-                                val maxEps = translation.availablePlayers.maxOfOrNull {
-                                    it.episodes.size
-                                } ?: 0
-                                context.getString(
-                                    R.string.details_translation_episodes_format,
-                                    translation.title,
-                                    maxEps
-                                )
                             }
                         )
 
@@ -253,4 +238,56 @@ fun TvPlaySelectionDialog(
             }
         }
     }
+}
+
+@Composable
+private fun TvTranslationDropdown(
+    translations: List<AnimeTranslation>,
+    selectedTranslation: AnimeTranslation?,
+    onTranslationSelected: (AnimeTranslation) -> Unit,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val totalViews = remember(translations) { translations.totalViews() }
+    val hasViewStats = totalViews > 0L
+
+    TvDropdown(
+        modifier = modifier,
+        items = translations,
+        selectedItem = selectedTranslation,
+        onItemSelected = onTranslationSelected,
+        isExpanded = isExpanded,
+        onExpandedChange = onExpandedChange,
+        itemText = { translation ->
+            context.getString(
+                R.string.details_translation_episodes_format,
+                translation.title,
+                translation.maxEpisodeCount
+            )
+        },
+        itemFillFraction = { translation ->
+            translation.viewsShare(totalViews)
+        },
+        trailingContent = if (hasViewStats) {
+            { translation, isFocused ->
+                val views = translation.views
+                if (views != null) {
+                    val contentColor = if (isFocused) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    TranslationViewsBadge(
+                        views = views,
+                        contentColor = contentColor,
+                        textStyle = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        } else {
+            null
+        }
+    )
 }

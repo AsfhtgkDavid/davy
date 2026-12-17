@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -34,7 +35,12 @@ import androidx.compose.ui.unit.dp
 import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
+import dev.daika.davy.core.domain.model.maxEpisodeCount
+import dev.daika.davy.core.domain.model.totalViews
+import dev.daika.davy.core.domain.model.viewsShare
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.fillFractionBackground
+import dev.daika.davy.feature.details.ui.component.TranslationViewsBadge
 
 @Composable
 fun MobileEpisodeSelector(
@@ -97,27 +103,60 @@ fun MobileEpisodeSelector(
                     )
                     Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
                 }
+                val totalViews = remember(translations) { translations.totalViews() }
+                val hasViewStats = totalViews > 0L
+                val fillColor = MaterialTheme.colorScheme.primary
+
                 DropdownMenu(
                     expanded = isTranslationDropdownOpen,
-                    onDismissRequest = { isTranslationDropdownOpen = false }
+                    onDismissRequest = { isTranslationDropdownOpen = false },
+                    modifier = Modifier.widthIn(min = 240.dp)
                 ) {
                     translations.forEach { translation ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        R.string.details_translation_episodes_format,
-                                        translation.title,
-                                        translation.availablePlayers.maxOfOrNull { it.episodes.size }
-                                            ?: 0
-                                    )
+                        val isSelected = translation == selectedTranslation
+                        val views = translation.views
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillFractionBackground(
+                                    fraction = translation.viewsShare(totalViews),
+                                    color = fillColor,
                                 )
-                            },
-                            onClick = {
-                                selectedTranslation = translation
-                                isTranslationDropdownOpen = false
-                            }
-                        )
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.details_translation_episodes_format,
+                                            translation.title,
+                                            translation.maxEpisodeCount
+                                        ),
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
+                                    )
+                                },
+                                trailingIcon = if (hasViewStats && views != null) {
+                                    {
+                                        TranslationViewsBadge(
+                                            views = views,
+                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textStyle = MaterialTheme.typography.labelMedium,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    selectedTranslation = translation
+                                    isTranslationDropdownOpen = false
+                                }
+                            )
+                        }
                     }
                 }
             }
