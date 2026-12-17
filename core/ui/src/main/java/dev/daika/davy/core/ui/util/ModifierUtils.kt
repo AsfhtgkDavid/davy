@@ -7,7 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+
+private const val DEFAULT_FILL_FRACTION_ALPHA = 0.18f
 
 fun Modifier.handleDPadKeyEvents(
     onLeft: (() -> Unit)? = null,
@@ -96,6 +101,26 @@ fun Modifier.ignoreUnpairedSelectKeyUp(): Modifier {
             }
 
             else -> false
+        }
+    }
+}
+
+fun Modifier.fillFractionBackground(
+    fraction: Float,
+    color: Color,
+    alpha: Float = DEFAULT_FILL_FRACTION_ALPHA,
+): Modifier {
+    val coercedFraction = fraction.coerceIn(0f, 1f)
+    val fillColor = color.copy(alpha = color.alpha * alpha)
+    return drawBehind {
+        if (coercedFraction > 0f) {
+            drawRect(
+                color = fillColor,
+                size = Size(
+                    width = size.width * coercedFraction,
+                    height = size.height,
+                )
+            )
         }
     }
 }

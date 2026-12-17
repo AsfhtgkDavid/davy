@@ -39,15 +39,16 @@ fun List<AnimeTranslation>.filterSupportedPlayers(checker: PlayerSupportChecker)
             availablePlayers = supportedPlayers,
             views = recalculatedViews,
         )
-    }.sortedByPopularity()
+    }
+
+val AnimeTranslation.maxEpisodeCount: Int
+    get() = availablePlayers.maxOfOrNull { it.episodes.size } ?: 0
 
 fun List<AnimeTranslation>.sortedByPopularity(): List<AnimeTranslation> =
     sortedWith(
         compareByDescending<AnimeTranslation> { it.views != null }
             .thenByDescending { it.views ?: Long.MIN_VALUE }
-            .thenByDescending { translation ->
-                translation.availablePlayers.maxOfOrNull { it.episodes.size } ?: 0
-            }
+            .thenByDescending { it.maxEpisodeCount }
     )
 
 fun List<AnimeTranslation>.totalViews(): Long =

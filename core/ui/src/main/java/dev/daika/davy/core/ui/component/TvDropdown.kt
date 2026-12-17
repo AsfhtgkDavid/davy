@@ -24,12 +24,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -48,6 +46,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.fillFractionBackground
 import dev.daika.davy.core.ui.util.ifElse
 
 @Composable
@@ -150,13 +149,13 @@ fun <T> TvDropdown(
                     ) {
                         items(items) { item ->
                             val isSelected = item == selectedItem
-                            val fillFraction = itemFillFraction(item).coerceIn(0f, 1f)
+                            val fillFraction = itemFillFraction(item)
 
                             var itemFocused by remember { mutableStateOf(false) }
                             val fillColor = if (itemFocused) {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+                                MaterialTheme.colorScheme.onPrimary
                             } else {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                MaterialTheme.colorScheme.primary
                             }
                             Surface(
                                 onClick = {
@@ -182,17 +181,10 @@ fun <T> TvDropdown(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .drawBehind {
-                                            if (fillFraction > 0f) {
-                                                drawRect(
-                                                    color = fillColor,
-                                                    size = Size(
-                                                        width = size.width * fillFraction,
-                                                        height = size.height
-                                                    )
-                                                )
-                                            }
-                                        }
+                                        .fillFractionBackground(
+                                            fraction = fillFraction,
+                                            color = fillColor,
+                                        )
                                         .padding(horizontal = 16.dp, vertical = 12.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically

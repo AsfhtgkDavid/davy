@@ -50,7 +50,7 @@ class AnimeTranslationTest {
     }
 
     @Test
-    fun `filterSupportedPlayers counts unsupported player views capped to supported episodes and re-sorts`() {
+    fun `filterSupportedPlayers counts unsupported player views capped to supported episodes and preserves order`() {
         val checker = PlayerSupportChecker { url -> url.startsWith("//kodik") }
 
         val dubA = AnimeTranslation(
@@ -101,10 +101,30 @@ class AnimeTranslationTest {
 
         val result = listOf(dubA, dubB, unsupportedOnly).filterSupportedPlayers(checker)
 
-        assertEquals(listOf("Dub B", "Dub A"), result.map { it.title })
-        assertEquals(800L, result[0].views)
-        assertEquals(500L, result[1].views)
-        assertEquals(listOf("Kodik"), result[1].availablePlayers.map { it.player })
+        assertEquals(listOf("Dub A", "Dub B"), result.map { it.title })
+        assertEquals(500L, result[0].views)
+        assertEquals(listOf("Kodik"), result[0].availablePlayers.map { it.player })
+        assertEquals(800L, result[1].views)
+    }
+
+    @Test
+    fun `maxEpisodeCount returns largest episode count across players or zero`() {
+        val translation = AnimeTranslation(
+            title = "Dub",
+            availablePlayers = listOf(
+                AnimePlayer("P1", listOf(AnimeEpisode(1, "1", "//u/1"))),
+                AnimePlayer(
+                    "P2",
+                    listOf(
+                        AnimeEpisode(2, "1", "//u/2"),
+                        AnimeEpisode(3, "2", "//u/3"),
+                    )
+                ),
+            )
+        )
+
+        assertEquals(2, translation.maxEpisodeCount)
+        assertEquals(0, AnimeTranslation("Empty", emptyList()).maxEpisodeCount)
     }
 
     @Test

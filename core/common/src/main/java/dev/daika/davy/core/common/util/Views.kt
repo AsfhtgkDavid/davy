@@ -21,7 +21,7 @@ fun formatViews(views: Long): String {
 
         if (views < divisor * 10L) {
             val step = divisor / 10L
-            val tenths = views / step + if (views % step >= step / 2L) 1L else 0L
+            val tenths = roundHalfUpDiv(views, step)
             if (tenths >= 100L) {
                 return "${tenths / 10L}$suffix"
             }
@@ -29,7 +29,7 @@ fun formatViews(views: Long): String {
             val frac = tenths % 10L
             return if (frac == 0L) "$whole$suffix" else "$whole.$frac$suffix"
         } else {
-            val rounded = views / divisor + if (views % divisor >= divisor / 2L) 1L else 0L
+            val rounded = roundHalfUpDiv(views, divisor)
             if (!isTopUnit && rounded >= 1_000L) {
                 unitIndex++
                 continue
@@ -38,3 +38,6 @@ fun formatViews(views: Long): String {
         }
     }
 }
+
+private fun roundHalfUpDiv(value: Long, divisor: Long): Long =
+    value / divisor + if (value % divisor >= divisor / 2L) 1L else 0L

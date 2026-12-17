@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -29,19 +28,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.daika.davy.core.common.util.formatViews
 import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
+import dev.daika.davy.core.domain.model.maxEpisodeCount
 import dev.daika.davy.core.domain.model.totalViews
 import dev.daika.davy.core.domain.model.viewsShare
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.fillFractionBackground
+import dev.daika.davy.feature.details.ui.component.TranslationViewsBadge
 
 @Composable
 fun MobileEpisodeSelector(
@@ -106,7 +105,7 @@ fun MobileEpisodeSelector(
                 }
                 val totalViews = remember(translations) { translations.totalViews() }
                 val hasViewStats = totalViews > 0L
-                val fillColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                val fillColor = MaterialTheme.colorScheme.primary
 
                 DropdownMenu(
                     expanded = isTranslationDropdownOpen,
@@ -115,24 +114,15 @@ fun MobileEpisodeSelector(
                 ) {
                     translations.forEach { translation ->
                         val isSelected = translation == selectedTranslation
-                        val fillFraction =
-                            if (hasViewStats) translation.viewsShare(totalViews) else 0f
                         val views = translation.views
 
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .drawBehind {
-                                    if (fillFraction > 0f) {
-                                        drawRect(
-                                            color = fillColor,
-                                            size = Size(
-                                                width = size.width * fillFraction,
-                                                height = size.height
-                                            )
-                                        )
-                                    }
-                                }
+                                .fillFractionBackground(
+                                    fraction = translation.viewsShare(totalViews),
+                                    color = fillColor,
+                                )
                         ) {
                             DropdownMenuItem(
                                 text = {
@@ -140,8 +130,7 @@ fun MobileEpisodeSelector(
                                         text = stringResource(
                                             R.string.details_translation_episodes_format,
                                             translation.title,
-                                            translation.availablePlayers.maxOfOrNull { it.episodes.size }
-                                                ?: 0
+                                            translation.maxEpisodeCount
                                         ),
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         color = if (isSelected) {
@@ -153,22 +142,11 @@ fun MobileEpisodeSelector(
                                 },
                                 trailingIcon = if (hasViewStats && views != null) {
                                     {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Visibility,
-                                                contentDescription = stringResource(R.string.cd_views),
-                                                modifier = Modifier.size(14.dp),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                            Text(
-                                                text = formatViews(views),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
+                                        TranslationViewsBadge(
+                                            views = views,
+                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textStyle = MaterialTheme.typography.labelMedium,
+                                        )
                                     }
                                 } else {
                                     null
