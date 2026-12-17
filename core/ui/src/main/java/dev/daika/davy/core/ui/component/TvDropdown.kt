@@ -24,10 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -56,7 +58,9 @@ fun <T> TvDropdown(
     onItemSelected: (T) -> Unit,
     isExpanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    itemText: (T) -> String
+    itemText: (T) -> String,
+    itemFillFraction: (T) -> Float = { 0f },
+    trailingContent: (@Composable (item: T, isFocused: Boolean) -> Unit)? = null,
 ) {
     val isEnabled = items.isNotEmpty()
 
@@ -146,8 +150,14 @@ fun <T> TvDropdown(
                     ) {
                         items(items) { item ->
                             val isSelected = item == selectedItem
+                            val fillFraction = itemFillFraction(item).coerceIn(0f, 1f)
 
                             var itemFocused by remember { mutableStateOf(false) }
+                            val fillColor = if (itemFocused) {
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+                            } else {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                            }
                             Surface(
                                 onClick = {
                                     onItemSelected(item)
@@ -172,8 +182,19 @@ fun <T> TvDropdown(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .drawBehind {
+                                            if (fillFraction > 0f) {
+                                                drawRect(
+                                                    color = fillColor,
+                                                    size = Size(
+                                                        width = size.width * fillFraction,
+                                                        height = size.height
+                                                    )
+                                                )
+                                            }
+                                        }
                                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
@@ -185,6 +206,7 @@ fun <T> TvDropdown(
                                             .weight(1f)
                                             .ifElse(itemFocused, Modifier.basicMarquee())
                                     )
+                                    trailingContent?.invoke(item, itemFocused)
                                 }
                             }
                         }

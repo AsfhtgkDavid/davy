@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,11 +39,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import dev.daika.davy.core.common.util.formatViews
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.AnimeTranslation
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
+import dev.daika.davy.core.domain.model.totalViews
+import dev.daika.davy.core.domain.model.viewsShare
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.TvDropdown
 import dev.daika.davy.core.ui.util.ifElse
@@ -91,25 +99,15 @@ fun TvPlaySelectionDialog(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 if (isSingleEpisodeTitle) {
-                    TvDropdown(
+                    TvTranslationDropdown(
                         modifier = Modifier.fillMaxWidth(),
-                        items = anime.translations,
-                        selectedItem = selectedTranslation,
-                        onItemSelected = { selectedTranslation = it },
+                        translations = anime.translations,
+                        selectedTranslation = selectedTranslation,
+                        onTranslationSelected = { selectedTranslation = it },
                         isExpanded = isTranslationExpanded,
                         onExpandedChange = {
                             isTranslationExpanded = it
                             if (it) isPlayerExpanded = false
-                        },
-                        itemText = { translation ->
-                            val maxEps = translation.availablePlayers.maxOfOrNull {
-                                it.episodes.size
-                            } ?: 0
-                            context.getString(
-                                R.string.details_translation_episodes_format,
-                                translation.title,
-                                maxEps
-                            )
                         }
                     )
                 } else {
@@ -118,25 +116,15 @@ fun TvPlaySelectionDialog(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        TvDropdown(
+                        TvTranslationDropdown(
                             modifier = Modifier.weight(1f),
-                            items = anime.translations,
-                            selectedItem = selectedTranslation,
-                            onItemSelected = { selectedTranslation = it },
+                            translations = anime.translations,
+                            selectedTranslation = selectedTranslation,
+                            onTranslationSelected = { selectedTranslation = it },
                             isExpanded = isTranslationExpanded,
                             onExpandedChange = {
                                 isTranslationExpanded = it
                                 if (it) isPlayerExpanded = false
-                            },
-                            itemText = { translation ->
-                                val maxEps = translation.availablePlayers.maxOfOrNull {
-                                    it.episodes.size
-                                } ?: 0
-                                context.getString(
-                                    R.string.details_translation_episodes_format,
-                                    translation.title,
-                                    maxEps
-                                )
                             }
                         )
 
@@ -253,4 +241,70 @@ fun TvPlaySelectionDialog(
             }
         }
     }
+}
+
+@Composable
+private fun TvTranslationDropdown(
+    translations: List<AnimeTranslation>,
+    selectedTranslation: AnimeTranslation?,
+    onTranslationSelected: (AnimeTranslation) -> Unit,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val totalViews = remember(translations) { translations.totalViews() }
+    val hasViewStats = totalViews > 0L
+
+    TvDropdown(
+        modifier = modifier,
+        items = translations,
+        selectedItem = selectedTranslation,
+        onItemSelected = onTranslationSelected,
+        isExpanded = isExpanded,
+        onExpandedChange = onExpandedChange,
+        itemText = { translation ->
+            val maxEps = translation.availablePlayers.maxOfOrNull {
+                it.episodes.size
+            } ?: 0
+            context.getString(
+                R.string.details_translation_episodes_format,
+                translation.title,
+                maxEps
+            )
+        },
+        itemFillFraction = { translation ->
+            if (hasViewStats) translation.viewsShare(totalViews) else 0f
+        },
+        trailingContent = if (hasViewStats) {
+            { translation, isFocused ->
+                val views = translation.views
+                if (views != null) {
+                    val contentColor = if (isFocused) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Visibility,
+                            contentDescription = stringResource(R.string.cd_views),
+                            modifier = Modifier.size(14.dp),
+                            tint = contentColor,
+                        )
+                        Text(
+                            text = formatViews(views),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = contentColor,
+                        )
+                    }
+                }
+            }
+        } else {
+            null
+        }
+    )
 }
