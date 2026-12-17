@@ -4,7 +4,8 @@ import dev.daika.davy.core.domain.repository.PlayerSupportChecker
 
 data class AnimeTranslation(
     val title: String,
-    val availablePlayers: List<AnimePlayer>
+    val availablePlayers: List<AnimePlayer>,
+    val views: Int?
 )
 
 fun AnimePlayer.isSupported(checker: PlayerSupportChecker): Boolean =

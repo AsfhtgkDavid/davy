@@ -14,6 +14,7 @@ data class AnimeVideoDto(
     val iframeUrl: String,
     val data: PlayerDataDto,
     val number: String,
+    val views: Int? = null,
 )
 
 @Serializable
@@ -37,7 +38,8 @@ fun List<AnimeVideoDto>.toEntity(): List<AnimeTranslation> {
                             }
                         )
                     }
-                    .sortedBy { it.player }
+                    .sortedBy { it.player },
+                views = videosInDubbing.mapNotNull { it.views }.sum()
             )
         }
 }
