@@ -31,7 +31,9 @@ data class WatchHistoryItem(
     val progressFraction: Float
         get() = if (durationMs > 0L) {
             (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-        } else 0f
+        } else {
+            0f
+        }
 
     val isEpisodeCompleted: Boolean
         get() = durationMs > 0L && progressFraction >= 0.9f

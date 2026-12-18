@@ -52,13 +52,13 @@ fun MobileHistoryScreen(
             )
         }
     ) { paddingValues ->
-        if (history.isEmpty())
+        if (history.isEmpty()) {
             EmptyState(
                 title = stringResource(R.string.history_empty_title),
                 subtitle = stringResource(R.string.history_empty_subtitle),
                 modifier = Modifier.padding(paddingValues)
             )
-        else
+        } else {
             MobileHistoryList(
                 history = history,
                 onAnimeSelected = onAnimeSelected,
@@ -66,5 +66,6 @@ fun MobileHistoryScreen(
                 onHistoryItemUpdate = historyScreenViewModel::refreshHistoryItem,
                 modifier = Modifier.padding(paddingValues)
             )
+        }
     }
 }

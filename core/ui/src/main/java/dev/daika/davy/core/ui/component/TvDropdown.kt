@@ -93,7 +93,6 @@ fun <T> TvDropdown(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
                 Text(
                     text = selectedItem?.let { itemText(it) }
                         ?: stringResource(R.string.dropdown_select_item),

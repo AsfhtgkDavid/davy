@@ -20,9 +20,13 @@ fun AnimeGenreChip(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(30.dp),
-        color = if (backgroundTransparent) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant.copy(
-            alpha = 0.6f
-        ),
+        color = if (backgroundTransparent) {
+            Color.Transparent
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(
+                alpha = 0.6f
+            )
+        },
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
     ) {
         Text(

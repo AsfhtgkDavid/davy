@@ -76,8 +76,8 @@ fun Modifier.ignoreUnpairedSelectKeyUp(): Modifier {
     return onPreviewKeyEvent { keyEvent ->
         val native = keyEvent.nativeKeyEvent
         val isSelectKey = native.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
-                native.keyCode == KeyEvent.KEYCODE_ENTER ||
-                native.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+            native.keyCode == KeyEvent.KEYCODE_ENTER ||
+            native.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
 
         if (!isSelectKey) return@onPreviewKeyEvent false
 

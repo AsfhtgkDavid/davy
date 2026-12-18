@@ -52,24 +52,28 @@ fun MobileEpisodeSelector(
     if (translations.isEmpty()) return
 
     var selectedTranslation by remember(translations, history?.translationTitle) {
-        mutableStateOf(translations.run {
-            if (history != null) {
-                firstOrNull { it.title == history.translationTitle }
-                    ?: firstOrNull()
-            } else {
-                firstOrNull()
+        mutableStateOf(
+            translations.run {
+                if (history != null) {
+                    firstOrNull { it.title == history.translationTitle }
+                        ?: firstOrNull()
+                } else {
+                    firstOrNull()
+                }
             }
-        })
+        )
     }
     var selectedPlayer by remember(selectedTranslation) {
-        mutableStateOf(selectedTranslation?.availablePlayers?.run {
-            if (history != null) {
-                firstOrNull { it.player == translations.getPlayerByEpisodeId(history.episodeId)?.player }
-                    ?: firstOrNull()
-            } else {
-                firstOrNull()
+        mutableStateOf(
+            selectedTranslation?.availablePlayers?.run {
+                if (history != null) {
+                    firstOrNull { it.player == translations.getPlayerByEpisodeId(history.episodeId)?.player }
+                        ?: firstOrNull()
+                } else {
+                    firstOrNull()
+                }
             }
-        })
+        )
     }
     var isTranslationDropdownOpen by remember { mutableStateOf(false) }
     var isPlayerDropdownOpen by remember { mutableStateOf(false) }

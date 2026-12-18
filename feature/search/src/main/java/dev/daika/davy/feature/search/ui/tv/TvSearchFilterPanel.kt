@@ -69,7 +69,7 @@ fun AnimeFilterPanel(
     val sortOptions =
         AnimeSort.entries.map { FilterOption(it.apiValue ?: "none", it.getDisplayTitle()) }
     val yearOptions = listOf(FilterOption("none", stringResource(R.string.filter_year_any))) +
-            ALL_YEARS.map { FilterOption(it.toString(), it.toString()) }
+        ALL_YEARS.map { FilterOption(it.toString(), it.toString()) }
 
     Surface(
         onClick = { showFilter = true },

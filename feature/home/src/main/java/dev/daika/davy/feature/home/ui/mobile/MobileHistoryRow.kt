@@ -35,48 +35,49 @@ fun MobileHistoryRow(
 ) {
     if (history.isEmpty()) return
     Column {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 7.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.history_continue_watching),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        IconButton(onClick = onOpenHistory) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = stringResource(R.string.action_open_history),
-                tint = MaterialTheme.colorScheme.onBackground
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 7.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.history_continue_watching),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground
             )
-        }
-    }
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 7.dp)
-    ) {
-        itemsIndexed(
-            history,
-            key = { _, item -> item.animeId },
-            contentType = { _, _ -> "HistoryItem" }) { _, item ->
-            LaunchedEffect(item.animeId) {
-                onHistoryItemUpdate(item)
-            }
-            val anime = item.toAnime()
-            MobileBaseAnimeCard(
-                anime = anime,
-                onClick = { onAnimeSelected(anime) },
-                modifier = Modifier
-                    .padding(7.dp)
-                    .width(150.dp)
-            ) {
-                AnimeHistoryBadge(item)
+            IconButton(onClick = onOpenHistory) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = stringResource(R.string.action_open_history),
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
             }
         }
-    }
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 7.dp)
+        ) {
+            itemsIndexed(
+                history,
+                key = { _, item -> item.animeId },
+                contentType = { _, _ -> "HistoryItem" }
+            ) { _, item ->
+                LaunchedEffect(item.animeId) {
+                    onHistoryItemUpdate(item)
+                }
+                val anime = item.toAnime()
+                MobileBaseAnimeCard(
+                    anime = anime,
+                    onClick = { onAnimeSelected(anime) },
+                    modifier = Modifier
+                        .padding(7.dp)
+                        .width(150.dp)
+                ) {
+                    AnimeHistoryBadge(item)
+                }
+            }
+        }
     }
 }

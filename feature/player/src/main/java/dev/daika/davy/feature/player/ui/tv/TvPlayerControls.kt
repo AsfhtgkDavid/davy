@@ -124,12 +124,22 @@ fun TvPlayerControls(
                     playerState.togglePlayPause()
                 }) {
                     Icon(
-                        if (playerState.isPlaying) painterResource(R.drawable.baseline_pause_24) else painterResource(
-                            R.drawable.baseline_play_arrow_24
-                        ),
-                        contentDescription = if (playerState.isPlaying) stringResource(R.string.cd_pause) else stringResource(
-                            R.string.cd_play
-                        )
+                        if (playerState.isPlaying) {
+                            painterResource(R.drawable.baseline_pause_24)
+                        } else {
+                            painterResource(
+                                R.drawable.baseline_play_arrow_24
+                            )
+                        },
+                        contentDescription = if (playerState.isPlaying) {
+                            stringResource(
+                                R.string.cd_pause
+                            )
+                        } else {
+                            stringResource(
+                                R.string.cd_play
+                            )
+                        }
                     )
                 }
 
