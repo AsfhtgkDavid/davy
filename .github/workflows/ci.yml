@@ -1,4 +1,4 @@
-name: Android CI & Codecov
+name: Android CI
 
 on:
   push:
@@ -15,7 +15,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Run Detekt & Android Lint
+        run: |
+          ./gradlew detekt lintDebug --build-cache --stacktrace --no-daemon
+
+      - name: Collect SARIF reports
+        if: always()
+        run: |
+          mkdir -p sarif-reports
+          find . -path "*/build/reports/detekt/detekt.sarif" -exec sh -c '
+            for f; do
+              name=$(echo "$f" | sed "s|^\./||; s|/|_|g")
+              cp "$f" "sarif-reports/$name"
+            done
+          ' sh {} +
+          find . -path "*/build/reports/lint-results-debug.sarif" -exec sh -c '
+            for f; do
+              name=$(echo "$f" | sed "s|^\./||; s|/|_|g")
+              cp "$f" "sarif-reports/$name"
+            done
+          ' sh {} +
+
+      - name: Upload SARIF to GitHub
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: sarif-reports
+
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
