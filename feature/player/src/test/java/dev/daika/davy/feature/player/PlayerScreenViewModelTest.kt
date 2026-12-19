@@ -396,7 +396,8 @@ class PlayerScreenViewModelTest {
             val state = viewModel.uiState.value as PlayerScreenUiState.Success
             assertEquals(
                 listOf("360", "720", "1080"),
-                state.availableResolutions.map { it.quality })
+                state.availableResolutions.map { it.quality }
+            )
             assertEquals(
                 "https://davy/sub/Russian%20Full/ru.vtt",
                 state.availableSubtitles.first().src

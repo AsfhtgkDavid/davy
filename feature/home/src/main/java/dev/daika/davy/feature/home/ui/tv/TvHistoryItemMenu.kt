@@ -55,8 +55,7 @@ fun TvHistoryItemMenu(
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(20.dp)
-                .ignoreUnpairedSelectKeyUp()
-            ,
+                .ignoreUnpairedSelectKeyUp(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(

@@ -8,7 +8,6 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimePlayer
-import dev.daika.davy.core.domain.model.AnimeStatus
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.model.getPlayerByEpisodeId
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
@@ -203,7 +202,8 @@ class PlayerScreenViewModel @Inject constructor(
 
             val currentAnime = getAnimeDetailsUseCase(
                 animeId,
-                needVideos = true, onlySupportedPlayers = false
+                needVideos = true,
+                onlySupportedPlayers = false
             )
             val currentPlayer = currentAnime.translations.getPlayerByEpisodeId(targetEpisodeId)
                 ?: throw IllegalArgumentException("Episode not found")

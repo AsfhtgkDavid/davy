@@ -40,8 +40,11 @@ fun RowScope.VideoPlayerControllerIndicator(
     val interactionSource = remember { MutableInteractionSource() }
     var isSelected by remember { mutableStateOf(false) }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val color = if (isSelected) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.onSurface
+    val color = if (isSelected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
 
     val watchedSkipColor = if (isSelected) {
         MaterialTheme.colorScheme.onPrimaryContainer
@@ -84,13 +87,15 @@ fun RowScope.VideoPlayerControllerIndicator(
                 onEnter = {
                     if (isSelected) {
                         onSeek(seekProgress)
-                        if (!isPlaying)
+                        if (!isPlaying) {
                             onPlayPause()
+                        }
                         isSelected = false
                     } else {
                         seekProgress = currentProgress
-                        if (isPlaying)
+                        if (isPlaying) {
                             onPlayPause()
+                        }
                     }
                     onUserInteraction()
                 },
@@ -99,8 +104,9 @@ fun RowScope.VideoPlayerControllerIndicator(
                         isSelected = true
                         seekProgress = currentProgress
                     }
-                    if (isPlaying)
+                    if (isPlaying) {
                         onPlayPause()
+                    }
                     val delta = accelerationState.calculateDelta()
                     seekProgress = (seekProgress - delta).coerceAtLeast(0L)
                     onUserInteraction()
@@ -111,8 +117,9 @@ fun RowScope.VideoPlayerControllerIndicator(
                         isSelected = true
                         seekProgress = currentProgress
                     }
-                    if (isPlaying)
+                    if (isPlaying) {
                         onPlayPause()
+                    }
                     val delta = accelerationState.calculateDelta()
                     seekProgress = (seekProgress + delta).coerceAtMost(totalDuration)
                     onUserInteraction()

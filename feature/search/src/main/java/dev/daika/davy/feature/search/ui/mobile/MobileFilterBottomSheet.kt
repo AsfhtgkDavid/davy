@@ -130,8 +130,11 @@ fun MobileFilterBottomSheet(
                     FilterChip(
                         selected = isSelected,
                         onClick = {
-                            val updated = if (isSelected) tempState.selectedStatuses - status
-                            else tempState.selectedStatuses + status
+                            val updated = if (isSelected) {
+                                tempState.selectedStatuses - status
+                            } else {
+                                tempState.selectedStatuses + status
+                            }
                             tempState = tempState.copy(selectedStatuses = updated)
                         },
                         label = { Text(status.getDisplayTitle()) },
@@ -156,8 +159,11 @@ fun MobileFilterBottomSheet(
                     FilterChip(
                         selected = isSelected,
                         onClick = {
-                            val updated = if (isSelected) tempState.selectedTypes - type
-                            else tempState.selectedTypes + type
+                            val updated = if (isSelected) {
+                                tempState.selectedTypes - type
+                            } else {
+                                tempState.selectedTypes + type
+                            }
                             tempState = tempState.copy(selectedTypes = updated)
                         },
                         label = { Text(type.getDisplayTitle()) },

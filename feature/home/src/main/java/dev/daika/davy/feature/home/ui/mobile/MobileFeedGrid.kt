@@ -54,7 +54,7 @@ fun MobileFeedGrid(
             )
         }
 
-        items(feed.items, key = { it.id }, contentType = {"SeasonAnime"}) { anime ->
+        items(feed.items, key = { it.id }, contentType = { "SeasonAnime" }) { anime ->
             MobileRatingAnimeCard(
                 anime = anime,
                 onClick = { onAnimeSelected(anime) }

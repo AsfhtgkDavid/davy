@@ -13,12 +13,13 @@ class YummySearchPagingSource(
     private val filter: AnimeFilterState
 ) : PagingSource<Int, Anime>() {
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Anime> {
-        if (!query.isValidSearchQuery() && !filter.hasActiveFilters())
+        if (!query.isValidSearchQuery() && !filter.hasActiveFilters()) {
             return LoadResult.Page(
                 data = emptyList(),
                 prevKey = null,
                 nextKey = null
             )
+        }
         val page = params.key ?: 1
         return try {
             val response = yummyApi.searchAnime(

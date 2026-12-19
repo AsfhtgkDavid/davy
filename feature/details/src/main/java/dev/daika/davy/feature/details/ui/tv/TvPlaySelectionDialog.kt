@@ -61,24 +61,28 @@ fun TvPlaySelectionDialog(
     val isSingleEpisodeTitle = anime.isSingleEpisodeTitle()
 
     var selectedTranslation by remember(anime.translations, history?.translationTitle) {
-        mutableStateOf(anime.translations.run {
-            if (history != null) {
-                firstOrNull { it.title == history.translationTitle }
-                    ?: firstOrNull()
-            } else {
-                firstOrNull()
+        mutableStateOf(
+            anime.translations.run {
+                if (history != null) {
+                    firstOrNull { it.title == history.translationTitle }
+                        ?: firstOrNull()
+                } else {
+                    firstOrNull()
+                }
             }
-        })
+        )
     }
     var selectedPlayer by remember(selectedTranslation) {
-        mutableStateOf(selectedTranslation?.availablePlayers?.run {
-            if (history != null) {
-                firstOrNull { it.player == anime.translations.getPlayerByEpisodeId(history.episodeId)?.player }
-                    ?: firstOrNull()
-            } else {
-                firstOrNull()
+        mutableStateOf(
+            selectedTranslation?.availablePlayers?.run {
+                if (history != null) {
+                    firstOrNull { it.player == anime.translations.getPlayerByEpisodeId(history.episodeId)?.player }
+                        ?: firstOrNull()
+                } else {
+                    firstOrNull()
+                }
             }
-        })
+        )
     }
 
     var isTranslationExpanded by remember { mutableStateOf(false) }
@@ -147,9 +151,13 @@ fun TvPlaySelectionDialog(
                 }
 
                 Text(
-                    text = if (isSingleEpisodeTitle) stringResource(R.string.details_players) else stringResource(
-                        R.string.details_episodes
-                    ),
+                    text = if (isSingleEpisodeTitle) {
+                        stringResource(R.string.details_players)
+                    } else {
+                        stringResource(
+                            R.string.details_episodes
+                        )
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
