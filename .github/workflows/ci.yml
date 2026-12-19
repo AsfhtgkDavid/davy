@@ -40,30 +40,21 @@ jobs:
 
       - name: Run Detekt & Android Lint
         run: |
-          ./gradlew detekt lintDebug --build-cache --stacktrace --no-daemon
+          ./gradlew detekt lintDebug --continue --build-cache --stacktrace --no-daemon
 
-      - name: Collect SARIF reports
-        if: always()
-        run: |
-          mkdir -p sarif-reports
-          find . -path "*/build/reports/detekt/detekt.sarif" -exec sh -c '
-            for f; do
-              name=$(echo "$f" | sed "s|^\./||; s|/|_|g")
-              cp "$f" "sarif-reports/$name"
-            done
-          ' sh {} +
-          find . -path "*/build/reports/lint-results-debug.sarif" -exec sh -c '
-            for f; do
-              name=$(echo "$f" | sed "s|^\./||; s|/|_|g")
-              cp "$f" "sarif-reports/$name"
-            done
-          ' sh {} +
-
-      - name: Upload SARIF to GitHub
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+      - name: Upload Detekt SARIF
+        if: always() && hashFiles('build/reports/detekt/merge.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: sarif-reports
+          sarif_file: build/reports/detekt/merge.sarif
+          category: detekt
+
+      - name: Upload Android Lint SARIF
+        if: always() && hashFiles('app/build/reports/lint-results-debug.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: app/build/reports/lint-results-debug.sarif
+          category: android-lint
 
   test:
     runs-on: ubuntu-latest
