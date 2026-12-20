@@ -111,7 +111,7 @@ fun TvPlayerControls(
             ) {
                 IconButton(onClick = {
                     onUserInteraction()
-                    playerState.playPreviousEpisode()
+                    playerState.callbacks.playPreviousEpisode()
                 }) {
                     Icon(
                         painterResource(R.drawable.baseline_skip_previous_24),
@@ -124,18 +124,28 @@ fun TvPlayerControls(
                     playerState.togglePlayPause()
                 }) {
                     Icon(
-                        if (playerState.isPlaying) painterResource(R.drawable.baseline_pause_24) else painterResource(
-                            R.drawable.baseline_play_arrow_24
-                        ),
-                        contentDescription = if (playerState.isPlaying) stringResource(R.string.cd_pause) else stringResource(
-                            R.string.cd_play
-                        )
+                        if (playerState.isPlaying) {
+                            painterResource(R.drawable.baseline_pause_24)
+                        } else {
+                            painterResource(
+                                R.drawable.baseline_play_arrow_24
+                            )
+                        },
+                        contentDescription = if (playerState.isPlaying) {
+                            stringResource(
+                                R.string.cd_pause
+                            )
+                        } else {
+                            stringResource(
+                                R.string.cd_play
+                            )
+                        }
                     )
                 }
 
                 IconButton(onClick = {
                     onUserInteraction()
-                    playerState.playNextEpisode()
+                    playerState.callbacks.playNextEpisode()
                 }) {
                     Icon(
                         painterResource(R.drawable.baseline_skip_next_24),

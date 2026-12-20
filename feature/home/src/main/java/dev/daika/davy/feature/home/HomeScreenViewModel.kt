@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @Serializable
 object HomeScreenDestination
@@ -63,7 +64,9 @@ class HomeScreenViewModel @Inject constructor(
             try {
                 val feed = getFeedUseCase()
                 _uiState.value = HomeScreenUiState.Success(feed)
-            } catch (e: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 _uiState.value = HomeScreenUiState.Error(e.message ?: "Unknown error")
                 Log.e("HomeScreenViewModel", "Error loading feed: ${e.message}", e)
             }

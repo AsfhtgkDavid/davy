@@ -68,11 +68,11 @@ fun MobilePlayerControls(
                 },
                 onPrevEpisode = {
                     onUserInteraction()
-                    playerState.playPreviousEpisode()
+                    playerState.callbacks.playPreviousEpisode()
                 },
                 onNextEpisode = {
                     onUserInteraction()
-                    playerState.playNextEpisode()
+                    playerState.callbacks.playNextEpisode()
                 },
                 modifier = Modifier.align(Alignment.Center)
             )

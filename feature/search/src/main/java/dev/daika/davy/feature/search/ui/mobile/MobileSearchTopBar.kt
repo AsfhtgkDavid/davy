@@ -118,7 +118,11 @@ fun MobileSearchTopBar(
                     Icon(
                         imageVector = Icons.Default.FilterList,
                         contentDescription = stringResource(R.string.cd_filters),
-                        tint = if (activeFiltersCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        tint = if (activeFiltersCount > 0) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
                     )
                 }
             }

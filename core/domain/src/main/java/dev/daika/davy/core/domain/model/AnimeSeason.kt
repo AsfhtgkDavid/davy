@@ -9,12 +9,17 @@ enum class AnimeSeason(
     AUTUMN("Autumn");
 
     companion object {
+        private const val SEASON_WINTER = 1
+        private const val SEASON_SPRING = 2
+        private const val SEASON_SUMMER = 3
+        private const val SEASON_AUTUMN = 4
+
         fun fromSeasonNumber(season: Int): AnimeSeason {
             return when (season) {
-                1 -> WINTER
-                2 -> SPRING
-                3 -> SUMMER
-                4 -> AUTUMN
+                SEASON_WINTER -> WINTER
+                SEASON_SPRING -> SPRING
+                SEASON_SUMMER -> SUMMER
+                SEASON_AUTUMN -> AUTUMN
                 else -> throw IllegalArgumentException("Invalid season number: $season")
             }
         }

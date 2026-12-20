@@ -175,7 +175,7 @@ class RefreshWatchHistoryItemUseCase @Inject constructor(
             Result.success(updatedItem ?: item)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Result.failure(e)
         }
     }

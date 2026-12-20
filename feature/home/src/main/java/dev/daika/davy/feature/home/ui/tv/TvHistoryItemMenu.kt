@@ -55,8 +55,7 @@ fun TvHistoryItemMenu(
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(20.dp)
-                .ignoreUnpairedSelectKeyUp()
-            ,
+                .ignoreUnpairedSelectKeyUp(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -104,9 +103,21 @@ private fun TvMenuActionButton(
         shape = ButtonDefaults.shape(RoundedCornerShape(8.dp)),
         colors = ButtonDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            focusedContainerColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            focusedContentColor = if (isDestructive) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary
+            contentColor = if (isDestructive) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            focusedContainerColor = if (isDestructive) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
+            focusedContentColor = if (isDestructive) {
+                MaterialTheme.colorScheme.onError
+            } else {
+                MaterialTheme.colorScheme.onPrimary
+            }
         )
     ) {
         Row(

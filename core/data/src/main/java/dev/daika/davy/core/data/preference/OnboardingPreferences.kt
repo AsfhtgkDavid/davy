@@ -2,6 +2,7 @@ package dev.daika.davy.core.data.preference
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.daika.davy.core.domain.repository.OnboardingPreferencesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,7 @@ class OnboardingPreferences @Inject constructor(
     override val hasSeenSupportDialog: StateFlow<Boolean> = _hasSeenSupportDialog.asStateFlow()
 
     override fun markSupportDialogSeen() {
-        prefs.edit().putBoolean(KEY_SUPPORT_DIALOG_SEEN, true).apply()
+        prefs.edit { putBoolean(KEY_SUPPORT_DIALOG_SEEN, true) }
         _hasSeenSupportDialog.value = true
     }
 

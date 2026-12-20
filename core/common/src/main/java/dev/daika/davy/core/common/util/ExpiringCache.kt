@@ -1,9 +1,11 @@
 package dev.daika.davy.core.common.util
 
+private const val NANOS_PER_MILLI = 1_000_000L
+
 class ExpiringCache<K, V>(
     maxSize: Int,
     private val ttlMillis: Long,
-    private val clock: () -> Long = { System.nanoTime() / 1_000_000L }
+    private val clock: () -> Long = { System.nanoTime() / NANOS_PER_MILLI }
 ) {
     private val map = object : LinkedHashMap<K, Entry<V>>(maxSize, 0.75f, true) {
         override fun removeEldestEntry(eldest: Map.Entry<K, Entry<V>>): Boolean {

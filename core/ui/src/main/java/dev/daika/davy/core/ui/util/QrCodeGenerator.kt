@@ -1,9 +1,9 @@
 package dev.daika.davy.core.ui.util
 
-import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.createBitmap
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -50,7 +50,7 @@ object QrCodeGenerator {
     fun generateBitmap(content: String, sizePx: Int = 512): ImageBitmap? {
         val matrix = encodeMatrix(content, sizePx) ?: return null
         return runCatching {
-            val bitmap = Bitmap.createBitmap(matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(matrix.width, matrix.height)
             bitmap.setPixels(matrix.pixels, 0, matrix.width, 0, 0, matrix.width, matrix.height)
             bitmap.asImageBitmap()
         }.getOrNull()

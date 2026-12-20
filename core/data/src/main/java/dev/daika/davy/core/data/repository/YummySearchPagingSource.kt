@@ -6,6 +6,7 @@ import dev.daika.davy.core.data.api.YummyApi
 import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.AnimeFilterState
 import dev.daika.davy.core.domain.model.isValidSearchQuery
+import kotlin.coroutines.cancellation.CancellationException
 
 class YummySearchPagingSource(
     private val yummyApi: YummyApi,
@@ -13,12 +14,13 @@ class YummySearchPagingSource(
     private val filter: AnimeFilterState
 ) : PagingSource<Int, Anime>() {
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Anime> {
-        if (!query.isValidSearchQuery() && !filter.hasActiveFilters())
+        if (!query.isValidSearchQuery() && !filter.hasActiveFilters()) {
             return LoadResult.Page(
                 data = emptyList(),
                 prevKey = null,
                 nextKey = null
             )
+        }
         val page = params.key ?: 1
         return try {
             val response = yummyApi.searchAnime(
@@ -38,7 +40,9 @@ class YummySearchPagingSource(
                 prevKey = if (page == 1) null else page - 1,
                 nextKey = if (response.isEmpty() || response.size < params.loadSize) null else page + 1
             )
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             LoadResult.Error(e)
         }
     }

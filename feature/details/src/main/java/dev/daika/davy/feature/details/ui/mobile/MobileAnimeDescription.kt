@@ -49,9 +49,13 @@ fun MobileAnimeDescription(
         )
         if (description.length > 200) {
             Text(
-                text = if (isDescriptionExpanded) stringResource(R.string.action_show_less) else stringResource(
-                    R.string.action_read_more
-                ),
+                text = if (isDescriptionExpanded) {
+                    stringResource(R.string.action_show_less)
+                } else {
+                    stringResource(
+                        R.string.action_read_more
+                    )
+                },
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier

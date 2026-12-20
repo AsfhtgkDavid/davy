@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 
 @Composable
 fun AnimeRatingBadge(
@@ -50,7 +51,7 @@ fun AnimeRatingBadge(
             )
             Spacer(modifier = Modifier.width(3.dp))
             Text(
-                text = String.format("%.1f", rating),
+                text = String.format(Locale.US, "%.1f", rating),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = fontSize

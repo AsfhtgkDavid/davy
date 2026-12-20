@@ -140,7 +140,9 @@ class CheckOngoingEpisodesUseCaseTest {
     @Test
     fun `does not duplicate notification for already notified episode`() = runTest {
         val nowMillis = 5_000_000L
-        historyRepository.upsert(sampleItem(animeId = 1, availableEpisodes = 5, airedEpisodes = 6, nextEpisodeAtSec = 9_999_999L))
+        historyRepository.upsert(
+            sampleItem(animeId = 1, availableEpisodes = 5, airedEpisodes = 6, nextEpisodeAtSec = 9_999_999L)
+        )
         notificationPrefs.setLastNotifiedEpisode(1, 6)
         animeRepository.videosToReturn = listOf(
             AnimeTranslation(

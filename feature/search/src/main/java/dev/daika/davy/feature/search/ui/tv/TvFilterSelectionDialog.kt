@@ -54,16 +54,6 @@ import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.util.handleDPadKeyEvents
 import dev.daika.davy.core.ui.util.ifElse
 
-enum class ActiveFilterPopup {
-    INCLUDE_GENRES,
-    EXCLUDE_GENRES,
-    TYPE,
-    STATUS,
-    YEAR_FROM,
-    YEAR_TO,
-    SORT
-}
-
 @Composable
 fun FilterSelectionPopup(
     title: String,
@@ -368,7 +358,11 @@ fun FilterInputField(
         ) {
             Text(
                 text = hint,
-                color = if (isFocused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isFocused) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

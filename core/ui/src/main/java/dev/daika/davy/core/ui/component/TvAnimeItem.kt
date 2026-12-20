@@ -58,7 +58,8 @@ fun TvAnimeItem(
                 left = if (index == 0) FocusRequester.Cancel else FocusRequester.Default
             }
             .ifElse(
-                isFocused, Modifier
+                isFocused,
+                Modifier
                     .scale(1.1f)
                     .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(4.dp))
             )
@@ -115,4 +116,3 @@ private fun AnimeItemTitle(anime: Anime, isFocused: Boolean) {
         overflow = TextOverflow.Ellipsis,
     )
 }
-

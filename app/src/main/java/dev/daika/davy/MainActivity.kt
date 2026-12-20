@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF111318))
+                    .background(Color(WINDOW_BACKGROUND_COLOR))
             ) {
                 AppNavigation(
                     modePreferences = modePreferences,
@@ -55,5 +55,9 @@ class MainActivity : ComponentActivity() {
     private fun extractAnimeId(intent: Intent?): Int? {
         val animeId = intent?.getIntExtra(AndroidEpisodeNotifier.EXTRA_ANIME_ID, -1) ?: -1
         return animeId.takeIf { it > 0 }
+    }
+
+    companion object {
+        private const val WINDOW_BACKGROUND_COLOR = 0xFF111318L
     }
 }
