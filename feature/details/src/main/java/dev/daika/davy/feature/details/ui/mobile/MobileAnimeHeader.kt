@@ -25,6 +25,7 @@ import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.ui.component.AnimeStatusBadge
 import dev.daika.davy.core.ui.component.PosterImage
 import dev.daika.davy.core.ui.component.RatingStars
+import java.util.Locale
 
 @Composable
 fun MobileAnimeHeader(
@@ -72,7 +73,7 @@ fun MobileAnimeHeader(
                 RatingStars(rating = anime.rating.average / 2.0, maxStars = 5)
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = String.format("%.1f", anime.rating.average),
+                    text = String.format(Locale.US, "%.1f", anime.rating.average),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary
                 )

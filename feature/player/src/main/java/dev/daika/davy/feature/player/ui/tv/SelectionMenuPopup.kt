@@ -44,7 +44,8 @@ fun SelectionMenuPopup(
         LaunchedEffect(Unit) {
             try {
                 focusRequester.requestFocus()
-            } catch (e: Exception) {
+            } catch (_: IllegalStateException) {
+                // FocusRequester may not be attached yet
             }
         }
 
@@ -87,7 +88,11 @@ fun SelectionMenuPopup(
                         Text(
                             text = option,
                             modifier = Modifier.padding(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
                         )
                     }
                 }

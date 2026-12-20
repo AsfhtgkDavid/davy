@@ -3,7 +3,10 @@ package dev.daika.davy.feature.player
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import dev.daika.davy.feature.player.state.VideoPlayerCallbacks
 import dev.daika.davy.feature.player.state.VideoPlayerState
+import dev.daika.davy.feature.player.state.reportProgress
+import dev.daika.davy.feature.player.state.setItem
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -67,14 +70,16 @@ class VideoPlayerStateTest {
         initialResolutions = resolutions,
         initialSubtitles = subtitles,
         initialSkipSegments = skipSegments,
-        onResumed = { resumedAt = it },
-        onPaused = { pausedAt = it },
-        onSeeked = { seekedTo = it },
-        onDurationUpdated = { pos, dur -> durationUpdates.add(pos to dur) },
-        onTrackChanged = { time, res, subId -> trackChangedArgs = Triple(time, res, subId) },
-        onProgressUpdated = { pos, dur, force -> progressUpdates.add(Triple(pos, dur, force)) },
-        playNextEpisode = { nextEpisodeCalled = true },
-        playPreviousEpisode = { prevEpisodeCalled = true }
+        callbacks = VideoPlayerCallbacks(
+            onResumed = { resumedAt = it },
+            onPaused = { pausedAt = it },
+            onSeeked = { seekedTo = it },
+            onDurationUpdated = { pos, dur -> durationUpdates.add(pos to dur) },
+            onTrackChanged = { time, res, subId -> trackChangedArgs = Triple(time, res, subId) },
+            onProgressUpdated = { pos, dur, force -> progressUpdates.add(Triple(pos, dur, force)) },
+            playNextEpisode = { nextEpisodeCalled = true },
+            playPreviousEpisode = { prevEpisodeCalled = true }
+        )
     )
 
     @Test

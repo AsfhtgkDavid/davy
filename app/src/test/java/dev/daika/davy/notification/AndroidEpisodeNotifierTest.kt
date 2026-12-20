@@ -14,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 class AndroidEpisodeNotifierTest {
 
@@ -118,7 +119,7 @@ class AndroidEpisodeNotifierTest {
         val notifier = AndroidEpisodeNotifier(
             context = context,
             permissionChecker = { true },
-            posterLoader = { throw RuntimeException("network error") },
+            posterLoader = { throw IOException("network error") },
             notificationPoster = posted::add,
         )
 

@@ -88,6 +88,11 @@ fun <T> TvDropdown(
                 focusedContainerColor = MaterialTheme.colorScheme.primary
             ),
         ) {
+            val buttonContentColor = if (buttonFocused) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -100,7 +105,7 @@ fun <T> TvDropdown(
                     modifier = Modifier
                         .weight(1f)
                         .ifElse(buttonFocused, Modifier.basicMarquee()),
-                    color = if (buttonFocused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = buttonContentColor,
                     overflow = TextOverflow.Ellipsis
                 )
 
@@ -108,14 +113,14 @@ fun <T> TvDropdown(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "|",
-                        color = if (buttonFocused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = buttonContentColor
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         imageVector = Icons.Default.ArrowDropDown,
                         contentDescription = null,
                         modifier = Modifier.rotate(if (isExpanded) 180f else 0f),
-                        tint = if (buttonFocused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = buttonContentColor
                     )
                 }
             }
@@ -156,6 +161,11 @@ fun <T> TvDropdown(
                             } else {
                                 MaterialTheme.colorScheme.primary
                             }
+                            val itemTextColor = if (itemFocused) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
                             Surface(
                                 onClick = {
                                     onItemSelected(item)
@@ -190,7 +200,7 @@ fun <T> TvDropdown(
                                 ) {
                                     Text(
                                         text = itemText(item),
-                                        color = if (itemFocused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                        color = itemTextColor,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier

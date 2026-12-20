@@ -52,7 +52,6 @@
     <string name="error_failed_to_load_data">Не удалось загрузить данные</string>
     <string name="error_playback">Ошибка воспроизведения</string>
     <string name="error_unable_to_load_player">Не удалось загрузить плеер</string>
-    <string name="error_unknown">Неизвестная ошибка</string>
 
     <!-- Mode Selection -->
     <string name="mode_selection_title">Выберите интерфейс приложения</string>
@@ -107,7 +106,6 @@
     <string name="filter_sort_by">Сортировка</string>
     <string name="filter_anime_status">Статус аниме</string>
     <string name="filter_anime_type">Тип аниме</string>
-    <string name="filter_genres">Жанры</string>
     <string name="filter_include_genres">Включить жанры</string>
     <string name="filter_exclude_genres">Исключить жанры</string>
     <string name="filter_hint_include_genres">Выберите жанры для включения</string>

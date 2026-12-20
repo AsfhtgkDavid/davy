@@ -2,6 +2,7 @@ package dev.daika.davy.core.data.preference
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.daika.davy.core.domain.model.NotificationSettings
 import dev.daika.davy.core.domain.model.NotificationTrackingConfig
@@ -36,12 +37,12 @@ class NotificationPreferences @Inject constructor(
     override val trackingConfig: StateFlow<NotificationTrackingConfig> = _trackingConfig.asStateFlow()
 
     override fun setNotificationsEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply()
+        prefs.edit { putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled) }
         updateSettings(_settings.value.copy(enabled = enabled))
     }
 
     override fun setAutoNotifyAllOngoing(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_AUTO_NOTIFY_ALL, enabled).apply()
+        prefs.edit { putBoolean(KEY_AUTO_NOTIFY_ALL, enabled) }
         updateSettings(_settings.value.copy(autoNotifyAllOngoing = enabled))
     }
 
@@ -62,7 +63,7 @@ class NotificationPreferences @Inject constructor(
         prefs.getInt(lastNotifiedKey(animeId), 0)
 
     override fun setLastNotifiedEpisode(animeId: Int, episode: Int) {
-        prefs.edit().putInt(lastNotifiedKey(animeId), episode).apply()
+        prefs.edit { putInt(lastNotifiedKey(animeId), episode) }
     }
 
     override fun clearAnimeNotificationState(animeId: Int) {
@@ -84,11 +85,11 @@ class NotificationPreferences @Inject constructor(
         newEnabled: Set<Int>,
         extraEdits: SharedPreferences.Editor.() -> Unit = {},
     ) {
-        prefs.edit().apply {
+        prefs.edit {
             extraEdits()
             putStringSet(KEY_MUTED_ANIME_IDS, newMuted.map(Int::toString).toSet())
             putStringSet(KEY_ENABLED_ANIME_IDS, newEnabled.map(Int::toString).toSet())
-        }.apply()
+        }
         _trackingConfig.value = _trackingConfig.value.copy(
             mutedAnimeIds = newMuted,
             enabledAnimeIds = newEnabled,

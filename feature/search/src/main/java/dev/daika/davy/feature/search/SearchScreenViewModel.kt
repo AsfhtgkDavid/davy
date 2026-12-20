@@ -75,7 +75,7 @@ class SearchScreenViewModel @Inject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 Log.e("SearchScreenViewModel", "Failed to load genres", e)
             }
         }

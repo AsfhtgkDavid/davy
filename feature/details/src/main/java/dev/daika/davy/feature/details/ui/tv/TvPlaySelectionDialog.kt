@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -223,7 +222,11 @@ fun TvPlaySelectionDialog(
                                 shape = ButtonDefaults.shape(shape = RoundedCornerShape(8.dp)),
                                 contentPadding = PaddingValues(0.dp),
                                 colors = ButtonDefaults.colors(
-                                    containerColor = if (isWatched) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                    containerColor = if (isWatched) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    },
                                     focusedContainerColor = MaterialTheme.colorScheme.primary,
                                 )
                             ) {
@@ -234,7 +237,11 @@ fun TvPlaySelectionDialog(
                                     Text(
                                         text = episode.title,
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = if (isWatched) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (isWatched) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
                                         textAlign = TextAlign.Center
                                     )
                                 }

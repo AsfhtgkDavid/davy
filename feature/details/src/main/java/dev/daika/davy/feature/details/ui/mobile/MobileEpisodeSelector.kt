@@ -220,7 +220,11 @@ fun MobileEpisodeSelector(
                     Surface(
                         onClick = { onEpisodeSelected(episode.videoId) },
                         shape = RoundedCornerShape(8.dp),
-                        color = if (isWatched) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        color = if (isWatched) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
                         modifier = Modifier.size(width = 64.dp, height = 40.dp)
                     ) {
                         Box(
@@ -232,7 +236,11 @@ fun MobileEpisodeSelector(
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.SemiBold
                                 ),
-                                color = if (isWatched) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (isWatched) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                             )
                         }
                     }

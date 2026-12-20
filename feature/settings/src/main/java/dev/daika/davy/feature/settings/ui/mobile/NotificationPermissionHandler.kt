@@ -3,6 +3,7 @@ package dev.daika.davy.feature.settings.ui.mobile
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,10 +49,10 @@ internal fun rememberNotificationToggleHandler(
     return { enabled ->
         if (!enabled) {
             onNotificationsEnabledChanged(false)
-        } else if (context.hasNotificationPermission()) {
-            onNotificationsEnabledChanged(true)
-        } else {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !context.hasNotificationPermission()) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onNotificationsEnabledChanged(true)
         }
     }
 }

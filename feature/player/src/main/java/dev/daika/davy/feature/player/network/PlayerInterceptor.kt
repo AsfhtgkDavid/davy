@@ -63,7 +63,7 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
             val statusCode = firstAttempt.response?.code
             firstAttempt.response?.close()
 
-            if (statusCode == 403 && System.currentTimeMillis() - lastRefreshAtMs < REFRESH_COOLDOWN_MS) {
+            if (statusCode == HTTP_FORBIDDEN && System.currentTimeMillis() - lastRefreshAtMs < REFRESH_COOLDOWN_MS) {
                 throw IOException("HTTP 403: access denied, refresh cooldown active")
             }
         }
@@ -184,5 +184,6 @@ class PlayerInterceptor(private val updateData: () -> PlayerData) :
 
     companion object {
         private const val REFRESH_COOLDOWN_MS = 30_000L
+        private const val HTTP_FORBIDDEN = 403
     }
 }

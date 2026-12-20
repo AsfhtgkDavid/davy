@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- App & General -->
     <string name="app_name">DAVY</string>
     <string name="playback_attribution">This app plays anime</string>
@@ -53,7 +53,6 @@
     <string name="error_failed_to_load_data">Failed to load data</string>
     <string name="error_playback">Playback error</string>
     <string name="error_unable_to_load_player">Unable to load player</string>
-    <string name="error_unknown">Unknown error</string>
 
     <!-- Mode Selection -->
     <string name="mode_selection_title">Choose application interface</string>
@@ -66,7 +65,7 @@
 
     <!-- Home -->
     <string name="home_interface_mode">Interface mode</string>
-    <string name="feed_season_title">%1$s\'s 20%2$02d Anime</string>
+    <string name="feed_season_title" tools:ignore="PluralsCandidate">%1$s\'s 20%2$02d Anime</string>
     <string name="season_winter">Winter</string>
     <string name="season_spring">Spring</string>
     <string name="season_summer">Summer</string>
@@ -81,7 +80,7 @@
     <string name="details_players">Players</string>
     <string name="details_episodes">Episodes</string>
     <string name="details_viewing_order">Viewing Order</string>
-    <string name="details_translation_episodes_format">%1$s (%2$d eps)</string>
+    <string name="details_translation_episodes_format" tools:ignore="PluralsCandidate">%1$s (%2$d eps)</string>
 
     <!-- Player -->
     <string name="player_episode_number">Episode %1$s</string>
@@ -108,7 +107,6 @@
     <string name="filter_sort_by">Sort by</string>
     <string name="filter_anime_status">Anime status</string>
     <string name="filter_anime_type">Anime type</string>
-    <string name="filter_genres">Genres</string>
     <string name="filter_include_genres">Include genres</string>
     <string name="filter_exclude_genres">Exclude genres</string>
     <string name="filter_hint_include_genres">Select genres to include</string>
@@ -165,7 +163,7 @@
     <string name="notification_channel_episodes_name">New episodes</string>
     <string name="notification_channel_episodes_description">Notifications when new episodes of ongoing anime are released</string>
     <string name="notification_new_episode_single">Episode %1$d is out</string>
-    <string name="notification_new_episodes_range">Episodes %1$d–%2$d are out</string>
+    <string name="notification_new_episodes_range" tools:ignore="PluralsCandidate">Episodes %1$d–%2$d are out</string>
     <string name="notification_permission_denied">Notification permission is required to receive episode alerts</string>
 
     <!-- Settings -->

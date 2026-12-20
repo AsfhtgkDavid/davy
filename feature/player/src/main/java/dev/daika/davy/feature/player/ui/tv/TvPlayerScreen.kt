@@ -32,6 +32,7 @@ import dev.daika.davy.core.ui.util.KeepScreenOn
 import dev.daika.davy.core.ui.util.ignoreUnpairedSelectKeyUp
 import dev.daika.davy.feature.player.PlayerScreenUiState
 import dev.daika.davy.feature.player.PlayerScreenViewModel
+import dev.daika.davy.feature.player.state.VideoPlayerCallbacks
 import dev.daika.davy.feature.player.state.rememberVideoPlayerState
 import dev.daika.davy.feature.player.ui.component.VideoPlayerSurface
 import kotlinx.coroutines.delay
@@ -58,14 +59,16 @@ fun TvPlayerScreen(
                 availableSkipSegments = currentState.skipSegments,
                 episode = currentState.episodeNumber,
                 initialPositionMs = currentState.initialPositionMs,
-                onResumed = playerScreenViewModel::onResumed,
-                onPaused = playerScreenViewModel::onPaused,
-                onSeeked = playerScreenViewModel::onSeeked,
-                onDurationUpdated = playerScreenViewModel::onDurationUpdated,
-                onTrackChanged = playerScreenViewModel::onTrackChanged,
-                onProgressUpdated = playerScreenViewModel::onProgressChanged,
-                playNextEpisode = playerScreenViewModel::playNextEpisode,
-                playPreviousEpisode = playerScreenViewModel::playPreviousEpisode
+                callbacks = VideoPlayerCallbacks(
+                    onResumed = playerScreenViewModel::onResumed,
+                    onPaused = playerScreenViewModel::onPaused,
+                    onSeeked = playerScreenViewModel::onSeeked,
+                    onDurationUpdated = playerScreenViewModel::onDurationUpdated,
+                    onTrackChanged = playerScreenViewModel::onTrackChanged,
+                    onProgressUpdated = playerScreenViewModel::onProgressChanged,
+                    playNextEpisode = playerScreenViewModel::playNextEpisode,
+                    playPreviousEpisode = playerScreenViewModel::playPreviousEpisode
+                )
             )
 
             var isControlsVisible by remember { mutableStateOf(true) }

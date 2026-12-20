@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @Serializable
 data class AnimeDetailsScreenDestination(
@@ -66,7 +67,9 @@ class AnimeDetailsScreenViewModel @Inject constructor(
             try {
                 val animeDetails = getAnimeDetailsUseCase(animeId, true)
                 _uiState.value = AnimeDetailsScreenUiState.Success(animeDetails)
-            } catch (e: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 _uiState.value = AnimeDetailsScreenUiState.Error(e.message ?: "Unknown error")
             }
         }

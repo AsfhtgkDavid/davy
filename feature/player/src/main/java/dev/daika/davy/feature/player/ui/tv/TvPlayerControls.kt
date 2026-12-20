@@ -111,7 +111,7 @@ fun TvPlayerControls(
             ) {
                 IconButton(onClick = {
                     onUserInteraction()
-                    playerState.playPreviousEpisode()
+                    playerState.callbacks.playPreviousEpisode()
                 }) {
                     Icon(
                         painterResource(R.drawable.baseline_skip_previous_24),
@@ -145,7 +145,7 @@ fun TvPlayerControls(
 
                 IconButton(onClick = {
                     onUserInteraction()
-                    playerState.playNextEpisode()
+                    playerState.callbacks.playNextEpisode()
                 }) {
                     Icon(
                         painterResource(R.drawable.baseline_skip_next_24),
