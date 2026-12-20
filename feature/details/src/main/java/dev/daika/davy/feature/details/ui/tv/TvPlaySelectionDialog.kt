@@ -57,7 +57,6 @@ fun TvPlaySelectionDialog(
     onDismiss: () -> Unit,
     onEpisodeSelected: (Int) -> Unit
 ) {
-    val context = LocalContext.current
     val isSingleEpisodeTitle = anime.isSingleEpisodeTitle()
 
     var selectedTranslation by remember(anime.translations, history?.translationTitle) {
@@ -140,7 +139,7 @@ fun TvPlaySelectionDialog(
                                 if (it) isTranslationExpanded = false
                             },
                             itemText = { player ->
-                                context.getString(
+                                stringResource(
                                     R.string.details_translation_episodes_format,
                                     player.player,
                                     player.episodes.size
@@ -257,7 +256,6 @@ private fun TvTranslationDropdown(
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val totalViews = remember(translations) { translations.totalViews() }
     val hasViewStats = totalViews > 0L
 
@@ -269,7 +267,7 @@ private fun TvTranslationDropdown(
         isExpanded = isExpanded,
         onExpandedChange = onExpandedChange,
         itemText = { translation ->
-            context.getString(
+            stringResource(
                 R.string.details_translation_episodes_format,
                 translation.title,
                 translation.maxEpisodeCount

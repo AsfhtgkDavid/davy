@@ -36,7 +36,7 @@ class WorkManagerEpisodeNotificationScheduler internal constructor(
     private val schedulePlanner: EpisodeCheckSchedulePlanner,
     @ApplicationScope private val appScope: CoroutineScope,
     private val workManagerProvider: () -> WorkManager,
-    private val nowProvider: () -> Long,
+    private val nowProvider: () -> Long = System::currentTimeMillis,
 ) : EpisodeNotificationScheduler {
 
     @Inject
@@ -54,7 +54,6 @@ class WorkManagerEpisodeNotificationScheduler internal constructor(
         schedulePlanner = schedulePlanner,
         appScope = appScope,
         workManagerProvider = { WorkManager.getInstance(context) },
-        nowProvider = System::currentTimeMillis,
     )
 
     private val started = AtomicBoolean(false)

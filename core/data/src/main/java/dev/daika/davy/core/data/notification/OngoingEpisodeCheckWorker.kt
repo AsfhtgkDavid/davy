@@ -11,6 +11,7 @@ import dagger.hilt.components.SingletonComponent
 import dev.daika.davy.core.domain.notification.EpisodeNotificationScheduler
 import dev.daika.davy.core.domain.notification.EpisodeNotifier
 import dev.daika.davy.core.domain.usecase.CheckOngoingEpisodesUseCase
+import kotlin.coroutines.cancellation.CancellationException
 
 class OngoingEpisodeCheckWorker(
     appContext: Context,
@@ -45,7 +46,9 @@ class OngoingEpisodeCheckWorker(
         for (release in checkResult.newReleases) {
             try {
                 notifier.notifyNewEpisode(release)
-            } catch (e: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 Log.w(TAG, "Failed to post notification for anime ${release.animeId}", e)
             }
         }

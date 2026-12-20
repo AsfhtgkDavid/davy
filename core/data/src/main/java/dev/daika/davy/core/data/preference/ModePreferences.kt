@@ -25,11 +25,7 @@ class ModePreferences @Inject constructor(
 
     fun getSavedMode(): AppMode? {
         val saved = prefs.getString(KEY_APP_MODE, null) ?: return null
-        return try {
-            AppMode.valueOf(saved)
-        } catch (e: Exception) {
-            null
-        }
+        return AppMode.entries.firstOrNull { it.name == saved }
     }
 
     fun setAppMode(mode: AppMode) {

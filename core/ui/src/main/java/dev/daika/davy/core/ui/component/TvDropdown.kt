@@ -57,7 +57,7 @@ fun <T> TvDropdown(
     onItemSelected: (T) -> Unit,
     isExpanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    itemText: (T) -> String,
+    itemText: @Composable (T) -> String,
     itemFillFraction: (T) -> Float = { 0f },
     trailingContent: (@Composable (item: T, isFocused: Boolean) -> Unit)? = null,
 ) {
