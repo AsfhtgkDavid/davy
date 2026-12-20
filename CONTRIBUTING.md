@@ -45,7 +45,17 @@ episodes.
     ./gradlew :feature:player:test
     ```
 
-5. Run the app from Android Studio or with:
+5. Run linters (Detekt + Android Lint):
+    ```bash
+    ./gradlew detekt lintDebug
+    ```
+
+   To auto-format code with Detekt formatting rules:
+    ```bash
+    ./gradlew detekt --auto-correct
+    ```
+
+6. Run the app from Android Studio or with:
     ```bash
     ./gradlew installDebug
     ```
@@ -56,13 +66,13 @@ episodes.
 2. Create a new branch for your change:
    ```bash
    git checkout -b feature/your-change
-    ```
+   ```
 
 3. Make your changes.
-4. Run unit tests and verify the debug build:
+4. Run unit tests, linters, and verify the debug build:
    ```bash
-   ./gradlew test assembleDebug
-    ```
+   ./gradlew test detekt lintDebug assembleDebug
+   ```
 
 5. Commit your work with a clear message.
 6. Open a pull request with a summary of the change.
@@ -116,7 +126,8 @@ modules. Keep logic in the right layer so modules stay decoupled and testable.
 
 ## Coding Guidelines
 
-- Follow the existing Kotlin style in the project.
+- Follow the existing Kotlin style in the project (enforced by Detekt with `detekt-formatting`,
+  Android Lint, and Compose Lint Checks in CI).
 - Keep changes focused and avoid unrelated refactors.
 - Prefer small, well-tested changes.
 - If you add new UI, keep it consistent with the current Compose-based design.
