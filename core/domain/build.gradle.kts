@@ -1,10 +1,8 @@
 plugins {
     alias(libs.plugins.android.library)
-    id("com.google.devtools.ksp")
-    id("com.google.dagger.hilt.android")
-    kotlin("plugin.serialization")
-
+    alias(libs.plugins.hilt.android)
     alias(libs.plugins.kover)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -30,10 +28,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:common"))
-    implementation(libs.androidx.paging.runtime)
-    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.paging.common)
     implementation(libs.hilt.android)
+
     ksp(libs.hilt.android.compiler)
 
     testImplementation(libs.junit)

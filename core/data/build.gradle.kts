@@ -1,10 +1,9 @@
 plugins {
     alias(libs.plugins.android.library)
-    id("com.google.devtools.ksp")
-    id("com.google.dagger.hilt.android")
-    kotlin("plugin.serialization")
-
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kover)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -32,18 +31,20 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:domain"))
+
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.paging.runtime)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.davy.parsers)
+    implementation(libs.hilt.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.coil.network.okhttp)
-    implementation(libs.davy.parsers)
-    implementation(libs.androidx.paging.runtime)
-    implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.hilt.android)
-    implementation(libs.androidx.room.runtime)
-    ksp(libs.hilt.android.compiler)
+
     ksp(libs.androidx.room.compiler)
+    ksp(libs.hilt.android.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

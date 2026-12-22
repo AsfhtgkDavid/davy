@@ -16,8 +16,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -63,8 +65,11 @@ fun MobilePlayerBottomBar(
         val watchedSkipColor = MaterialTheme.colorScheme.onPrimaryContainer
         val unwatchedSkipColor = Color.White.copy(alpha = 0.55f)
 
+        val sliderState = remember { SliderState(value = progressValue) }
+        sliderState.value = progressValue
+
         Slider(
-            value = progressValue,
+            state = sliderState,
             onValueChange = onSliderValueChange,
             onValueChangeFinished = onSliderValueChangeFinished,
             colors = SliderDefaults.colors(
