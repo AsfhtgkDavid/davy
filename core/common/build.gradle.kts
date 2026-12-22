@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.library)
-
     alias(libs.plugins.kover)
 }
 
@@ -28,5 +27,4 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
-    testImplementation(libs.mockk)
 }

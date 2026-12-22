@@ -1,5 +1,6 @@
 package dev.daika.davy.feature.player
 
+import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
@@ -9,8 +10,11 @@ import dev.daika.davy.feature.player.state.reportProgress
 import dev.daika.davy.feature.player.state.setItem
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import io.mockk.verifyOrder
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -46,6 +50,8 @@ class VideoPlayerStateTest {
 
     @Before
     fun setUp() {
+        mockkStatic(Uri::class)
+        every { Uri.parse(any()) } returns mockk(relaxed = true)
         exoPlayer = mockk(relaxed = true) {
             every { mediaItemCount } returns 1
             every { currentPosition } returns 45_000L
@@ -59,6 +65,11 @@ class VideoPlayerStateTest {
         nextEpisodeCalled = false
         prevEpisodeCalled = false
         progressUpdates.clear()
+    }
+
+    @After
+    fun tearDown() {
+        unmockkStatic(Uri::class)
     }
 
     private fun createState(
