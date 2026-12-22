@@ -25,17 +25,6 @@ import dev.daika.davy.core.ui.util.handleDPadKeyEvents
 import dev.daika.davy.feature.player.SkipSegment
 import kotlin.math.pow
 
-/**
- * Decides whether an OK/Enter press should call play/pause.
- *
- * - When the indicator is selected (scrubbing), Enter commits the seek and resumes
- *   playback only if it is currently paused.
- * - When the indicator is not selected, Enter always toggles play/pause, so a second
- *   press while paused resumes playback.
- */
-internal fun shouldTogglePlayPauseOnEnter(isSelected: Boolean, isPlaying: Boolean): Boolean =
-    if (isSelected) !isPlaying else true
-
 @Composable
 fun RowScope.VideoPlayerControllerIndicator(
     isPlaying: Boolean,
@@ -96,16 +85,18 @@ fun RowScope.VideoPlayerControllerIndicator(
             .padding(horizontal = 4.dp)
             .handleDPadKeyEvents(
                 onEnter = {
-                    val wasSelected = isSelected
-                    if (wasSelected) {
+                    if (isSelected) {
                         onSeek(seekProgress)
+                        if (!isPlaying) {
+                            onPlayPause()
+                        }
+                        isSelected = false
                     } else {
                         seekProgress = currentProgress
+                        if (isPlaying) {
+                            onPlayPause()
+                        }
                     }
-                    if (shouldTogglePlayPauseOnEnter(wasSelected, isPlaying)) {
-                        onPlayPause()
-                    }
-                    isSelected = false
                     onUserInteraction()
                 },
                 onLeft = {
