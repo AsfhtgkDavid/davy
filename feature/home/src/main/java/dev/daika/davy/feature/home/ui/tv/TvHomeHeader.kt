@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -30,6 +31,7 @@ import dev.daika.davy.core.ui.R
 @Composable
 fun TvHomeHeader(
     onSearchClicked: () -> Unit,
+    onBookmarksClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
     modifier: Modifier = Modifier
@@ -41,17 +43,35 @@ fun TvHomeHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(
-            onClick = onSearchClicked,
-            modifier = Modifier
-                .size(56.dp)
-                .padding(4.dp),
-            shape = ButtonDefaults.shape(CircleShape)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = stringResource(R.string.cd_search)
-            )
+            IconButton(
+                onClick = onSearchClicked,
+                modifier = Modifier
+                    .size(56.dp)
+                    .padding(4.dp),
+                shape = ButtonDefaults.shape(CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = stringResource(R.string.cd_search)
+                )
+            }
+
+            IconButton(
+                onClick = onBookmarksClicked,
+                modifier = Modifier
+                    .size(56.dp)
+                    .padding(4.dp),
+                shape = ButtonDefaults.shape(CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Bookmarks,
+                    contentDescription = stringResource(R.string.cd_bookmarks)
+                )
+            }
         }
 
         Row(

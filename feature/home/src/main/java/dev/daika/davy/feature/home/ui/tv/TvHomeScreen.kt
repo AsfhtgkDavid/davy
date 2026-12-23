@@ -33,6 +33,7 @@ import dev.daika.davy.feature.home.HomeScreenViewModel
 fun TvHomeScreen(
     onAnimeSelected: (Anime) -> Unit,
     onSearchClicked: () -> Unit,
+    onBookmarksClicked: () -> Unit = {},
     onSwitchModeClicked: () -> Unit = {},
     onSettingsClicked: () -> Unit = {},
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
@@ -47,6 +48,7 @@ fun TvHomeScreen(
         item(contentType = "HeaderActions") {
             TvHomeHeader(
                 onSearchClicked = onSearchClicked,
+                onBookmarksClicked = onBookmarksClicked,
                 onSwitchModeClicked = onSwitchModeClicked,
                 onSettingsClicked = onSettingsClicked
             )

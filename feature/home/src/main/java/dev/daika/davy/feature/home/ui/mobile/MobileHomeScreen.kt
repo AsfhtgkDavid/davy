@@ -25,6 +25,7 @@ import dev.daika.davy.feature.home.HomeScreenViewModel
 fun MobileHomeScreen(
     onAnimeSelected: (Anime) -> Unit,
     onSearchClicked: () -> Unit,
+    onBookmarksClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit,
     onHistoryOpened: () -> Unit,
     onSettingsClicked: () -> Unit,
@@ -45,6 +46,7 @@ fun MobileHomeScreen(
         Column(modifier = Modifier.padding(paddingValues)) {
             MobileHomeTopBar(
                 onSearchClicked = onSearchClicked,
+                onBookmarksClicked = onBookmarksClicked,
                 onSwitchModeClicked = onSwitchModeClicked,
                 onSettingsClicked = onSettingsClicked
             )

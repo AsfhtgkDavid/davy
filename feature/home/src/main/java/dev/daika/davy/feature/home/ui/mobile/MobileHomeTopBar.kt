@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tv
@@ -18,6 +19,7 @@ import dev.daika.davy.core.ui.R
 @Composable
 fun MobileHomeTopBar(
     onSearchClicked: () -> Unit,
+    onBookmarksClicked: () -> Unit,
     onSwitchModeClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
     modifier: Modifier = Modifier
@@ -31,6 +33,13 @@ fun MobileHomeTopBar(
                 imageVector = Icons.Default.Tv,
                 contentDescription = stringResource(R.string.cd_tv_mode),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        IconButton(onClick = onBookmarksClicked) {
+            Icon(
+                imageVector = Icons.Default.Bookmarks,
+                contentDescription = stringResource(R.string.cd_bookmarks),
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
         IconButton(onClick = onSearchClicked) {
