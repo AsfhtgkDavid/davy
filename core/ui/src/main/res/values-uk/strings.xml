@@ -204,6 +204,8 @@
     <string name="about_link_issues_title">Повідомити про помилку</string>
     <string name="about_link_email_title">Написати розробнику</string>
     <string name="about_link_license_title">Ліцензія</string>
+    <string name="about_section_credits">Подяки</string>
+    <string name="about_credit_app_icon_title">Іконка застосунку</string>
     <string name="about_copied_fallback">Скопійовано до буфера обміну</string>
 
     <!-- Bookmarks -->

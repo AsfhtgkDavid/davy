@@ -65,12 +65,12 @@ internal fun MobileAboutDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    var copiedFallbackLink by remember { mutableStateOf<ProjectLinkType?>(null) }
+    var copiedFallbackUri by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(copiedFallbackLink) {
-        if (copiedFallbackLink != null) {
+    LaunchedEffect(copiedFallbackUri) {
+        if (copiedFallbackUri != null) {
             delay(2000)
-            copiedFallbackLink = null
+            copiedFallbackUri = null
         }
     }
 
@@ -183,14 +183,41 @@ internal fun MobileAboutDialog(
                             MobileAboutLinkRow(
                                 icon = link.type.icon,
                                 title = stringResource(link.type.titleRes),
-                                subtitle = if (copiedFallbackLink == link.type) {
+                                subtitle = if (copiedFallbackUri == link.uri) {
                                     stringResource(R.string.about_copied_fallback)
                                 } else {
                                     link.displayText
                                 },
                                 onClick = {
                                     if (!context.openProjectLink(link)) {
-                                        copiedFallbackLink = link.type
+                                        copiedFallbackUri = link.uri
+                                    }
+                                },
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+
+                    Text(
+                        text = stringResource(R.string.about_section_credits),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        SupportProjectInfo.projectCredits.forEach { credit ->
+                            MobileAboutLinkRow(
+                                icon = credit.type.icon,
+                                title = stringResource(credit.type.titleRes),
+                                subtitle = if (copiedFallbackUri == credit.uri) {
+                                    stringResource(R.string.about_copied_fallback)
+                                } else {
+                                    "${credit.author} · ${credit.displayUrl}"
+                                },
+                                onClick = {
+                                    if (!context.openExternalUrl(credit.uri)) {
+                                        copiedFallbackUri = credit.uri
                                     }
                                 },
                             )

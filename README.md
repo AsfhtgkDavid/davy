@@ -86,6 +86,11 @@ Before submitting a pull request, make sure the project builds cleanly:
 ./gradlew assembleDebug
 ```
 
+## Credits
+
+- App icon by [Sharon](https://portfolio.avatheprophet.com), licensed under the same
+  [AGPL-3.0](LICENSE) license as the project.
+
 ## License
 
 This project is licensed under the GNU Affero General Public License v3.0. See
