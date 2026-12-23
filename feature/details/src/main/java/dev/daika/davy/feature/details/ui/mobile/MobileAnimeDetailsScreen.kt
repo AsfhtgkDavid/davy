@@ -4,11 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -17,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -27,9 +31,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -53,6 +60,7 @@ import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.AnimeGenreChip
 import dev.daika.davy.core.ui.component.ErrorView
 import dev.daika.davy.core.ui.component.LoadingIndicator
+import dev.daika.davy.core.ui.component.MobileBookmarkCategoriesSheet
 import dev.daika.davy.feature.details.AnimeDetailsScreenUiState
 import dev.daika.davy.feature.details.AnimeDetailsScreenViewModel
 
@@ -66,6 +74,7 @@ fun MobileAnimeDetailsScreen(
 ) {
     val state by animeDetailsScreenViewModel.uiState.collectAsState()
     var menuExpanded by remember { mutableStateOf(false) }
+    var showBookmarkSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -197,35 +206,70 @@ fun MobileAnimeDetailsScreen(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         val hasPlayable = anime.hasPlayableEpisodes()
-                        Button(
-                            onClick = {
-                                if (targetEpisodeId != null) {
-                                    onEpisodeSelected(anime.id, targetEpisodeId)
-                                }
-                            },
-                            enabled = hasPlayable,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (resumeEpisodeId != null && history != null) {
-                                    stringResource(
-                                        R.string.action_continue_episode,
-                                        history.episodeNumber
-                                    )
-                                } else {
-                                    stringResource(R.string.action_watch_online)
+                            Button(
+                                onClick = {
+                                    if (targetEpisodeId != null) {
+                                        onEpisodeSelected(anime.id, targetEpisodeId)
+                                    }
                                 },
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-                            )
+                                enabled = hasPlayable,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            ) {
+                                Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = if (resumeEpisodeId != null && history != null) {
+                                        stringResource(
+                                            R.string.action_continue_episode,
+                                            history.episodeNumber
+                                        )
+                                    } else {
+                                        stringResource(R.string.action_watch_online)
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                                )
+                            }
+
+                            if (currentState.isBookmarked) {
+                                FilledTonalIconButton(
+                                    onClick = { showBookmarkSheet = true },
+                                    modifier = Modifier.size(48.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Bookmark,
+                                        contentDescription = stringResource(R.string.cd_bookmarked),
+                                    )
+                                }
+                            } else {
+                                OutlinedIconButton(
+                                    onClick = { showBookmarkSheet = true },
+                                    modifier = Modifier.size(48.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.BookmarkBorder,
+                                        contentDescription = stringResource(R.string.cd_bookmark),
+                                    )
+                                }
+                            }
                         }
 
                         if (anime.genres.isNotEmpty()) {
@@ -271,5 +315,19 @@ fun MobileAnimeDetailsScreen(
                 }
             }
         }
+    }
+
+    val successState = state as? AnimeDetailsScreenUiState.Success
+    if (showBookmarkSheet && successState != null) {
+        MobileBookmarkCategoriesSheet(
+            animeTitle = successState.anime.title,
+            isBookmarked = successState.isBookmarked,
+            categories = successState.bookmarkCategories,
+            initialSelectedCategoryIds = successState.bookmark?.categoryIds.orEmpty(),
+            onSave = animeDetailsScreenViewModel::saveBookmark,
+            onRemoveBookmark = animeDetailsScreenViewModel::removeBookmark,
+            onCreateCategory = animeDetailsScreenViewModel::createBookmarkCategory,
+            onDismiss = { showBookmarkSheet = false },
+        )
     }
 }

@@ -5,7 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.daika.davy.core.domain.model.Anime
+import dev.daika.davy.core.domain.model.Bookmark
+import dev.daika.davy.core.domain.model.BookmarkCategory
+import dev.daika.davy.core.domain.model.CategoryMutationResult
 import dev.daika.davy.core.domain.model.WatchHistoryItem
+import dev.daika.davy.core.domain.usecase.DetailsBookmarkUseCases
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeHistoryUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeNotificationEnabledUseCase
@@ -25,14 +29,19 @@ data class AnimeDetailsScreenDestination(
     val animeId: Int
 )
 
+class DetailsNotificationUseCases @Inject constructor(
+    val observeEnabled: ObserveAnimeNotificationEnabledUseCase,
+    val setEnabled: SetAnimeNotificationEnabledUseCase,
+)
+
 @HiltViewModel
 class AnimeDetailsScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeAnimeHistoryUseCase: ObserveAnimeHistoryUseCase,
-    observeAnimeNotificationEnabledUseCase: ObserveAnimeNotificationEnabledUseCase,
     private val getAnimeDetailsUseCase: GetAnimeDetailsUseCase,
     private val removeHistoryItemUseCase: RemoveHistoryItemUseCase,
-    private val setAnimeNotificationEnabledUseCase: SetAnimeNotificationEnabledUseCase,
+    private val notificationUseCases: DetailsNotificationUseCases,
+    private val bookmarkUseCases: DetailsBookmarkUseCases,
 ) : ViewModel() {
     private val animeId: Int = checkNotNull(savedStateHandle["animeId"])
 
@@ -41,19 +50,23 @@ class AnimeDetailsScreenViewModel @Inject constructor(
     val uiState = combine(
         _uiState,
         observeAnimeHistoryUseCase(animeId),
-        observeAnimeNotificationEnabledUseCase(animeId)
-    ) { state, history, isNotificationEnabled ->
+        notificationUseCases.observeEnabled(animeId),
+        bookmarkUseCases.observeBookmark(animeId),
+        bookmarkUseCases.observeCategories(),
+    ) { state, history, isNotificationEnabled, bookmark, categories ->
         if (state is AnimeDetailsScreenUiState.Success) {
             state.copy(
                 history = history,
-                isNotificationEnabled = isNotificationEnabled
+                isNotificationEnabled = isNotificationEnabled,
+                bookmark = bookmark,
+                bookmarkCategories = categories,
             )
         } else {
             state
         }
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         initialValue = AnimeDetailsScreenUiState.Loading
     )
 
@@ -67,6 +80,7 @@ class AnimeDetailsScreenViewModel @Inject constructor(
             try {
                 val animeDetails = getAnimeDetailsUseCase(animeId, true)
                 _uiState.value = AnimeDetailsScreenUiState.Success(animeDetails)
+                bookmarkUseCases.syncMetadata(animeDetails)
             } catch (e: CancellationException) {
                 throw e
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -77,19 +91,38 @@ class AnimeDetailsScreenViewModel @Inject constructor(
 
     fun removeHistoryItem() {
         viewModelScope.launch {
-            if (_uiState.value is AnimeDetailsScreenUiState.Success) {
-                val anime = (_uiState.value as AnimeDetailsScreenUiState.Success).anime
-                removeHistoryItemUseCase(anime.id)
-            }
+            val success = _uiState.value as? AnimeDetailsScreenUiState.Success ?: return@launch
+            removeHistoryItemUseCase(success.anime.id)
         }
     }
 
     fun toggleAnimeNotification() {
         val current = uiState.value as? AnimeDetailsScreenUiState.Success ?: return
-        setAnimeNotificationEnabledUseCase(
+        notificationUseCases.setEnabled(
             animeId = current.anime.id,
             enabled = !current.isNotificationEnabled
         )
+    }
+
+    fun saveBookmark(categoryIds: Set<Long>) {
+        val current = _uiState.value as? AnimeDetailsScreenUiState.Success ?: return
+        viewModelScope.launch {
+            bookmarkUseCases.saveBookmark(current.anime, categoryIds)
+        }
+    }
+
+    fun removeBookmark() {
+        val current = _uiState.value as? AnimeDetailsScreenUiState.Success ?: return
+        viewModelScope.launch {
+            bookmarkUseCases.removeBookmark(current.anime.id)
+        }
+    }
+
+    suspend fun createBookmarkCategory(name: String): CategoryMutationResult =
+        bookmarkUseCases.createCategory(name)
+
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }
 
@@ -99,7 +132,12 @@ sealed interface AnimeDetailsScreenUiState {
         val anime: Anime,
         val history: WatchHistoryItem? = null,
         val isNotificationEnabled: Boolean = true,
-    ) : AnimeDetailsScreenUiState
+        val bookmark: Bookmark? = null,
+        val bookmarkCategories: List<BookmarkCategory> = emptyList(),
+    ) : AnimeDetailsScreenUiState {
+        val isBookmarked: Boolean
+            get() = bookmark != null
+    }
 
     data class Error(val message: String) : AnimeDetailsScreenUiState
 }

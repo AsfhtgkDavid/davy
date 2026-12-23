@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
@@ -24,9 +26,11 @@ import dev.daika.davy.core.ui.R
 @Composable
 fun TvHeaderControls(
     onPlayClick: () -> Unit,
+    onBookmarkClick: () -> Unit,
     onHistoryItemRemove: () -> Unit,
     isPlayable: Boolean,
-    isShowHistory: Boolean
+    isBookmarked: Boolean,
+    isShowHistory: Boolean,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -49,6 +53,45 @@ fun TvHeaderControls(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(text = stringResource(R.string.action_play))
+        }
+
+        Button(
+            onClick = onBookmarkClick,
+            scale = ButtonDefaults.scale(focusedScale = 1.05f),
+            colors = ButtonDefaults.colors(
+                containerColor = if (isBookmarked) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                },
+                contentColor = if (isBookmarked) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                focusedContainerColor = MaterialTheme.colorScheme.primary,
+                focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+            )
+        ) {
+            Icon(
+                imageVector = if (isBookmarked) {
+                    Icons.Default.Bookmark
+                } else {
+                    Icons.Default.BookmarkBorder
+                },
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(
+                    if (isBookmarked) {
+                        R.string.action_bookmarked
+                    } else {
+                        R.string.action_bookmark
+                    }
+                )
+            )
         }
 
         if (isShowHistory) {

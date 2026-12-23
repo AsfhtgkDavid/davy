@@ -24,6 +24,7 @@ import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.ui.component.ErrorView
 import dev.daika.davy.core.ui.component.LoadingIndicator
 import dev.daika.davy.core.ui.component.PosterImage
+import dev.daika.davy.core.ui.component.TvBookmarkCategoriesDialog
 import dev.daika.davy.feature.details.AnimeDetailsScreenUiState
 import dev.daika.davy.feature.details.AnimeDetailsScreenViewModel
 
@@ -35,6 +36,7 @@ fun TvAnimeDetailsScreen(
 ) {
     val state by animeDetailsScreenViewModel.uiState.collectAsState()
     var showPlayDialog by remember { mutableStateOf(false) }
+    var showBookmarkDialog by remember { mutableStateOf(false) }
 
     when (val currentState = state) {
         is AnimeDetailsScreenUiState.Loading -> {
@@ -52,8 +54,10 @@ fun TvAnimeDetailsScreen(
             ) {
                 TvHeaderControls(
                     onPlayClick = { showPlayDialog = true },
+                    onBookmarkClick = { showBookmarkDialog = true },
                     onHistoryItemRemove = animeDetailsScreenViewModel::removeHistoryItem,
                     isPlayable = anime.hasPlayableEpisodes(),
+                    isBookmarked = currentState.isBookmarked,
                     isShowHistory = history != null
                 )
 
@@ -89,6 +93,19 @@ fun TvAnimeDetailsScreen(
                         showPlayDialog = false
                         onEpisodeSelected(anime.id, episodeId)
                     }
+                )
+            }
+
+            if (showBookmarkDialog) {
+                TvBookmarkCategoriesDialog(
+                    animeTitle = anime.title,
+                    isBookmarked = currentState.isBookmarked,
+                    categories = currentState.bookmarkCategories,
+                    initialSelectedCategoryIds = currentState.bookmark?.categoryIds.orEmpty(),
+                    onSave = animeDetailsScreenViewModel::saveBookmark,
+                    onRemoveBookmark = animeDetailsScreenViewModel::removeBookmark,
+                    onCreateCategory = animeDetailsScreenViewModel::createBookmarkCategory,
+                    onDismiss = { showBookmarkDialog = false },
                 )
             }
         }
