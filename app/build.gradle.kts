@@ -64,6 +64,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:domain"))
     implementation(project(":core:ui"))
+    implementation(project(":feature:bookmarks"))
     implementation(project(":feature:details"))
     implementation(project(":feature:history"))
     implementation(project(":feature:home"))

@@ -11,6 +11,9 @@ import dev.daika.davy.core.data.preference.ModePreferences
 import dev.daika.davy.core.domain.model.AppMode
 import dev.daika.davy.core.ui.theme.DavyMobileTheme
 import dev.daika.davy.core.ui.theme.DavyTvTheme
+import dev.daika.davy.feature.bookmarks.BookmarksScreenDestination
+import dev.daika.davy.feature.bookmarks.ui.mobile.MobileBookmarksScreen
+import dev.daika.davy.feature.bookmarks.ui.tv.TvBookmarksScreen
 import dev.daika.davy.feature.details.AnimeDetailsScreenDestination
 import dev.daika.davy.feature.details.ui.mobile.MobileAnimeDetailsScreen
 import dev.daika.davy.feature.details.ui.tv.TvAnimeDetailsScreen
@@ -91,9 +94,19 @@ private fun TvNavGraph(
                 onSearchClicked = {
                     navController.navigate(SearchScreenDestination)
                 },
+                onBookmarksClicked = {
+                    navController.navigate(BookmarksScreenDestination)
+                },
                 onSwitchModeClicked = onSwitchMode,
                 onSettingsClicked = {
                     navController.navigate(SettingsScreenDestination)
+                }
+            )
+        }
+        composable<BookmarksScreenDestination> {
+            TvBookmarksScreen(
+                onAnimeSelected = { anime ->
+                    navController.navigate(AnimeDetailsScreenDestination(anime.id))
                 }
             )
         }
@@ -154,6 +167,9 @@ private fun MobileNavGraph(
                 onSearchClicked = {
                     navController.navigate(SearchScreenDestination)
                 },
+                onBookmarksClicked = {
+                    navController.navigate(BookmarksScreenDestination)
+                },
                 onSwitchModeClicked = onSwitchMode,
                 onHistoryOpened = {
                     navController.navigate(HistoryScreenDestination)
@@ -162,6 +178,14 @@ private fun MobileNavGraph(
                     navController.navigate(SettingsScreenDestination)
                 },
                 suppressWelcomeDialog = pendingAnimeId != null,
+            )
+        }
+        composable<BookmarksScreenDestination> {
+            MobileBookmarksScreen(
+                onBackPressed = { navController.popBackStack() },
+                onAnimeSelected = { anime ->
+                    navController.navigate(AnimeDetailsScreenDestination(anime.id))
+                }
             )
         }
         composable<AnimeDetailsScreenDestination> {
