@@ -43,18 +43,27 @@ jobs:
           ./gradlew detekt lintDebug --continue --build-cache --stacktrace --no-daemon
 
       - name: Upload Detekt SARIF
-        if: always() && hashFiles('build/reports/detekt/merge.sarif') != ''
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && hashFiles('build/reports/detekt/merge.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: build/reports/detekt/merge.sarif
           category: detekt
 
       - name: Upload Android Lint SARIF
-        if: always() && hashFiles('app/build/reports/lint-results-debug.sarif') != ''
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && hashFiles('app/build/reports/lint-results-debug.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: app/build/reports/lint-results-debug.sarif
           category: android-lint
+
+      - name: Upload lint reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: |
+            build/reports/detekt/
+            app/build/reports/lint-results-debug.html
 
   test:
     runs-on: ubuntu-latest
@@ -86,4 +95,4 @@ jobs:
           files: ./build/reports/kover/report.xml
           disable_search: true
           disable_telem: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
