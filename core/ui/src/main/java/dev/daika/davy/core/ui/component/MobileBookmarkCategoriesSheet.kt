@@ -47,6 +47,7 @@ import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.domain.model.CategoryMutationResult
 import dev.daika.davy.core.domain.model.CategoryValidationError
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.util.toDisplayMessage
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -37,11 +37,11 @@ class SaveBookmarkUseCase @Inject constructor(
             addedAt = nowMillis,
             categoryIds = categoryIds,
         )
-        repository.saveBookmark(bookmark, categoryIds)
+        repository.saveBookmark(bookmark)
     }
 
     suspend operator fun invoke(bookmark: Bookmark, categoryIds: Set<Long>) {
-        repository.saveBookmark(bookmark, categoryIds)
+        repository.saveBookmark(bookmark.copy(categoryIds = categoryIds))
     }
 }
 
@@ -79,21 +79,3 @@ class SetBookmarkSortOrderUseCase @Inject constructor(
         preferencesRepository.setSortOrder(sortOrder)
     }
 }
-
-class DetailsBookmarkUseCases @Inject constructor(
-    val observeBookmark: ObserveBookmarkUseCase,
-    val observeCategories: ObserveBookmarkCategoriesUseCase,
-    val saveBookmark: SaveBookmarkUseCase,
-    val removeBookmark: RemoveBookmarkUseCase,
-    val createCategory: CreateBookmarkCategoryUseCase,
-    val syncMetadata: SyncBookmarkMetadataUseCase,
-)
-
-class BookmarksScreenUseCases @Inject constructor(
-    val observeBookmarks: ObserveBookmarksUseCase,
-    val observeCategories: ObserveBookmarkCategoriesUseCase,
-    val observeSortOrder: ObserveBookmarkSortOrderUseCase,
-    val setSortOrder: SetBookmarkSortOrderUseCase,
-    val saveBookmark: SaveBookmarkUseCase,
-    val removeBookmark: RemoveBookmarkUseCase,
-)

@@ -117,11 +117,11 @@ class LocalBookmarkRepositoryTest {
             poster = "g.jpg",
             status = AnimeStatus.RELEASED,
             addedAt = 1000L,
-            categoryIds = setOf(1L),
+            categoryIds = setOf(1L, 2L),
         )
         coEvery { categoryDao.countExclusiveBookmarks(1L) } returns 2
 
-        bookmarkRepository.saveBookmark(bookmark, setOf(1L, 2L))
+        bookmarkRepository.saveBookmark(bookmark)
         bookmarkRepository.updateBookmarkMetadata(5, "Gintama!", "g2.jpg", AnimeStatus.ONGOING)
         bookmarkRepository.removeBookmark(5)
         categoryRepository.renameCategory(1L, "Favorites")
@@ -136,5 +136,21 @@ class LocalBookmarkRepositoryTest {
             categoryDao.renameCategory(1L, "Favorites")
             categoryDao.deleteCategoryWithOrphans(1L)
         }
+    }
+
+    @Test
+    fun `BookmarkEntity toDomain falls back to RELEASED for unknown statusId`() {
+        val entity = BookmarkEntity(
+            animeId = 7,
+            title = "Unknown Status",
+            poster = "u.jpg",
+            statusId = -999,
+            addedAt = 42L,
+        )
+
+        val domain = entity.toDomain(categoryIds = setOf(3L))
+
+        assertEquals(AnimeStatus.RELEASED, domain.status)
+        assertEquals(setOf(3L), domain.categoryIds)
     }
 }

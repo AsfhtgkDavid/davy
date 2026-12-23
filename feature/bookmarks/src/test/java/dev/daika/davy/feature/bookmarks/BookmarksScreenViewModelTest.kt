@@ -5,8 +5,6 @@ import dev.daika.davy.core.domain.model.Bookmark
 import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.domain.model.BookmarkSortOrder
 import dev.daika.davy.core.domain.model.CategoryMutationResult
-import dev.daika.davy.core.domain.usecase.BookmarkCategoryActions
-import dev.daika.davy.core.domain.usecase.BookmarksScreenUseCases
 import dev.daika.davy.core.domain.usecase.CountExclusiveCategoryBookmarksUseCase
 import dev.daika.davy.core.domain.usecase.CreateBookmarkCategoryUseCase
 import dev.daika.davy.core.domain.usecase.DeleteBookmarkCategoryUseCase

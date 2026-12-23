@@ -1,7 +1,6 @@
 package dev.daika.davy.feature.bookmarks.ui.tv
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +34,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,10 +48,11 @@ import dev.daika.davy.core.domain.model.Anime
 import dev.daika.davy.core.domain.model.Bookmark
 import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.ui.R
+import dev.daika.davy.core.ui.component.EmptyState
 import dev.daika.davy.core.ui.component.TvAnimeItem
 import dev.daika.davy.core.ui.component.TvBookmarkCategoriesDialog
-import dev.daika.davy.core.ui.component.toDisplayTitle
 import dev.daika.davy.feature.bookmarks.BookmarksScreenViewModel
+import dev.daika.davy.feature.bookmarks.ui.util.toDisplayTitle
 
 @Composable
 fun TvBookmarksScreen(
@@ -139,7 +138,7 @@ fun TvBookmarksScreen(
 
         if (uiState.bookmarks.isEmpty()) {
             val isAllTab = uiState.selectedCategoryId == null
-            TvBookmarksEmptyState(
+            EmptyState(
                 title = stringResource(
                     if (isAllTab) {
                         R.string.bookmarks_empty_title
@@ -154,6 +153,7 @@ fun TvBookmarksScreen(
                         R.string.bookmarks_empty_category_subtitle
                     }
                 ),
+                icon = Icons.Default.BookmarkBorder,
             )
         } else {
             TvBookmarksGrid(
@@ -317,44 +317,6 @@ private fun TvBookmarksGrid(
                     },
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun TvBookmarksEmptyState(
-    title: String,
-    subtitle: String,
-) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Default.BookmarkBorder,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }

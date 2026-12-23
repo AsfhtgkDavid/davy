@@ -49,6 +49,7 @@ import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.TvCategoryNameDialog
 import dev.daika.davy.core.ui.util.ifElse
 import dev.daika.davy.core.ui.util.ignoreUnpairedSelectKeyUp
+import dev.daika.davy.feature.bookmarks.ui.util.CategoryDeleteTarget
 import dev.daika.davy.feature.bookmarks.ui.util.deleteCategoryConfirmationText
 import kotlinx.coroutines.launch
 
@@ -63,7 +64,7 @@ fun TvManageCategoriesDialog(
 ) {
     var showCreateDialog by remember { mutableStateOf(false) }
     var categoryToRename by remember { mutableStateOf<BookmarkCategory?>(null) }
-    var categoryDeleteTarget by remember { mutableStateOf<Pair<BookmarkCategory, Int>?>(null) }
+    var categoryDeleteTarget by remember { mutableStateOf<CategoryDeleteTarget?>(null) }
     val initialFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
@@ -155,7 +156,7 @@ fun TvManageCategoriesDialog(
                                 onClick = {
                                     scope.launch {
                                         val exclusiveCount = onCountExclusiveBookmarks(category.id)
-                                        categoryDeleteTarget = category to exclusiveCount
+                                        categoryDeleteTarget = CategoryDeleteTarget(category, exclusiveCount)
                                     }
                                 },
                             ) {

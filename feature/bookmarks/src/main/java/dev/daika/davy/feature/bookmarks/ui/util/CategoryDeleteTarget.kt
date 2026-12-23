@@ -6,6 +6,11 @@ import androidx.compose.ui.res.stringResource
 import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.ui.R
 
+internal data class CategoryDeleteTarget(
+    val category: BookmarkCategory,
+    val exclusiveCount: Int,
+)
+
 @Composable
 internal fun deleteCategoryConfirmationText(
     category: BookmarkCategory,

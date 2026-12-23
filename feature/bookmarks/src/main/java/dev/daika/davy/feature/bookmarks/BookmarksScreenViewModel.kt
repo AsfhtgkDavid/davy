@@ -7,8 +7,17 @@ import dev.daika.davy.core.domain.model.Bookmark
 import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.domain.model.BookmarkSortOrder
 import dev.daika.davy.core.domain.model.CategoryMutationResult
-import dev.daika.davy.core.domain.usecase.BookmarkCategoryActions
-import dev.daika.davy.core.domain.usecase.BookmarksScreenUseCases
+import dev.daika.davy.core.domain.usecase.CountExclusiveCategoryBookmarksUseCase
+import dev.daika.davy.core.domain.usecase.CreateBookmarkCategoryUseCase
+import dev.daika.davy.core.domain.usecase.DeleteBookmarkCategoryUseCase
+import dev.daika.davy.core.domain.usecase.ObserveBookmarkCategoriesUseCase
+import dev.daika.davy.core.domain.usecase.ObserveBookmarkSortOrderUseCase
+import dev.daika.davy.core.domain.usecase.ObserveBookmarksUseCase
+import dev.daika.davy.core.domain.usecase.RemoveBookmarkUseCase
+import dev.daika.davy.core.domain.usecase.RenameBookmarkCategoryUseCase
+import dev.daika.davy.core.domain.usecase.SaveBookmarkUseCase
+import dev.daika.davy.core.domain.usecase.SetBookmarkSortOrderUseCase
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +35,22 @@ data class BookmarksUiState(
     val selectedCategoryId: Long? = null,
     val sortOrder: BookmarkSortOrder = BookmarkSortOrder.DATE_DESC,
     val bookmarks: List<Bookmark> = emptyList(),
+)
+
+class BookmarksScreenUseCases @Inject constructor(
+    val observeBookmarks: ObserveBookmarksUseCase,
+    val observeCategories: ObserveBookmarkCategoriesUseCase,
+    val observeSortOrder: ObserveBookmarkSortOrderUseCase,
+    val setSortOrder: SetBookmarkSortOrderUseCase,
+    val saveBookmark: SaveBookmarkUseCase,
+    val removeBookmark: RemoveBookmarkUseCase,
+)
+
+class BookmarkCategoryActions @Inject constructor(
+    val create: CreateBookmarkCategoryUseCase,
+    val rename: RenameBookmarkCategoryUseCase,
+    val countExclusive: CountExclusiveCategoryBookmarksUseCase,
+    val delete: DeleteBookmarkCategoryUseCase,
 )
 
 @HiltViewModel
@@ -93,10 +118,10 @@ class BookmarksScreenViewModel @Inject constructor(
     }
 
     suspend fun createCategory(name: String): CategoryMutationResult =
-        categoryActions.create(name)
+        viewModelScope.async { categoryActions.create(name) }.await()
 
     suspend fun renameCategory(categoryId: Long, newName: String): CategoryMutationResult =
-        categoryActions.rename(categoryId, newName)
+        viewModelScope.async { categoryActions.rename(categoryId, newName) }.await()
 
     suspend fun countExclusiveBookmarks(categoryId: Long): Int =
         categoryActions.countExclusive(categoryId)

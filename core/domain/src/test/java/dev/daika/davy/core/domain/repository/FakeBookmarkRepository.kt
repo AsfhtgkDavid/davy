@@ -20,13 +20,13 @@ class FakeBookmarkRepository : BookmarkRepository, BookmarkCategoryRepository {
     override fun observeBookmark(animeId: Int): Flow<Bookmark?> =
         bookmarksFlow.map { list -> list.firstOrNull { it.animeId == animeId } }
 
-    override suspend fun saveBookmark(bookmark: Bookmark, categoryIds: Set<Long>) {
+    override suspend fun saveBookmark(bookmark: Bookmark) {
         val current = bookmarksFlow.value.toMutableList()
         val index = current.indexOfFirst { it.animeId == bookmark.animeId }
         val updated = if (index >= 0) {
-            bookmark.copy(addedAt = current[index].addedAt, categoryIds = categoryIds)
+            bookmark.copy(addedAt = current[index].addedAt)
         } else {
-            bookmark.copy(categoryIds = categoryIds)
+            bookmark
         }
         if (index >= 0) {
             current[index] = updated

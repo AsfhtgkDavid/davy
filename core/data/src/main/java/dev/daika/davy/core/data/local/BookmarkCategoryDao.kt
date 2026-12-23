@@ -6,24 +6,19 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
 
+private const val CATEGORIES_WITH_COUNT_QUERY =
+    "SELECT c.*, COUNT(r.animeId) AS bookmarkCount " +
+        "FROM bookmark_categories c " +
+        "LEFT JOIN bookmark_category_cross_ref r ON c.id = r.categoryId " +
+        "GROUP BY c.id " +
+        "ORDER BY c.sortOrder ASC, c.createdAt ASC"
+
 @Dao
 interface BookmarkCategoryDao {
-    @Query(
-        "SELECT c.*, COUNT(r.animeId) AS bookmarkCount " +
-            "FROM bookmark_categories c " +
-            "LEFT JOIN bookmark_category_cross_ref r ON c.id = r.categoryId " +
-            "GROUP BY c.id " +
-            "ORDER BY c.sortOrder ASC, c.createdAt ASC"
-    )
+    @Query(CATEGORIES_WITH_COUNT_QUERY)
     fun observeCategoriesWithCount(): Flow<List<BookmarkCategoryWithCount>>
 
-    @Query(
-        "SELECT c.*, COUNT(r.animeId) AS bookmarkCount " +
-            "FROM bookmark_categories c " +
-            "LEFT JOIN bookmark_category_cross_ref r ON c.id = r.categoryId " +
-            "GROUP BY c.id " +
-            "ORDER BY c.sortOrder ASC, c.createdAt ASC"
-    )
+    @Query(CATEGORIES_WITH_COUNT_QUERY)
     suspend fun getCategoriesWithCount(): List<BookmarkCategoryWithCount>
 
     @Query("SELECT MAX(sortOrder) FROM bookmark_categories")

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 interface BookmarkRepository {
     fun observeBookmarks(): Flow<List<Bookmark>>
     fun observeBookmark(animeId: Int): Flow<Bookmark?>
-    suspend fun saveBookmark(bookmark: Bookmark, categoryIds: Set<Long>)
+    suspend fun saveBookmark(bookmark: Bookmark)
     suspend fun updateBookmarkMetadata(
         animeId: Int,
         title: String,

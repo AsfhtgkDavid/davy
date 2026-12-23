@@ -9,7 +9,6 @@ import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.domain.model.CategoryMutationResult
 import dev.daika.davy.core.domain.model.WatchHistoryItem
 import dev.daika.davy.core.domain.usecase.CreateBookmarkCategoryUseCase
-import dev.daika.davy.core.domain.usecase.DetailsBookmarkUseCases
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeHistoryUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeNotificationEnabledUseCase

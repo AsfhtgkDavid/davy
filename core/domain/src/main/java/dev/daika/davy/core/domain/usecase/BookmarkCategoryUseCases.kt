@@ -86,10 +86,3 @@ class DeleteBookmarkCategoryUseCase @Inject constructor(
         repository.deleteCategoryWithOrphans(categoryId)
     }
 }
-
-class BookmarkCategoryActions @Inject constructor(
-    val create: CreateBookmarkCategoryUseCase,
-    val rename: RenameBookmarkCategoryUseCase,
-    val countExclusive: CountExclusiveCategoryBookmarksUseCase,
-    val delete: DeleteBookmarkCategoryUseCase,
-)

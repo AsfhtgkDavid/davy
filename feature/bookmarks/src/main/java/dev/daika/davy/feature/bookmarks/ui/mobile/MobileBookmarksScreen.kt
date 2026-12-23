@@ -48,8 +48,8 @@ import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.EmptyState
 import dev.daika.davy.core.ui.component.MobileBaseAnimeCard
 import dev.daika.davy.core.ui.component.MobileBookmarkCategoriesSheet
-import dev.daika.davy.core.ui.component.toDisplayTitle
 import dev.daika.davy.feature.bookmarks.BookmarksScreenViewModel
+import dev.daika.davy.feature.bookmarks.ui.util.toDisplayTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

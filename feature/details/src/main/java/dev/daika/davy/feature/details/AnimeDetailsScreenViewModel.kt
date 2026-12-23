@@ -9,12 +9,18 @@ import dev.daika.davy.core.domain.model.Bookmark
 import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.domain.model.CategoryMutationResult
 import dev.daika.davy.core.domain.model.WatchHistoryItem
-import dev.daika.davy.core.domain.usecase.DetailsBookmarkUseCases
+import dev.daika.davy.core.domain.usecase.CreateBookmarkCategoryUseCase
 import dev.daika.davy.core.domain.usecase.GetAnimeDetailsUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeHistoryUseCase
 import dev.daika.davy.core.domain.usecase.ObserveAnimeNotificationEnabledUseCase
+import dev.daika.davy.core.domain.usecase.ObserveBookmarkCategoriesUseCase
+import dev.daika.davy.core.domain.usecase.ObserveBookmarkUseCase
+import dev.daika.davy.core.domain.usecase.RemoveBookmarkUseCase
 import dev.daika.davy.core.domain.usecase.RemoveHistoryItemUseCase
+import dev.daika.davy.core.domain.usecase.SaveBookmarkUseCase
 import dev.daika.davy.core.domain.usecase.SetAnimeNotificationEnabledUseCase
+import dev.daika.davy.core.domain.usecase.SyncBookmarkMetadataUseCase
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -32,6 +38,15 @@ data class AnimeDetailsScreenDestination(
 class DetailsNotificationUseCases @Inject constructor(
     val observeEnabled: ObserveAnimeNotificationEnabledUseCase,
     val setEnabled: SetAnimeNotificationEnabledUseCase,
+)
+
+class DetailsBookmarkUseCases @Inject constructor(
+    val observeBookmark: ObserveBookmarkUseCase,
+    val observeCategories: ObserveBookmarkCategoriesUseCase,
+    val saveBookmark: SaveBookmarkUseCase,
+    val removeBookmark: RemoveBookmarkUseCase,
+    val createCategory: CreateBookmarkCategoryUseCase,
+    val syncMetadata: SyncBookmarkMetadataUseCase,
 )
 
 @HiltViewModel
@@ -119,7 +134,7 @@ class AnimeDetailsScreenViewModel @Inject constructor(
     }
 
     suspend fun createBookmarkCategory(name: String): CategoryMutationResult =
-        bookmarkUseCases.createCategory(name)
+        viewModelScope.async { bookmarkUseCases.createCategory(name) }.await()
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

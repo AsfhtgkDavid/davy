@@ -37,10 +37,10 @@ class LocalBookmarkRepository @Inject constructor(
             bookmark?.toDomain(categoryIds = categoryIds.toSet())
         }
 
-    override suspend fun saveBookmark(bookmark: Bookmark, categoryIds: Set<Long>) {
+    override suspend fun saveBookmark(bookmark: Bookmark) {
         bookmarkDao.saveBookmarkWithCategories(
             entity = BookmarkEntity.fromDomain(bookmark),
-            categoryIds = categoryIds,
+            categoryIds = bookmark.categoryIds,
         )
     }
 

@@ -47,7 +47,8 @@ import dev.daika.davy.core.domain.model.BookmarkCategory
 import dev.daika.davy.core.domain.model.CategoryMutationResult
 import dev.daika.davy.core.domain.model.CategoryValidationError
 import dev.daika.davy.core.ui.R
-import dev.daika.davy.core.ui.component.toDisplayMessage
+import dev.daika.davy.core.ui.util.toDisplayMessage
+import dev.daika.davy.feature.bookmarks.ui.util.CategoryDeleteTarget
 import dev.daika.davy.feature.bookmarks.ui.util.deleteCategoryConfirmationText
 import kotlinx.coroutines.launch
 
@@ -64,7 +65,7 @@ fun MobileManageCategoriesSheet(
 ) {
     var showCreateDialog by remember { mutableStateOf(false) }
     var categoryToRename by remember { mutableStateOf<BookmarkCategory?>(null) }
-    var categoryDeleteTarget by remember { mutableStateOf<Pair<BookmarkCategory, Int>?>(null) }
+    var categoryDeleteTarget by remember { mutableStateOf<CategoryDeleteTarget?>(null) }
     val scope = rememberCoroutineScope()
 
     ModalBottomSheet(
@@ -132,7 +133,7 @@ fun MobileManageCategoriesSheet(
                                 onClick = {
                                     scope.launch {
                                         val exclusiveCount = onCountExclusiveBookmarks(category.id)
-                                        categoryDeleteTarget = category to exclusiveCount
+                                        categoryDeleteTarget = CategoryDeleteTarget(category, exclusiveCount)
                                     }
                                 }
                             ) {
@@ -270,4 +271,3 @@ private fun MobileCategoryNameDialog(
         },
     )
 }
-
