@@ -49,7 +49,7 @@ import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.TvCategoryNameDialog
 import dev.daika.davy.core.ui.util.ifElse
 import dev.daika.davy.core.ui.util.ignoreUnpairedSelectKeyUp
-import dev.daika.davy.feature.bookmarks.ui.mobile.deleteCategoryConfirmationText
+import dev.daika.davy.feature.bookmarks.ui.util.deleteCategoryConfirmationText
 import kotlinx.coroutines.launch
 
 @Composable

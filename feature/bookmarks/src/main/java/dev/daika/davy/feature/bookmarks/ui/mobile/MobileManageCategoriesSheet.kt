@@ -48,6 +48,7 @@ import dev.daika.davy.core.domain.model.CategoryMutationResult
 import dev.daika.davy.core.domain.model.CategoryValidationError
 import dev.daika.davy.core.ui.R
 import dev.daika.davy.core.ui.component.toDisplayMessage
+import dev.daika.davy.feature.bookmarks.ui.util.deleteCategoryConfirmationText
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -270,25 +271,3 @@ private fun MobileCategoryNameDialog(
     )
 }
 
-@Composable
-internal fun deleteCategoryConfirmationText(
-    category: BookmarkCategory,
-    exclusiveCount: Int,
-): String = when {
-    category.bookmarkCount == 0 -> stringResource(
-        R.string.bookmarks_delete_category_message_empty,
-        category.name,
-    )
-
-    exclusiveCount == 0 -> stringResource(
-        R.string.bookmarks_delete_category_message_shared,
-        category.name,
-    )
-
-    else -> pluralStringResource(
-        R.plurals.bookmarks_delete_category_message_orphans,
-        exclusiveCount,
-        category.name,
-        exclusiveCount,
-    )
-}
