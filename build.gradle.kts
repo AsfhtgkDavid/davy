@@ -50,6 +50,7 @@ dependencies {
     kover(project(":core:data"))
     kover(project(":core:domain"))
 
+    kover(project(":feature:bookmarks"))
     kover(project(":feature:details"))
     kover(project(":feature:history"))
     kover(project(":feature:home"))

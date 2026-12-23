@@ -9,6 +9,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.Multibinds
+import dev.daika.davy.core.data.local.BookmarkCategoryDao
+import dev.daika.davy.core.data.local.BookmarkDao
 import dev.daika.davy.core.data.local.DavyDatabase
 import dev.daika.davy.core.data.local.WatchHistoryDao
 import dev.daika.davy.core.data.repository.LocalHistoryRepository
@@ -41,6 +43,12 @@ object DatabaseModule {
 
     @Provides
     fun provideWatchHistoryDao(db: DavyDatabase): WatchHistoryDao = db.watchHistoryDao()
+
+    @Provides
+    fun provideBookmarkDao(db: DavyDatabase): BookmarkDao = db.bookmarkDao()
+
+    @Provides
+    fun provideBookmarkCategoryDao(db: DavyDatabase): BookmarkCategoryDao = db.bookmarkCategoryDao()
 
     @Provides
     @Singleton

@@ -205,4 +205,59 @@
     <string name="about_link_email_title">Написать разработчику</string>
     <string name="about_link_license_title">Лицензия</string>
     <string name="about_copied_fallback">Скопировано в буфер обмена</string>
+
+    <!-- Bookmarks -->
+    <string name="bookmarks_title">Закладки</string>
+    <string name="bookmarks_tab_all">Все</string>
+    <string name="action_bookmark">В закладки</string>
+    <string name="action_bookmarked">В закладках</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_rename">Переименовать</string>
+    <string name="action_create">Создать</string>
+    <string name="action_edit_categories">Изменить категории</string>
+    <string name="action_remove_from_bookmarks">Удалить из закладок</string>
+    <string name="action_manage_categories">Управление категориями</string>
+    <string name="action_create_category">Новая категория</string>
+    <string name="cd_bookmarks">Закладки</string>
+    <string name="cd_bookmark">В закладки</string>
+    <string name="cd_bookmarked">В закладках</string>
+    <string name="cd_sort">Сортировка</string>
+    <string name="cd_manage_categories">Управление категориями</string>
+    <string name="cd_rename_category">Переименовать категорию</string>
+    <string name="cd_delete_category">Удалить категорию</string>
+    <string name="bookmarks_sort_title">Сортировка</string>
+    <string name="bookmarks_sort_date_desc">Сначала новые</string>
+    <string name="bookmarks_sort_date_asc">Сначала старые</string>
+    <string name="bookmarks_sort_title_asc">По названию (А–Я)</string>
+    <string name="bookmarks_sort_title_desc">По названию (Я–А)</string>
+    <string name="bookmarks_empty_title">Закладок пока нет</string>
+    <string name="bookmarks_empty_subtitle">Добавляйте аниме в закладки на странице тайтла, чтобы оно появилось здесь</string>
+    <string name="bookmarks_empty_category_title">В этой категории пока нет тайтлов</string>
+    <string name="bookmarks_empty_category_subtitle">Добавьте тайтлы в эту категорию на странице аниме или долгим нажатием на карточку</string>
+    <string name="bookmarks_select_categories_title">Категории закладок</string>
+    <string name="bookmarks_no_categories_hint">Категорий пока нет. Можно сохранить без категории или создать первую ниже.</string>
+    <string name="bookmarks_category_name_placeholder">Название категории</string>
+    <string name="bookmarks_manage_categories_empty">Вы ещё не создали ни одной категории</string>
+    <string name="bookmarks_create_category_title">Новая категория</string>
+    <string name="bookmarks_rename_category_title">Переименовать категорию</string>
+    <string name="bookmarks_delete_category_title">Удалить категорию?</string>
+    <string name="bookmarks_delete_category_message_empty">Удалить категорию «%1$s»?</string>
+    <string name="bookmarks_delete_category_message_shared">Удалить категорию «%1$s»? Все тайтлы из неё есть в других категориях и останутся в закладках.</string>
+    <plurals name="bookmarks_delete_category_message_orphans">
+        <item quantity="one">Удалить категорию «%1$s»? %2$d тайтл, состоящий только в этой категории, также будет удалён из закладок.</item>
+        <item quantity="few">Удалить категорию «%1$s»? %2$d тайтла, состоящих только в этой категории, также будут удалены из закладок.</item>
+        <item quantity="many">Удалить категорию «%1$s»? %2$d тайтлов, состоящих только в этой категории, также будут удалены из закладок.</item>
+        <item quantity="other">Удалить категорию «%1$s»? %2$d тайтла, состоящих только в этой категории, также будут удалены из закладок.</item>
+    </plurals>
+    <plurals name="bookmarks_category_count">
+        <item quantity="one">%1$d тайтл</item>
+        <item quantity="few">%1$d тайтла</item>
+        <item quantity="many">%1$d тайтлов</item>
+        <item quantity="other">%1$d тайтла</item>
+    </plurals>
+    <string name="bookmarks_error_category_empty">Название категории не может быть пустым</string>
+    <string name="bookmarks_error_category_too_long">Название должно быть не длиннее %1$d символов</string>
+    <string name="bookmarks_error_category_duplicate">Категория с таким названием уже существует</string>
 </resources>
