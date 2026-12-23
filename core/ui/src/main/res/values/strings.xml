@@ -209,4 +209,55 @@
     <string name="about_link_email_title">Contact developer</string>
     <string name="about_link_license_title">License</string>
     <string name="about_copied_fallback">Copied to clipboard</string>
+
+    <!-- Bookmarks -->
+    <string name="bookmarks_title">Bookmarks</string>
+    <string name="bookmarks_tab_all">All</string>
+    <string name="action_bookmark">Bookmark</string>
+    <string name="action_bookmarked">Bookmarked</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_create">Create</string>
+    <string name="action_edit_categories">Edit categories</string>
+    <string name="action_remove_from_bookmarks">Remove from bookmarks</string>
+    <string name="action_manage_categories">Manage categories</string>
+    <string name="action_create_category">New category</string>
+    <string name="cd_bookmarks">Bookmarks</string>
+    <string name="cd_bookmark">Bookmark</string>
+    <string name="cd_bookmarked">Bookmarked</string>
+    <string name="cd_sort">Sort</string>
+    <string name="cd_manage_categories">Manage categories</string>
+    <string name="cd_rename_category">Rename category</string>
+    <string name="cd_delete_category">Delete category</string>
+    <string name="bookmarks_sort_title">Sort by</string>
+    <string name="bookmarks_sort_date_desc">Newest first</string>
+    <string name="bookmarks_sort_date_asc">Oldest first</string>
+    <string name="bookmarks_sort_title_asc">Title (A–Z)</string>
+    <string name="bookmarks_sort_title_desc">Title (Z–A)</string>
+    <string name="bookmarks_empty_title">No bookmarks yet</string>
+    <string name="bookmarks_empty_subtitle">Bookmark anime from its details page to see it here</string>
+    <string name="bookmarks_empty_category_title">No titles in this category</string>
+    <string name="bookmarks_empty_category_subtitle">Assign titles to this category from their details page or via long press</string>
+    <string name="bookmarks_select_categories_title">Bookmark categories</string>
+    <string name="bookmarks_no_categories_hint">No categories yet. You can save without a category or create one below.</string>
+    <string name="bookmarks_category_name_placeholder">Category name</string>
+    <string name="bookmarks_manage_categories_empty">You haven\'t created any categories yet</string>
+    <string name="bookmarks_create_category_title">New category</string>
+    <string name="bookmarks_rename_category_title">Rename category</string>
+    <string name="bookmarks_delete_category_title">Delete category?</string>
+    <string name="bookmarks_delete_category_message_empty">Delete category \"%1$s\"?</string>
+    <string name="bookmarks_delete_category_message_shared">Delete category \"%1$s\"? All titles in it also belong to other categories and will be kept.</string>
+    <plurals name="bookmarks_delete_category_message_orphans">
+        <item quantity="one">Delete category \"%1$s\"? %2$d title that belongs only to this category will also be removed from bookmarks.</item>
+        <item quantity="other">Delete category \"%1$s\"? %2$d titles that belong only to this category will also be removed from bookmarks.</item>
+    </plurals>
+    <plurals name="bookmarks_category_count">
+        <item quantity="one">%1$d title</item>
+        <item quantity="other">%1$d titles</item>
+    </plurals>
+    <string name="bookmarks_error_category_empty">Category name cannot be empty</string>
+    <string name="bookmarks_error_category_too_long" tools:ignore="PluralsCandidate">Category name must be at most %1$d characters</string>
+    <string name="bookmarks_error_category_duplicate">A category with this name already exists</string>
 </resources>
