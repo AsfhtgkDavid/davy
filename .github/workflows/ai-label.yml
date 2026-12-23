@@ -1,0 +1,45 @@
+name: Label unreviewed AI PRs
+
+on:
+  pull_request_target:
+    types: [ opened, synchronize, reopened ]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  check-unreviewed-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check commit trailers and manage label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const label = 'ai slop';
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+
+            const unreviewedPattern = /^Assisted-by:.*\(unreviewed\)/im;
+            const hasUnreviewed = commits.some((c) =>
+              unreviewedPattern.test(c.commit.message)
+            );
+
+            const hasLabel = context.payload.pull_request.labels.some(
+              (l) => l.name.toLowerCase() === label
+            );
+
+            if (hasUnreviewed && !hasLabel) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pull_number,
+                labels: [label],
+              });
+            }
