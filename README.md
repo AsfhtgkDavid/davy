@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="DAVY" width="128" />
+  <img src="icon.png" alt="DAVY" width="128" />
 
   <h1>DAVY</h1>
 
