@@ -24,4 +24,14 @@ class SupportProjectInfoTest {
         val emailLink = SupportProjectInfo.projectLinks.single { it.type == ProjectLinkType.EMAIL }
         assertEquals("mailto:${emailLink.displayText}", emailLink.uri)
     }
+
+    @Test
+    fun `project credits cover all credit types with non-blank fields`() {
+        assertEquals(ProjectCreditType.entries, SupportProjectInfo.projectCredits.map { it.type })
+        assertTrue(
+            SupportProjectInfo.projectCredits.all {
+                it.author.isNotBlank() && it.displayUrl.isNotBlank() && it.uri.isNotBlank()
+            },
+        )
+    }
 }

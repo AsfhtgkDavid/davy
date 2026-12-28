@@ -14,6 +14,17 @@ data class ProjectLink(
     val uri: String,
 )
 
+enum class ProjectCreditType {
+    APP_ICON,
+}
+
+data class ProjectCredit(
+    val type: ProjectCreditType,
+    val author: String,
+    val displayUrl: String,
+    val uri: String,
+)
+
 object SupportProjectInfo {
     val cryptoWallets: List<CryptoWallet> = listOf(
         CryptoWallet(
@@ -65,6 +76,15 @@ object SupportProjectInfo {
             type = ProjectLinkType.LICENSE,
             displayText = "GNU AGPL v3.0",
             uri = "https://github.com/AsfhtgkDavid/davy/blob/main/LICENSE",
+        ),
+    )
+
+    val projectCredits: List<ProjectCredit> = listOf(
+        ProjectCredit(
+            type = ProjectCreditType.APP_ICON,
+            author = "Sharon",
+            displayUrl = "portfolio.avatheprophet.com",
+            uri = "https://portfolio.avatheprophet.com",
         ),
     )
 }

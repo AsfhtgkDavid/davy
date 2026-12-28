@@ -1,9 +1,21 @@
-# DAVY
+<div align="center">
+  <img src="icon.png" alt="DAVY" width="128" />
 
-[![GitHub License](https://img.shields.io/github/license/AsfhtgkDavid/davy)](LICENSE)
-[![GitHub Issues](https://img.shields.io/github/issues/AsfhtgkDavid/davy)](https://github.com/AsfhtgkDavid/davy/issues)
-[![F-Droid Version](https://img.shields.io/f-droid/v/dev.daika.davy)](https://f-droid.org/packages/dev.daika.davy/)
-[![codecov](https://codecov.io/github/AsfhtgkDavid/davy/graph/badge.svg?token=1UMXGQ37KS)](https://codecov.io/github/AsfhtgkDavid/davy)
+  <h1>DAVY</h1>
+
+  <p>
+    <strong>Open-source anime app for phones, tablets, Android TV, and Google TV</strong>
+  </p>
+
+  <p>
+    <a href="https://github.com/AsfhtgkDavid/davy/releases/latest"><img src="https://img.shields.io/github/v/release/AsfhtgkDavid/davy" alt="GitHub Release" /></a>
+    <a href="https://f-droid.org/packages/dev.daika.davy/"><img src="https://img.shields.io/f-droid/v/dev.daika.davy" alt="F-Droid Version" /></a>
+    <a href="https://github.com/AsfhtgkDavid/davy/actions/workflows/ci.yml"><img src="https://github.com/AsfhtgkDavid/davy/actions/workflows/ci.yml/badge.svg" alt="Android CI" /></a>
+    <a href="https://codecov.io/github/AsfhtgkDavid/davy"><img src="https://codecov.io/github/AsfhtgkDavid/davy/graph/badge.svg?token=1UMXGQ37KS" alt="codecov" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/AsfhtgkDavid/davy" alt="GitHub License" /></a>
+    <a href="https://github.com/AsfhtgkDavid/davy/issues"><img src="https://img.shields.io/github/issues/AsfhtgkDavid/davy" alt="GitHub Issues" /></a>
+  </p>
+</div>
 
 DAVY is a modern, lightweight, and ad-free Android app for discovering and watching anime on phones,
 tablets, Android TV, and Google TV. Designed to feel fast and approachable, it helps you go straight
@@ -85,6 +97,11 @@ Before submitting a pull request, make sure the project builds cleanly:
 ```bash
 ./gradlew assembleDebug
 ```
+
+## Credits
+
+- App icon by [Sharon](https://portfolio.avatheprophet.com), licensed under the same
+  [AGPL-3.0](LICENSE) license as the project.
 
 ## License
 

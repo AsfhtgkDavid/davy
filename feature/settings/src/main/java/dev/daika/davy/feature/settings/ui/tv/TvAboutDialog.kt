@@ -43,6 +43,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import dev.daika.davy.core.domain.model.ProjectCredit
 import dev.daika.davy.core.domain.model.ProjectLink
 import dev.daika.davy.core.domain.model.SupportProjectInfo
 import dev.daika.davy.core.ui.R
@@ -63,6 +64,7 @@ internal fun TvAboutDialog(
 ) {
     val wallets = SupportProjectInfo.cryptoWallets
     val links = SupportProjectInfo.projectLinks
+    val credits = SupportProjectInfo.projectCredits
 
     var activeQr by remember { mutableStateOf(wallets.first().toQrPreview()) }
     val firstItemFocusRequester = remember { FocusRequester() }
@@ -171,6 +173,25 @@ internal fun TvAboutDialog(
                     }
 
                     item {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.about_section_credits),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+
+                    items(credits) { credit ->
+                        val title = stringResource(credit.type.titleRes)
+                        TvLinkItemCard(
+                            icon = credit.type.icon,
+                            title = title,
+                            subtitle = "${credit.author} · ${credit.displayUrl}",
+                            onSelect = { activeQr = credit.toQrPreview(title) },
+                        )
+                    }
+
+                    item {
                         Spacer(modifier = Modifier.height(8.dp))
                         TvDialogActionButton(
                             text = stringResource(R.string.action_close),
@@ -192,6 +213,12 @@ internal fun TvAboutDialog(
 private fun ProjectLink.toQrPreview(title: String): TvQrPreview = TvQrPreview(
     title = title,
     subtitle = displayText,
+    qrContent = uri,
+)
+
+private fun ProjectCredit.toQrPreview(title: String): TvQrPreview = TvQrPreview(
+    title = "$title · $author",
+    subtitle = displayUrl,
     qrContent = uri,
 )
 

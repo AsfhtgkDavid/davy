@@ -208,6 +208,8 @@
     <string name="about_link_fdroid_title" translatable="false">F-Droid</string>
     <string name="about_link_email_title">Contact developer</string>
     <string name="about_link_license_title">License</string>
+    <string name="about_section_credits">Credits</string>
+    <string name="about_credit_app_icon_title">App icon</string>
     <string name="about_copied_fallback">Copied to clipboard</string>
 
     <!-- Bookmarks -->
