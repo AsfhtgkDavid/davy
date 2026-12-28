@@ -47,16 +47,25 @@ from browsing the current season to watching episodes without clutter.
 
 ## Screenshots
 
-![HomeScreen.png](fastlane/metadata/android/en-US/images/tvScreenshots/HomeScreen.png)
+### Mobile
 
-![DetailView.png](fastlane/metadata/android/en-US/images/tvScreenshots/DetailView.png)
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/HomeScreen.png" width="30%" alt="Mobile Home Screen" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/DetailView.png" width="30%" alt="Mobile Detail View" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/HistoryScreen.png" width="30%" alt="Mobile History Screen" />
+</p>
 
-![Player.png](fastlane/metadata/android/en-US/images/tvScreenshots/Player.png)
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Player.png" width="75%" alt="Mobile Player" />
+</p>
 
-![HomeScreen.png](fastlane/metadata/android/en-US/images/phoneScreenshots/HomeScreen.png)
-![DetailView.png](fastlane/metadata/android/en-US/images/phoneScreenshots/DetailView.png)
-![Player.png](fastlane/metadata/android/en-US/images/phoneScreenshots/Player.png)
-![HistoryScreen.png](fastlane/metadata/android/en-US/images/phoneScreenshots/HistoryScreen.png)
+### Android TV
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/tvScreenshots/HomeScreen.png" width="48%" alt="TV Home Screen" />
+  <img src="fastlane/metadata/android/en-US/images/tvScreenshots/DetailView.png" width="48%" alt="TV Detail View" />
+  <img src="fastlane/metadata/android/en-US/images/tvScreenshots/Player.png" width="48%" alt="TV Player" />
+</p>
 
 ## Roadmap
 
