@@ -1,0 +1,9 @@
+Added:
+- Local bookmarks with custom categories on both Mobile and Android TV, supporting multi-category assignment, category filtering, sorting by date added or title, long-press quick actions, and dedicated category management (create, rename, delete)
+- Support for Aksor and YummyPlayer video players along with DASH streaming playback via Media3 ExoPlayer
+
+Changed:
+- Redesigned app icon by Sharon (adaptive launcher icon and store icon)
+
+Fixed:
+- Fixed a regression on Android TV where pressing OK on the seek bar while paused did not resume playback

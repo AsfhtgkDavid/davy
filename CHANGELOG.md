@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.0] - 2026-12-29
+
+### Added
+
+- Local bookmarks with custom categories on both Mobile and Android TV, supporting multi-category
+  assignment, category filtering, sorting by date added or title, long-press quick actions, and
+  dedicated category management (create, rename, delete).
+- Support for Aksor and YummyPlayer video players along with DASH streaming playback via Media3
+  ExoPlayer (`davy-parsers` 1.7.0).
+
+### Changed
+
+- Redesigned app icon by [Sharon](https://portfolio.avatheprophet.com) (adaptive launcher icon and
+  store icon).
+
+### Fixed
+
+- Fixed a regression on Android TV where pressing OK on the seek bar while paused did not resume
+  playback ([#71](https://github.com/AsfhtgkDavid/davy/issues/71)).
+
 ## [1.8.0] - 2026-12-17
 
 ### Added
