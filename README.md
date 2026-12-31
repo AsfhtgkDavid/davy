@@ -78,6 +78,7 @@ from browsing the current season to watching episodes without clutter.
 - [ ] Integration with MyAnimeList and other watchlists
   ([#23](https://github.com/AsfhtgkDavid/davy/issues/23))
 - [ ] Support for additional anime aggregators
+  ([#89](https://github.com/AsfhtgkDavid/davy/issues/89))
 
 ## Donate
 
